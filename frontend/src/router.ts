@@ -1,0 +1,22 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import DashboardView from './views/DashboardView.vue'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: DashboardView, meta: { title: '系统总览', step: 0 } },
+    { path: '/blueprint', component: () => import('./views/BlueprintView.vue'), meta: { title: 'AI 图纸解析', step: 1 } },
+    { path: '/building', component: () => import('./views/BuildingView.vue'), meta: { title: '三维建筑生成', step: 2 } },
+    { path: '/simulation', component: () => import('./views/SimulationView.vue'), meta: { title: '智能疏散推演', step: 3 } },
+    { path: '/report', component: () => import('./views/ReportView.vue'), meta: { title: '演练评估报告', step: 4 } },
+  ],
+})
+
+router.afterEach((to) => {
+  document.title = `${String(to.meta.title)} · FireSafe`
+  window.requestAnimationFrame(() => {
+    document.getElementById('main-content')?.focus({ preventScroll: true })
+  })
+})
+
+export default router

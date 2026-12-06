@@ -1,0 +1,104 @@
+# FireSafe · AI 消防逃生智能推演系统
+
+FireSafe 当前采用前后端分离结构。Vue 前端继续负责 DXF/PDF 解析、CAD 展示和 Three.js 三维建模；FastAPI 后端负责建筑记录、MySQL 数据访问和 MinIO 文件存储。
+
+## 目录结构
+
+```text
+firesafe/
+├── frontend/                 # Vue 3 + TypeScript + Vite
+│   ├── src/
+│   ├── public/
+│   ├── generated/
+│   └── package.json
+├── backend/                  # FastAPI
+│   ├── main.py
+│   ├── config.py
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── routers/
+│   ├── services/
+│   ├── alembic/
+│   └── requirements.txt
+├── docker-compose.yml        # MySQL 与 MinIO
+├── .env                      # 本机配置，不提交版本库
+└── .env.example              # 配置模板
+```
+
+## 当前基础设施
+
+- MySQL 8.4.13：`127.0.0.1:3306`
+- MinIO API：`127.0.0.1:9000`
+- MinIO 控制台：`127.0.0.1:9001`
+- FastAPI：`127.0.0.1:8000`
+- Vue：`127.0.0.1:5173`
+
+MySQL 和 MinIO 镜像均锁定到已验证的多架构镜像摘要。Compose 只管理这两项基础服务，不包含前端或后端应用容器。
+
+## 1. 启动基础服务
+
+确认 Docker Desktop 已启动，然后在项目根目录执行：
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+首次启动会创建持久化 Volume。MinIO 的 `firesafe` 私有 Bucket 由 FastAPI 启动时检查并创建。
+
+## 2. 数据库迁移
+
+后端依赖已经安装在 `backend/.venv`。启动 MySQL 后执行：
+
+```bash
+cd backend
+source .venv/bin/activate
+alembic upgrade head
+```
+
+初始迁移仅创建 `building_models` 一张业务表。
+
+## 3. 启动 FastAPI
+
+```bash
+cd backend
+source .venv/bin/activate
+uvicorn main:app --reload --port 8000
+```
+
+- Swagger：<http://127.0.0.1:8000/docs>
+- 健康检查：<http://127.0.0.1:8000/api/health>
+
+当 MySQL 或 MinIO 未启动时，FastAPI 仍可启动，但健康检查会返回 `degraded` 并显示不可用组件。
+
+## 4. 启动 Vue 前端
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+浏览器访问 <http://127.0.0.1:5173>。
+
+## 数据边界
+
+- 当前只定义 `building_models` 一张业务表。
+- DXF 和 JS 文件后续统一保存到 MinIO 的 `firesafe` Bucket。
+- 前端继续执行 CAD 解析和三维建模。
+- 后端不执行用户上传的 JS，也不承担 CAD 解析和疏散算法。
+- 当前阶段尚未对接建筑 CRUD 和文件上传接口，这些接口将在基础服务稳定后继续实现。
+
+## 验证命令
+
+```bash
+docker compose config --quiet
+
+cd backend
+.venv/bin/python -m compileall -q .
+.venv/bin/alembic upgrade head --sql
+
+cd ../frontend
+npm run build
+```
