@@ -12,6 +12,7 @@ import {
   importStorageState, persistImportedDrawing, projectFilePath, projectFileState,
 } from '../stores/cad-import'
 import type { BuildingModel } from '../types/building-model'
+import { isSemanticModelV2 } from '../types/building-model'
 import { downloadBuildingModule } from '../utils/building-module'
 
 const DXFViewer = defineAsyncComponent(() => import('dxf-vuer').then((module) => module.DXFViewer))
@@ -26,9 +27,29 @@ const errorMessage = ref('')
 const dragging = ref(false)
 const fileSize = ref('')
 
+// Semantic conversion calibration: 1 drawing unit = scale metres.
+const scaleInput = ref('')
+const autoScale = ref(true)
+const wallHeight = ref(3)
+const wallThickness = ref(0.2)
+
 const model = computed(() => importedBuildingModel.value)
+const semantic = computed(() => model.value?.semantic ?? null)
+const semanticV2 = computed(() => (isSemanticModelV2(semantic.value) ? semantic.value : null))
+const semanticWarnings = computed(() => semantic.value?.warnings ?? [])
 const dxfData = computed(() => importedDxfData.value)
 const previewSegments = computed(() => model.value?.segments.slice(0, 2800) ?? [])
+const scaleSourceLabel = computed(() => {
+  const source = semantic.value?.source.scaleSource
+  if (source === 'manual') return '手动校准'
+  if (source === 'units') return '来自图纸单位（$INSUNITS）'
+  if (source === 'inferred') return '按图幅跨度自动推断'
+  return '默认 1:1'
+})
+const scaleText = computed(() => {
+  const value = semantic.value?.source.scaleToMeters
+  return value === undefined ? '' : `1 绘图单位 = ${Number(value.toFixed(4))} 米`
+})
 const savedTimeText = computed(() => {
   if (!importedSavedAt.value) return ''
   return new Date(importedSavedAt.value).toLocaleString('zh-CN', { hour12: false })
@@ -39,10 +60,14 @@ const resultItems = computed(() => {
     ['空间区域', '6', '个房间'], ['墙体线段', '24', '段'], ['门窗构件', '18', '处'],
     ['消防设备', '60', '个节点'], ['安全出口', '4', '个'], ['识别精度', '96.8', '%'],
   ]
+  const parsed = semantic.value
   return [
-    ['矢量线段', String(stats.segments), '段'], ['图纸图层', String(stats.layers), '层'],
-    ['墙体候选', String(stats.walls || stats.segments), '段'], ['门窗构件', String(stats.doors + stats.windows), '处'],
-    ['封闭房间', String(model.value?.semantic?.metadata.roomCount ?? 0), '个'], ['文字标注', String(stats.labels), '项'],
+    ['矢量线段', String(stats.segments), '段'],
+    ['语义墙体', parsed ? String(parsed.metadata.wallCenterlines) : String(stats.walls || stats.segments), parsed ? '组' : '段'],
+    ['门窗构件', parsed ? `${parsed.metadata.doorCount} / ${parsed.metadata.windowCount}` : String(stats.doors + stats.windows), parsed ? '门 / 窗' : '处'],
+    ['封闭房间', String(parsed?.metadata.roomCount ?? 0), '个'],
+    ['地面构件', String(semanticV2.value?.floors.length ?? 0), '块'],
+    ['文字标注', String(stats.labels), '项'],
   ]
 })
 
@@ -78,8 +103,14 @@ async function handleFile(file?: File) {
       stageText.value = '识别墙体、门窗与房间结构…'
       try {
         const { convertDxfToSemanticModel } = await import('../services/floorviz-converter')
-        nextModel.semantic = await convertDxfToSemanticModel(file)
-        stageText.value = 'FloorViz 方案建筑结构识别完成'
+        const parsedScale = Number.parseFloat(scaleInput.value)
+        nextModel.semantic = await convertDxfToSemanticModel(file, {
+          scale: Number.isFinite(parsedScale) && parsedScale > 0 ? parsedScale : undefined,
+          autoScale: autoScale.value,
+          wallHeight: wallHeight.value,
+          wallThickness: wallThickness.value,
+        })
+        stageText.value = '语义规则引擎识别完成'
       } catch {
         stageText.value = '后端识别暂不可用，使用本地矢量模型'
       }
@@ -176,8 +207,24 @@ async function loadSample() {
         <div v-if="model" class="file-card">
           <div><FileText :size="19" /><span><b>{{ importedFileName }}</b><small>{{ fileSize || model.source.fileType.toUpperCase() }} · {{ model.source.fileType.toUpperCase() }} 图纸</small></span></div><Check :size="17" />
         </div>
+        <div class="calibration-card">
+          <div class="calibration-head"><span>识别参数</span><small>比例与几何参数 · 仅对 DXF 后端识别生效</small></div>
+          <label class="cal-row">
+            <span>比例（1 绘图单位 = ? 米）</span>
+            <input v-model="scaleInput" class="cal-input" type="number" min="0" step="0.0001" placeholder="留空自动推断" />
+          </label>
+          <label class="cal-row">
+            <span>墙高 <b>{{ wallHeight.toFixed(1) }} m</b></span>
+            <input v-model.number="wallHeight" type="range" min="2" max="6" step="0.1" />
+          </label>
+          <label class="cal-row">
+            <span>墙厚 <b>{{ wallThickness.toFixed(2) }} m</b></span>
+            <input v-model.number="wallThickness" type="range" min="0.05" max="0.6" step="0.05" />
+          </label>
+          <label class="cal-check"><input v-model="autoScale" type="checkbox" /> 允许按图幅跨度自动推断比例</label>
+        </div>
         <div class="analysis-model">
-          <div><FileCode2 :size="17" /><span><b>{{ model?.semantic ? 'dxf-kit + FloorViz 方案' : 'dxf-kit + PDF.js' }}</b><small>{{ model?.semantic ? '二维图纸保真预览 · 三维结构语义识别' : '浏览器本地解析 · 后端不可用时自动降级' }}</small></span></div><em>{{ model ? '数据就绪' : '等待图纸' }}</em>
+          <div><FileCode2 :size="17" /><span><b>{{ model?.semantic ? 'dxf-kit + 语义规则引擎 v2' : 'dxf-kit + PDF.js' }}</b><small>{{ model?.semantic ? '二维图纸保真预览 · 三维结构语义识别' : '浏览器本地解析 · 后端不可用时自动降级' }}</small></span></div><em>{{ model ? '数据就绪' : '等待图纸' }}</em>
         </div>
         <div class="storage-card" role="status" aria-atomic="true">
           <div><Database :size="17" /><span><b>浏览器模型仓库</b><small v-if="importStorageState === 'saved'">已保存 · {{ savedTimeText }}</small><small v-else-if="importStorageState === 'saving'">正在持久化数据…</small><small v-else-if="importStorageState === 'error'">保存失败，可重新上传重试</small><small v-else>上传后自动保存</small></span></div>
@@ -217,6 +264,14 @@ async function loadSample() {
       <div class="result-stats">
         <div v-for="item in resultItems" :key="item[0]"><span>{{ item[0] }}</span><b>{{ item[1] }}</b><small>{{ item[2] }}</small></div>
       </div>
+      <div v-if="semantic" class="recognition-diagnostics">
+        <div class="diag-row">
+          <span>识别比例</span><b>{{ scaleText }}</b><small>{{ scaleSourceLabel }}</small>
+        </div>
+        <div v-if="semanticWarnings.length" class="diag-warnings">
+          <div v-for="warning in semanticWarnings" :key="warning"><AlertTriangle :size="14" /><span>{{ warning }}</span></div>
+        </div>
+      </div>
       <div class="recognition-footer">
         <div><CircleCheck :size="18" /><span><b>{{ model ? '建筑矢量数据已生成' : '当前展示系统内置样例' }}</b><small>{{ model ? '三维页面将使用本次上传图纸生成建筑结构' : '上传 DXF 或矢量 PDF 后可生成真实 JS 数据' }}</small></span></div>
         <RouterLink to="/building" class="primary-button">打开 3D 建筑模型 <ArrowRight :size="17" /></RouterLink>
@@ -224,3 +279,25 @@ async function loadSample() {
     </section>
   </div>
 </template>
+
+<style scoped>
+.calibration-card { margin-top: 12px; padding: 14px; border: 1px solid var(--color-border); border-radius: 6px; background: #f8fafc; }
+.calibration-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
+.calibration-head span { color: #1e293b; font-size: 12px; font-weight: 600; }
+.calibration-head small { color: #64748b; font-size: 11px; }
+.cal-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.cal-row > span { display: flex; justify-content: space-between; align-items: baseline; color: #475569; font-size: 11px; }
+.cal-row b { color: #1d4ed8; font-family: var(--font-mono); font-weight: 600; }
+.cal-row input[type="range"] { width: 100%; accent-color: #2563eb; }
+.cal-input { height: 32px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 5px; background: #fff; color: #1e293b; font-family: var(--font-mono); font-size: 12px; }
+.cal-input:focus { border-color: #93c5fd; outline: none; }
+.cal-check { display: flex; align-items: center; gap: 8px; color: #475569; font-size: 11px; }
+.cal-check input { accent-color: #2563eb; }
+.recognition-diagnostics { margin: 0 12px 12px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 6px; background: #fff; }
+.diag-row { display: flex; align-items: baseline; gap: 10px; color: #64748b; font-size: 12px; }
+.diag-row b { color: #1e293b; font-family: var(--font-mono); font-weight: 600; }
+.diag-row small { color: #94a3b8; }
+.diag-warnings { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.diag-warnings > div { display: flex; align-items: flex-start; gap: 7px; color: #b45309; font-size: 11px; line-height: 1.5; }
+.diag-warnings svg { flex-shrink: 0; margin-top: 1px; }
+</style>

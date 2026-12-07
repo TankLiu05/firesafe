@@ -7,7 +7,7 @@ export const buildingModel = {
   "source": {
     "fileName": "primary-school-ground-floor-plan-1-100.dxf",
     "fileType": "dxf",
-    "generatedAt": "2026-12-07T07:52:15.587Z"
+    "generatedAt": "2026-12-07T09:05:02.590Z"
   },
   "canvas": {
     "width": 1000,
@@ -26269,11 +26269,12 @@ export const buildingModel = {
     "labels": 52
   },
   "semantic": {
-    "schema": "firesafe-semantic-model@1",
-    "engine": "floorviz-style",
+    "schema": "firesafe-semantic-model@2",
+    "engine": "firesafe-rules@2",
     "source": {
       "fileName": "primary-school-ground-floor-plan-1-100.dxf",
-      "scaleToMeters": 0.001
+      "scaleToMeters": 0.001,
+      "scaleSource": "units"
     },
     "bounds": {
       "minX": 3.35,
@@ -26285,12 +26286,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 20.5,
+          "x": 7.425,
           "y": 1.5,
           "z": -25.3
         },
         "dimensions": {
-          "width": 34.3,
+          "width": 8.45,
           "height": 3,
           "depth": 0.3
         },
@@ -26301,12 +26302,76 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 18.175,
+          "x": 15.5,
+          "y": 1.5,
+          "z": -25.3
+        },
+        "dimensions": {
+          "width": 8.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 23.5,
+          "y": 1.5,
+          "z": -25.3
+        },
+        "dimensions": {
+          "width": 8.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 29.5,
+          "y": 1.5,
+          "z": -25.3
+        },
+        "dimensions": {
+          "width": 4.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 34.575,
+          "y": 1.5,
+          "z": -25.3
+        },
+        "dimensions": {
+          "width": 6.45,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 7.425,
           "y": 1.5,
           "z": -8.3
         },
         "dimensions": {
-          "width": 29.65,
+          "width": 8.45,
           "height": 3,
           "depth": 0.3
         },
@@ -26317,12 +26382,76 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 33.325,
+          "x": 15.5,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 8.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 23.5,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 8.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 29.5,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 4.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 32.425,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 2.15,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 33.65,
           "y": 2.55,
           "z": -8.3
         },
         "dimensions": {
-          "width": 0.65,
+          "width": 0.3,
           "height": 0.9,
           "depth": 0.3
         },
@@ -26335,10 +26464,58 @@ export const buildingModel = {
         "position": {
           "x": 3.5,
           "y": 1.5,
+          "z": -11.725
+        },
+        "dimensions": {
+          "width": 7.45,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 3.5,
+          "y": 1.5,
           "z": -16.8
         },
         "dimensions": {
-          "width": 17.3,
+          "width": 3.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 3.5,
+          "y": 1.5,
+          "z": -21.875
+        },
+        "dimensions": {
+          "width": 7.45,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 37.5,
+          "y": 1.5,
+          "z": -11.725
+        },
+        "dimensions": {
+          "width": 7.45,
           "height": 3,
           "depth": 0.3
         },
@@ -26354,7 +26531,23 @@ export const buildingModel = {
           "z": -16.8
         },
         "dimensions": {
-          "width": 17.3,
+          "width": 3.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 37.5,
+          "y": 1.5,
+          "z": -21.875
+        },
+        "dimensions": {
+          "width": 7.45,
           "height": 3,
           "depth": 0.3
         },
@@ -26370,7 +26563,7 @@ export const buildingModel = {
           "z": -11.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26386,7 +26579,7 @@ export const buildingModel = {
           "z": -11.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26402,7 +26595,7 @@ export const buildingModel = {
           "z": -11.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26418,7 +26611,7 @@ export const buildingModel = {
           "z": -11.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26434,7 +26627,7 @@ export const buildingModel = {
           "z": -21.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26450,7 +26643,7 @@ export const buildingModel = {
           "z": -21.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26466,7 +26659,7 @@ export const buildingModel = {
           "z": -21.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26482,7 +26675,7 @@ export const buildingModel = {
           "z": -21.8
         },
         "dimensions": {
-          "width": 7.15,
+          "width": 7.45,
           "height": 3,
           "depth": 0.15
         },
@@ -26493,28 +26686,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 19.1625,
-          "y": 1.5,
-          "z": -15.3
-        },
-        "dimensions": {
-          "width": 6.275,
-          "height": 3,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 22.6375,
+          "x": 15.9875,
           "y": 2.55,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 0.225,
           "height": 0.9,
           "depth": 0.15
         },
@@ -26525,44 +26702,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 19.1625,
-          "y": 1.5,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 6.275,
-          "height": 3,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 22.6375,
-          "y": 2.55,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 0.675,
-          "height": 0.9,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 11.1625,
+          "x": 17.875,
           "y": 1.5,
           "z": -15.3
         },
         "dimensions": {
-          "width": 6.275,
+          "width": 3.55,
           "height": 3,
           "depth": 0.15
         },
@@ -26573,60 +26718,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 14.6375,
-          "y": 2.55,
-          "z": -15.3
-        },
-        "dimensions": {
-          "width": 0.675,
-          "height": 0.9,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 11.1625,
-          "y": 1.5,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 6.275,
-          "height": 3,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 14.6375,
-          "y": 2.55,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 0.675,
-          "height": 0.9,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 26.2625,
+          "x": 21.125,
           "y": 1.5,
           "z": -15.3
         },
         "dimensions": {
-          "width": 4.475,
+          "width": 3.55,
           "height": 3,
           "depth": 0.15
         },
@@ -26637,12 +26734,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 28.7875,
+          "x": 23.0125,
           "y": 2.55,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.575,
+          "width": 0.225,
           "height": 0.9,
           "depth": 0.15
         },
@@ -26653,28 +26750,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 25.9625,
-          "y": 1.5,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 3.875,
-          "height": 3,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 28.3375,
+          "x": 15.9875,
           "y": 2.55,
           "z": -18.3
         },
         "dimensions": {
-          "width": 0.875,
+          "width": 0.225,
           "height": 0.9,
           "depth": 0.15
         },
@@ -26685,12 +26766,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 31.8625,
+          "x": 17.875,
           "y": 1.5,
           "z": -18.3
         },
         "dimensions": {
-          "width": 3.275,
+          "width": 3.55,
           "height": 3,
           "depth": 0.15
         },
@@ -26701,12 +26782,28 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 33.7875,
+          "x": 21.125,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 3.55,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 23.0125,
           "y": 2.55,
           "z": -18.3
         },
         "dimensions": {
-          "width": 0.575,
+          "width": 0.225,
           "height": 0.9,
           "depth": 0.15
         },
@@ -26717,28 +26814,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 4.8625,
-          "y": 1.5,
-          "z": -15.3
-        },
-        "dimensions": {
-          "width": 2.875,
-          "height": 3,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 6.6375,
+          "x": 7.9875,
           "y": 2.55,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 0.225,
           "height": 0.9,
           "depth": 0.15
         },
@@ -26749,12 +26830,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 4.8625,
+          "x": 9.875,
           "y": 1.5,
-          "z": -18.3
+          "z": -15.3
         },
         "dimensions": {
-          "width": 2.875,
+          "width": 3.55,
           "height": 3,
           "depth": 0.15
         },
@@ -26765,28 +26846,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 6.6375,
-          "y": 2.55,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 0.675,
-          "height": 0.9,
-          "depth": 0.15
-        },
-        "rotationY": 0,
-        "confidence": 0.99,
-        "paired": true
-      },
-      {
-        "type": "wall",
-        "position": {
-          "x": 31.3125,
+          "x": 13.2375,
           "y": 1.5,
           "z": -15.3
         },
         "dimensions": {
-          "width": 2.775,
+          "width": 3.775,
           "height": 3,
           "depth": 0.15
         },
@@ -26797,12 +26862,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 33.0375,
+          "x": 7.9875,
           "y": 2.55,
-          "z": -15.3
+          "z": -18.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 0.225,
           "height": 0.9,
           "depth": 0.15
         },
@@ -26813,7 +26878,151 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 36.25,
+          "x": 9.875,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 3.55,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 13.2375,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 3.775,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 25.7625,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 3.775,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 28.175,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 1.65,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 29.1125,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.225,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 25.7625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 3.775,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 28.025,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 1.35,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 28.8125,
+          "y": 2.55,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.225,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 30.8625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 1.575,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 32.675,
           "y": 1.5,
           "z": -18.3
         },
@@ -26829,12 +27038,172 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 35.675,
+          "x": 34.1125,
+          "y": 2.55,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.225,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 3.4625,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.075,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 5.2375,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 3.775,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 3.4625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.075,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 5.2375,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 3.775,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 30.7125,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 1.875,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 32.325,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 1.95,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 33.4125,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.225,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 36.2125,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 2.875,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 37.5375,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.075,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 35.35,
           "y": 2.55,
           "z": -8.3
         },
         "dimensions": {
-          "width": 0.65,
+          "width": 0.3,
           "height": 0.9,
           "depth": 0.3
         },
@@ -26845,12 +27214,28 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 36.5,
+          "x": 36,
+          "y": 2.55,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 1,
+          "height": 0.9,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 36.925,
           "y": 0.45,
           "z": -8.3
         },
         "dimensions": {
-          "width": 1.7,
+          "width": 0.85,
           "height": 0.9,
           "depth": 0.3
         },
@@ -26861,12 +27246,12 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 36.5,
+          "x": 36.925,
           "y": 2.55,
           "z": -8.3
         },
         "dimensions": {
-          "width": 1.7,
+          "width": 0.85,
           "height": 0.9,
           "depth": 0.3
         },
@@ -26893,12 +27278,28 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 35.9625,
+          "x": 37.575,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 0.15,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 35.5875,
           "y": 2.55,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 0.225,
           "height": 0.9,
           "depth": 0.15
         },
@@ -26909,12 +27310,44 @@ export const buildingModel = {
       {
         "type": "wall",
         "position": {
-          "x": 36.9375,
+          "x": 36.3,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 37.275,
           "y": 1.5,
           "z": -15.3
         },
         "dimensions": {
-          "width": 1.275,
+          "width": 0.75,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 37.5375,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.075,
           "height": 3,
           "depth": 0.15
         },
@@ -26927,184 +27360,452 @@ export const buildingModel = {
       {
         "type": "door",
         "position": {
-          "x": 33.325,
+          "x": 34,
           "y": 1.05,
           "z": -8.3
         },
         "dimensions": {
-          "width": 0.65,
+          "width": 1,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 33.5937,
+            "y": 1.05,
+            "z": -8.7911
+          },
+          "dimensions": {
+            "width": 1,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 22.6375,
+          "x": 15.5,
           "y": 1.05,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 1.2,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 15.0124,
+            "y": 1.05,
+            "z": -15.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 22.6375,
-          "y": 1.05,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 0.675,
-          "height": 2.1,
-          "depth": 0.05
-        },
-        "rotationY": 0
-      },
-      {
-        "type": "door",
-        "position": {
-          "x": 14.6375,
-          "y": 1.05,
-          "z": -15.3
-        },
-        "dimensions": {
-          "width": 0.675,
-          "height": 2.1,
-          "depth": 0.05
-        },
-        "rotationY": 0
-      },
-      {
-        "type": "door",
-        "position": {
-          "x": 14.6375,
-          "y": 1.05,
-          "z": -18.3
-        },
-        "dimensions": {
-          "width": 0.675,
-          "height": 2.1,
-          "depth": 0.05
-        },
-        "rotationY": 0
-      },
-      {
-        "type": "door",
-        "position": {
-          "x": 28.7875,
+          "x": 23.5,
           "y": 1.05,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.575,
+          "width": 1.2,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 23.0124,
+            "y": 1.05,
+            "z": -15.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 28.3375,
+          "x": 15.5,
           "y": 1.05,
           "z": -18.3
         },
         "dimensions": {
-          "width": 0.875,
+          "width": 1.2,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 15.0124,
+            "y": 1.05,
+            "z": -18.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 33.7875,
+          "x": 23.5,
           "y": 1.05,
           "z": -18.3
         },
         "dimensions": {
-          "width": 0.575,
+          "width": 1.2,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 23.0124,
+            "y": 1.05,
+            "z": -18.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 6.6375,
+          "x": 7.5,
           "y": 1.05,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 1.2,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 7.0124,
+            "y": 1.05,
+            "z": -15.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 6.6375,
+          "x": 7.5,
           "y": 1.05,
           "z": -18.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 1.2,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 7.0124,
+            "y": 1.05,
+            "z": -18.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 33.0375,
+          "x": 29.5,
           "y": 1.05,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 1,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 29.0937,
+            "y": 1.05,
+            "z": -15.7911
+          },
+          "dimensions": {
+            "width": 1,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 35.675,
+          "x": 29.5,
+          "y": 1.05,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 1.6,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 28.8499,
+            "y": 1.05,
+            "z": -19.0858
+          },
+          "dimensions": {
+            "width": 1.6,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 34.5,
+          "y": 1.05,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 1,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 34.0937,
+            "y": 1.05,
+            "z": -18.7911
+          },
+          "dimensions": {
+            "width": 1,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 33.9,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 33.4124,
+            "y": 1.05,
+            "z": -15.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 35,
           "y": 1.05,
           "z": -8.3
         },
         "dimensions": {
-          "width": 0.65,
+          "width": 1,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": -3.141593,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 35.4063,
+            "y": 1.05,
+            "z": -7.8089
+          },
+          "dimensions": {
+            "width": 1,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": 1.759292
+        }
       },
       {
         "type": "door",
         "position": {
-          "x": 35.9625,
+          "x": 36,
+          "y": 1.05,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 1,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0,
+        "isExit": false,
+        "source": "segment",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 35.5937,
+            "y": 1.05,
+            "z": -8.7911
+          },
+          "dimensions": {
+            "width": 1,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 35.1,
           "y": 1.05,
           "z": -15.3
         },
         "dimensions": {
-          "width": 0.675,
+          "width": 1.2,
           "height": 2.1,
           "depth": 0.05
         },
-        "rotationY": 0
+        "rotationY": -3.141593,
+        "isExit": false,
+        "source": "arc",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 35.5876,
+            "y": 1.05,
+            "z": -14.7106
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": 1.759292
+        }
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 36.3,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0,
+        "isExit": false,
+        "source": "segment",
+        "swingSide": "right",
+        "leaf": {
+          "position": {
+            "x": 35.8124,
+            "y": 1.05,
+            "z": -15.8894
+          },
+          "dimensions": {
+            "width": 1.2,
+            "height": 2.1,
+            "depth": 0.05
+          },
+          "rotationY": -1.382301
+        }
       }
     ],
     "windows": [
@@ -27113,7 +27814,7 @@ export const buildingModel = {
         "position": {
           "x": 36.5,
           "y": 1.5,
-          "z": -8.3
+          "z": -8.26
         },
         "dimensions": {
           "width": 1.7,
@@ -27121,7 +27822,34 @@ export const buildingModel = {
           "depth": 0.06
         },
         "rotationY": 0,
-        "sillHeight": 0.9
+        "sillHeight": 0.9,
+        "source": "segment",
+        "pieces": [
+          "sill",
+          "header",
+          "glass"
+        ]
+      },
+      {
+        "type": "window",
+        "position": {
+          "x": 36.5,
+          "y": 1.5,
+          "z": -8.34
+        },
+        "dimensions": {
+          "width": 1.7,
+          "height": 1.2,
+          "depth": 0.04
+        },
+        "rotationY": 0,
+        "sillHeight": 0.9,
+        "source": "segment",
+        "pieces": [
+          "sill",
+          "header",
+          "glass"
+        ]
       }
     ],
     "furniture": [
@@ -42964,420 +43692,460 @@ export const buildingModel = {
       {
         "id": 1,
         "label": "CLASSROOM",
-        "area": 56,
+        "area": 53.04,
+        "grossArea": 56,
         "centroid": {
           "x": 7.5,
           "z": -21.8
         },
         "polygon": [
           {
-            "x": 3.5,
-            "z": -25.3
+            "x": 3.6,
+            "z": -25.2
           },
           {
-            "x": 11.5,
-            "z": -25.3
+            "x": 11.4,
+            "z": -25.2
           },
           {
-            "x": 11.5,
-            "z": -18.3
+            "x": 11.4,
+            "z": -18.4
           },
           {
-            "x": 3.5,
-            "z": -18.3
+            "x": 3.6,
+            "z": -18.4
           }
         ]
       },
       {
         "id": 2,
-        "label": "CLASSROOM",
-        "area": 56,
+        "label": "56.0 m2",
+        "area": 53.04,
+        "grossArea": 56,
         "centroid": {
           "x": 15.5,
           "z": -21.8
         },
         "polygon": [
           {
-            "x": 11.5,
-            "z": -25.3
+            "x": 11.6,
+            "z": -25.2
           },
           {
-            "x": 19.5,
-            "z": -25.3
+            "x": 19.4,
+            "z": -25.2
           },
           {
-            "x": 19.5,
-            "z": -18.3
+            "x": 19.4,
+            "z": -18.4
           },
           {
-            "x": 11.5,
-            "z": -18.3
+            "x": 11.6,
+            "z": -18.4
           }
         ]
       },
       {
         "id": 3,
         "label": "CLASSROOM",
-        "area": 56,
+        "area": 53.04,
+        "grossArea": 56,
         "centroid": {
           "x": 23.5,
           "z": -21.8
         },
         "polygon": [
           {
-            "x": 19.5,
-            "z": -25.3
+            "x": 19.6,
+            "z": -25.2
           },
           {
-            "x": 27.5,
-            "z": -25.3
+            "x": 27.4,
+            "z": -25.2
           },
           {
-            "x": 27.5,
-            "z": -18.3
+            "x": 27.4,
+            "z": -18.4
           },
           {
-            "x": 19.5,
-            "z": -18.3
+            "x": 19.6,
+            "z": -18.4
           }
         ]
       },
       {
         "id": 4,
         "label": "CLASSROOM",
-        "area": 56,
+        "area": 53.04,
+        "grossArea": 56,
         "centroid": {
           "x": 7.5,
           "z": -11.8
         },
         "polygon": [
           {
-            "x": 11.5,
-            "z": -8.3
+            "x": 11.4,
+            "z": -8.4
           },
           {
-            "x": 3.5,
-            "z": -8.3
+            "x": 3.6,
+            "z": -8.4
           },
           {
-            "x": 3.5,
-            "z": -15.3
+            "x": 3.6,
+            "z": -15.2
           },
           {
-            "x": 11.5,
-            "z": -15.3
+            "x": 11.4,
+            "z": -15.2
           }
         ]
       },
       {
         "id": 5,
-        "label": "CLASSROOM",
-        "area": 56,
+        "label": "56.0 m2",
+        "area": 53.04,
+        "grossArea": 56,
         "centroid": {
           "x": 15.5,
           "z": -11.8
         },
         "polygon": [
           {
-            "x": 19.5,
-            "z": -8.3
+            "x": 19.4,
+            "z": -8.4
           },
           {
-            "x": 11.5,
-            "z": -8.3
+            "x": 11.6,
+            "z": -8.4
           },
           {
-            "x": 11.5,
-            "z": -15.3
+            "x": 11.6,
+            "z": -15.2
           },
           {
-            "x": 19.5,
-            "z": -15.3
+            "x": 19.4,
+            "z": -15.2
           }
         ]
       },
       {
         "id": 6,
         "label": "CLASSROOM",
-        "area": 56,
+        "area": 53.04,
+        "grossArea": 56,
         "centroid": {
           "x": 23.5,
           "z": -11.8
         },
         "polygon": [
           {
-            "x": 27.5,
-            "z": -8.3
+            "x": 27.4,
+            "z": -8.4
           },
           {
-            "x": 19.5,
-            "z": -8.3
+            "x": 19.6,
+            "z": -8.4
           },
           {
-            "x": 19.5,
-            "z": -15.3
+            "x": 19.6,
+            "z": -15.2
           },
           {
-            "x": 27.5,
-            "z": -15.3
+            "x": 27.4,
+            "z": -15.2
           }
         ]
       },
       {
         "id": 7,
-        "label": "WC",
-        "area": 42,
+        "label": "42.0 m2",
+        "area": 39.44,
+        "grossArea": 42,
         "centroid": {
           "x": 34.5,
           "z": -21.8
         },
         "polygon": [
           {
-            "x": 31.5,
-            "z": -25.3
+            "x": 31.6,
+            "z": -25.2
           },
           {
-            "x": 37.5,
-            "z": -25.3
+            "x": 37.4,
+            "z": -25.2
           },
           {
-            "x": 37.5,
-            "z": -18.3
+            "x": 37.4,
+            "z": -18.4
           },
           {
-            "x": 31.5,
-            "z": -18.3
+            "x": 31.6,
+            "z": -18.4
           }
         ]
       },
       {
         "id": 8,
         "label": "ENTRANCE",
-        "area": 42,
+        "area": 39.44,
+        "grossArea": 42,
         "centroid": {
           "x": 34.5,
           "z": -11.8
         },
         "polygon": [
           {
-            "x": 37.5,
-            "z": -8.3
+            "x": 37.4,
+            "z": -8.4
           },
           {
-            "x": 31.5,
-            "z": -8.3
+            "x": 31.6,
+            "z": -8.4
           },
           {
-            "x": 31.5,
-            "z": -15.3
+            "x": 31.6,
+            "z": -15.2
           },
           {
-            "x": 37.5,
-            "z": -15.3
+            "x": 37.4,
+            "z": -15.2
           }
         ]
       },
       {
         "id": 9,
-        "label": "STAIR",
-        "area": 28,
+        "label": "28.0 m2",
+        "area": 25.84,
+        "grossArea": 28,
         "centroid": {
           "x": 29.5,
           "z": -21.8
         },
         "polygon": [
           {
-            "x": 27.5,
-            "z": -25.3
+            "x": 27.6,
+            "z": -25.2
           },
           {
-            "x": 31.5,
-            "z": -25.3
+            "x": 31.4,
+            "z": -25.2
           },
           {
-            "x": 31.5,
-            "z": -18.3
+            "x": 31.4,
+            "z": -18.4
           },
           {
-            "x": 27.5,
-            "z": -18.3
+            "x": 27.6,
+            "z": -18.4
           }
         ]
       },
       {
         "id": 10,
         "label": "OFFICE",
-        "area": 28,
+        "area": 25.84,
+        "grossArea": 28,
         "centroid": {
           "x": 29.5,
           "z": -11.8
         },
         "polygon": [
           {
-            "x": 31.5,
-            "z": -8.3
+            "x": 31.4,
+            "z": -8.4
           },
           {
-            "x": 27.5,
-            "z": -8.3
+            "x": 27.6,
+            "z": -8.4
           },
           {
-            "x": 27.5,
-            "z": -15.3
+            "x": 27.6,
+            "z": -15.2
           },
           {
-            "x": 31.5,
-            "z": -15.3
+            "x": 31.4,
+            "z": -15.2
           }
         ]
       },
       {
         "id": 11,
-        "label": "56.0 m2",
-        "area": 24,
+        "label": "房间",
+        "area": 21.84,
+        "grossArea": 24,
         "centroid": {
           "x": 7.5,
           "z": -16.8
         },
         "polygon": [
           {
-            "x": 11.5,
-            "z": -15.3
+            "x": 11.4,
+            "z": -15.4
           },
           {
-            "x": 3.5,
-            "z": -15.3
+            "x": 3.6,
+            "z": -15.4
           },
           {
-            "x": 3.5,
-            "z": -18.3
+            "x": 3.6,
+            "z": -18.2
           },
           {
-            "x": 11.5,
-            "z": -18.3
+            "x": 11.4,
+            "z": -18.2
           }
         ]
       },
       {
         "id": 12,
-        "label": "56.0 m2",
-        "area": 24,
+        "label": "房间",
+        "area": 21.84,
+        "grossArea": 24,
         "centroid": {
           "x": 15.5,
           "z": -16.8
         },
         "polygon": [
           {
-            "x": 19.5,
-            "z": -15.3
+            "x": 19.4,
+            "z": -15.4
           },
           {
-            "x": 11.5,
-            "z": -15.3
+            "x": 11.6,
+            "z": -15.4
           },
           {
-            "x": 11.5,
-            "z": -18.3
+            "x": 11.6,
+            "z": -18.2
           },
           {
-            "x": 19.5,
-            "z": -18.3
+            "x": 19.4,
+            "z": -18.2
           }
         ]
       },
       {
         "id": 13,
-        "label": "CORRIDOR",
-        "area": 24,
+        "label": "102.0 m2",
+        "area": 21.84,
+        "grossArea": 24,
         "centroid": {
           "x": 23.5,
           "z": -16.8
         },
         "polygon": [
           {
-            "x": 27.5,
-            "z": -15.3
+            "x": 27.4,
+            "z": -15.4
           },
           {
-            "x": 19.5,
-            "z": -15.3
+            "x": 19.6,
+            "z": -15.4
           },
           {
-            "x": 19.5,
-            "z": -18.3
+            "x": 19.6,
+            "z": -18.2
           },
           {
-            "x": 27.5,
-            "z": -18.3
+            "x": 27.4,
+            "z": -18.2
           }
         ]
       },
       {
         "id": 14,
         "label": "17000",
-        "area": 18,
+        "area": 16.24,
+        "grossArea": 18,
         "centroid": {
           "x": 34.5,
           "z": -16.8
         },
         "polygon": [
           {
-            "x": 37.5,
-            "z": -15.3
+            "x": 37.4,
+            "z": -15.4
           },
           {
-            "x": 31.5,
-            "z": -15.3
+            "x": 31.6,
+            "z": -15.4
           },
           {
-            "x": 31.5,
-            "z": -18.3
+            "x": 31.6,
+            "z": -18.2
           },
           {
-            "x": 37.5,
-            "z": -18.3
+            "x": 37.4,
+            "z": -18.2
           }
         ]
       },
       {
         "id": 15,
         "label": "房间",
-        "area": 12,
+        "area": 10.64,
+        "grossArea": 12,
         "centroid": {
           "x": 29.5,
           "z": -16.8
         },
         "polygon": [
           {
-            "x": 31.5,
-            "z": -15.3
+            "x": 31.4,
+            "z": -15.4
           },
           {
-            "x": 27.5,
-            "z": -15.3
+            "x": 27.6,
+            "z": -15.4
           },
           {
-            "x": 27.5,
-            "z": -18.3
+            "x": 27.6,
+            "z": -18.2
           },
           {
-            "x": 31.5,
-            "z": -18.3
+            "x": 31.4,
+            "z": -18.2
           }
         ]
       }
     ],
+    "floors": [
+      {
+        "type": "floor",
+        "position": {
+          "x": 20.5,
+          "y": 0,
+          "z": -16.8
+        },
+        "dimensions": {
+          "width": 34.3,
+          "depth": 17.3
+        },
+        "area": 593.39,
+        "inset": 0.1
+      }
+    ],
+    "devices": [],
     "metadata": {
       "sourceSegments": 1444,
       "wallCenterlines": 25,
-      "wallBoxes": 40,
+      "wallBoxes": 67,
       "pairedWalls": 25,
-      "doorCount": 13,
-      "windowCount": 1,
+      "doorCount": 15,
+      "windowCount": 2,
       "furnitureCount": 1131,
-      "roomCount": 15
+      "roomCount": 15,
+      "floorCount": 1,
+      "junctionSplits": 25,
+      "extendedWalls": 50,
+      "wallHeight": 3,
+      "wallThickness": 0.2
     },
-    "warnings": []
+    "warnings": [
+      "比例：1 绘图单位 = 0.001 米（来自 $INSUNITS）"
+    ],
+    "processingTimeMs": 65.6
   }
 };
 

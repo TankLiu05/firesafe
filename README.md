@@ -69,7 +69,7 @@ uvicorn main:app --reload --port 8000
 
 - Swagger：<http://127.0.0.1:8000/docs>
 - 健康检查：<http://127.0.0.1:8000/api/health>
-- DXF 三维转换：`POST /api/conversion/dxf`
+- DXF 三维转换：`POST /api/conversion/dxf`，支持查询参数 `scale`（1 绘图单位 = X 米，留空自动推断）、`auto_scale`、`wall_height`、`wall_thickness`
 
 当 MySQL 或 MinIO 未启动时，FastAPI 仍可启动，但健康检查会返回 `degraded` 并显示不可用组件。
 
@@ -87,8 +87,8 @@ npm run dev
 
 - 当前只定义 `building_models` 一张业务表。
 - DXF 和 JS 文件后续统一保存到 MinIO 的 `firesafe` Bucket。
-- 前端继续执行二维 CAD 解析和 Three.js 渲染。
-- FastAPI 使用 `ezdxf` 与 Shapely 将 DXF 识别为墙体、门窗、房间、家具轮廓和三维构件 JSON，并将外轮廓墙上的门标记为最终出口。
+- 前端继续执行二维 CAD 解析和 Three.js 渲染；三维模型按真实米制渲染，相机按建筑尺寸自适应，导入时可在图纸解析页校准比例、墙高与墙厚。
+- FastAPI 使用 `ezdxf` 与 Shapely 将 DXF 识别为墙体、门窗、房间、地面与家具轮廓，输出 `firesafe-semantic-model@2` JSON；支持显式比例校准、墙交点切分、转角延伸与门弧识别（出口判定仍未实现）。
 - 转换服务不执行用户上传的 JS，也不承担疏散算法。
 - FastAPI 不可用时，前端自动退回原有的本地矢量拉伸预览。
 - 当前阶段尚未对接建筑 CRUD 和文件上传接口，这些接口将在基础服务稳定后继续实现。
