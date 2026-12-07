@@ -21,6 +21,10 @@ class BuildingBase(BaseModel):
     description: str | None = None
 
 
+class BuildingUpdate(BuildingBase):
+    pass
+
+
 class BuildingRead(BuildingBase):
     model_config = ConfigDict(from_attributes=True)
 

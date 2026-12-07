@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue'
 import {
-  AlertTriangle, ArrowRight, Check, CircleCheck, Database, Download, FileCode2,
+  AlertTriangle, ArrowRight, Check, CircleCheck, Cloud, Database, Download, FileCode2,
   FileText, LoaderCircle, UploadCloud,
 } from 'lucide-vue-next'
 import 'dxf-vuer/style.css'
 import CadPlan from '../components/CadPlan.vue'
 import SectionTitle from '../components/SectionTitle.vue'
 import {
+  cloudBuildingId, cloudDxfFileName, cloudModelFileName, cloudSaveError, cloudSaveState,
   importedBuildingModel, importedDxfData, importedFileName, importedSavedAt,
-  importStorageState, persistImportedDrawing, projectFilePath, projectFileState,
+  importStorageState, persistBuildingToCloud, persistImportedDrawing, projectFilePath, projectFileState,
 } from '../stores/cad-import'
+import { buildingDxfUrl, buildingModelUrl } from '../services/building-api'
 import type { BuildingModel } from '../types/building-model'
 import { isSemanticModelV2 } from '../types/building-model'
 import { downloadBuildingModule } from '../utils/building-module'
@@ -123,11 +125,24 @@ async function handleFile(file?: File) {
     importedBuildingModel.value = nextModel
     stageText.value = '正在保存 JS 建筑数据…'; progress.value = 92
     const persisted = await persistImportedDrawing(nextModel)
+    let cloudSaved = false
+    if (extension === 'dxf') {
+      stageText.value = '正在上传 DXF 与三维模型到服务器…'; progress.value = 96
+      cloudSaved = await persistBuildingToCloud(file, nextModel)
+    }
     await new Promise((resolve) => window.setTimeout(resolve, 180))
     progress.value = 100; status.value = 'done'
-    stageText.value = persisted && projectFileState.value === 'saved'
-      ? '模型数据与工程 JS 文件已自动更新'
-      : persisted ? '模型数据已保存，工程文件暂未更新' : '模型已生成，但浏览器保存失败'
+    if (extension === 'dxf') {
+      stageText.value = persisted && cloudSaved
+        ? '模型、工程 JS 与服务器资产均已保存'
+        : cloudSaved
+          ? '服务器资产已保存，浏览器本地保存失败'
+          : persisted ? '本地已保存，服务器资产上传失败' : '模型已生成，保存失败'
+    } else {
+      stageText.value = persisted && projectFileState.value === 'saved'
+        ? 'PDF 模型数据与工程 JS 文件已自动更新'
+        : persisted ? 'PDF 模型已保存，工程文件暂未更新' : '模型已生成，但浏览器保存失败'
+    }
   } catch (error) {
     importedBuildingModel.value = null; importedDxfData.value = null
     status.value = 'error'; progress.value = 0
@@ -234,6 +249,26 @@ async function loadSample() {
           <div><FileCode2 :size="17" /><span><b>工程 JS 模型</b><small v-if="projectFileState === 'saved'">已替换 · {{ projectFilePath }}</small><small v-else-if="projectFileState === 'saving'">正在替换当前模型文件…</small><small v-else-if="projectFileState === 'error'">写入失败，请确认使用 npm run dev 启动</small><small v-else-if="projectFileState === 'unavailable'">生产环境仅保存在浏览器中</small><small v-else>解析后自动替换当前文件</small></span></div>
           <em :class="projectFileState">{{ projectFileState === 'saved' ? '已替换' : projectFileState === 'saving' ? '写入中' : projectFileState === 'error' ? '异常' : '待生成' }}</em>
         </div>
+        <div class="storage-card cloud-asset-card" role="status" aria-atomic="true">
+          <div>
+            <Cloud :size="17" />
+            <span>
+              <b>服务器建筑资产</b>
+              <small v-if="cloudSaveState === 'saved'">已上传 DXF + JS 模型 · ID {{ cloudBuildingId }}</small>
+              <small v-else-if="cloudSaveState === 'saving'">正在上传 DXF 与三维模型…</small>
+              <small v-else-if="cloudSaveState === 'error'">{{ cloudSaveError }}</small>
+              <small v-else-if="model && model.source.fileType === 'pdf'">PDF 图纸暂不支持云端保存</small>
+              <small v-else>上传 DXF 后自动同步到服务器</small>
+            </span>
+          </div>
+          <em :class="cloudSaveState === 'saved' ? 'saved' : cloudSaveState === 'saving' ? 'saving' : cloudSaveState === 'error' ? 'error' : ''">
+            {{ cloudSaveState === 'saved' ? '已上传' : cloudSaveState === 'saving' ? '上传中' : cloudSaveState === 'error' ? '异常' : '待上传' }}
+          </em>
+        </div>
+        <div v-if="cloudSaveState === 'saved' && cloudBuildingId" class="cloud-asset-links">
+          <a :href="buildingDxfUrl(cloudBuildingId)" target="_blank" rel="noreferrer"><Download :size="14" />{{ cloudDxfFileName || '下载 DXF' }}</a>
+          <a :href="buildingModelUrl(cloudBuildingId)" target="_blank" rel="noreferrer"><Download :size="14" />{{ cloudModelFileName || '下载 JS 模型' }}</a>
+        </div>
         <button class="export-js-button" :disabled="!model" @click="exportModule"><Download :size="17" />下载 building-model.js</button>
         <button class="sample-dxf-button" :disabled="status === 'loading'" @click="loadSample">没有图纸？加载内置 DXF 示例</button>
       </section>
@@ -300,4 +335,7 @@ async function loadSample() {
 .diag-warnings { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .diag-warnings > div { display: flex; align-items: flex-start; gap: 7px; color: #b45309; font-size: 11px; line-height: 1.5; }
 .diag-warnings svg { flex-shrink: 0; margin-top: 1px; }
+.cloud-asset-links { display: flex; flex-wrap: wrap; gap: 8px; margin: -2px 14px 12px; }
+.cloud-asset-links a { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 5px; background: #eff6ff; font-size: 11px; text-decoration: none; }
+.cloud-asset-links a:hover { border-color: #93c5fd; background: #dbeafe; }
 </style>
