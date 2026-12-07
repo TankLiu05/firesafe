@@ -7,6 +7,7 @@ import {
 import 'dxf-vuer/style.css'
 import CadPlan from '../components/CadPlan.vue'
 import SectionTitle from '../components/SectionTitle.vue'
+import StepNav from '../components/StepNav.vue'
 import {
   cloudBuildingId, cloudDxfFileName, cloudModelFileName, cloudSaveError, cloudSaveState,
   importedBuildingModel, importedDxfData, importedFileName, importedSavedAt,
@@ -175,8 +176,7 @@ async function loadSample() {
 <template>
   <div class="page-content blueprint-view">
     <div class="page-heading">
-      <div><span class="eyebrow"><i></i>步骤 1 / 4</span><h2>建筑图纸解析</h2><p>上传 DXF 或矢量 PDF，在浏览器中提取线段、图层与建筑结构，并生成 Three.js 建筑数据。</p></div>
-      <div class="step-chip">流程进度 <b>01</b><span>/ 04</span></div>
+      <div><StepNav /><h2>建筑图纸解析</h2><p>上传 DXF 或矢量 PDF，在浏览器中提取线段、图层与建筑结构，并生成 Three.js 建筑数据。</p></div>
     </div>
 
     <div class="blueprint-layout">
@@ -273,7 +273,8 @@ async function loadSample() {
         <button class="sample-dxf-button" :disabled="status === 'loading'" @click="loadSample">没有图纸？加载内置 DXF 示例</button>
       </section>
 
-      <section class="panel cad-workbench">
+      <div class="cad-column">
+        <section class="panel cad-workbench">
         <SectionTitle title="图纸解析工作台" :subtitle="model ? `${model.source.fileType.toUpperCase()} 图纸 · ${model.stats.segments} 条矢量线段` : '上传图纸后将在此处显示真实解析结果'" :tag="model ? '真实数据' : '演示图纸'">
         </SectionTitle>
         <div class="cad-large" :class="{ 'dxf-preview-host': dxfData }">
@@ -291,13 +292,16 @@ async function loadSample() {
           <div v-if="status === 'loading'" class="scan-beam" :style="{ top: `${Math.max(5, progress * .9)}%` }"></div>
         </div>
         <div class="cad-statusbar"><span>{{ model ? `${model.canvas.width.toFixed(0)} × ${model.canvas.height.toFixed(0)} drawing-unit` : '示例坐标系' }}</span><span>{{ dxfData ? 'DXF WebGL' : model ? `${model.source.fileType.toUpperCase()} Vector` : '内置示例' }}</span><span><i></i>{{ model ? '解析数据已同步' : '等待上传图纸' }}</span></div>
-      </section>
-    </div>
+        </section>
 
-    <section class="panel recognition-results">
+        <section class="panel recognition-results">
       <SectionTitle title="结构化识别结果" :subtitle="model ? '解析数据可下载为 JS 模块，也可直接进入三维模型生成' : '上传图纸后自动更新统计信息'" :tag="model ? '解析完成' : '演示数据'" />
       <div class="result-stats">
-        <div v-for="item in resultItems" :key="item[0]"><span>{{ item[0] }}</span><b>{{ item[1] }}</b><small>{{ item[2] }}</small></div>
+        <div v-for="item in resultItems" :key="item[0]" :class="{ 'is-empty': item[1] === '0' }">
+          <span class="result-check" aria-hidden="true"><Check :size="12" /></span>
+          <b class="result-label">{{ item[0] }}</b>
+          <span class="result-value">{{ item[1] }}<small>{{ item[2] }}</small></span>
+        </div>
       </div>
       <div v-if="semantic" class="recognition-diagnostics">
         <div class="diag-row">
@@ -308,10 +312,11 @@ async function loadSample() {
         </div>
       </div>
       <div class="recognition-footer">
-        <div><CircleCheck :size="18" /><span><b>{{ model ? '建筑矢量数据已生成' : '当前展示系统内置样例' }}</b><small>{{ model ? '三维页面将使用本次上传图纸生成建筑结构' : '上传 DXF 或矢量 PDF 后可生成真实 JS 数据' }}</small></span></div>
         <RouterLink to="/building" class="primary-button">打开 3D 建筑模型 <ArrowRight :size="17" /></RouterLink>
       </div>
-    </section>
+        </section>
+      </div>
+    </div>
   </div>
 </template>
 

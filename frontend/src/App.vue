@@ -11,11 +11,11 @@ const collapsed = ref(false)
 const mobileOpen = ref(false)
 const currentTitle = computed(() => String(route.meta.title ?? '系统总览'))
 const nav = [
-  { path: '/', label: '系统总览', icon: LayoutDashboard, no: '01' },
-  { path: '/blueprint', label: 'AI 图纸解析', icon: Map, no: '02' },
-  { path: '/building', label: '三维建筑生成', icon: Building2, no: '03' },
-  { path: '/simulation', label: '智能疏散推演', icon: RadioTower, no: '04' },
-  { path: '/report', label: '演练评估报告', icon: FileChartColumn, no: '05' },
+  { path: '/', label: '系统总览', icon: LayoutDashboard },
+  { path: '/blueprint', label: 'AI 图纸解析', icon: Map },
+  { path: '/building', label: '三维建筑生成', icon: Building2 },
+  { path: '/simulation', label: '智能疏散推演', icon: RadioTower },
+  { path: '/report', label: '演练评估报告', icon: FileChartColumn },
 ]
 </script>
 
@@ -35,7 +35,6 @@ const nav = [
       <div class="nav-caption">推演工作台</div>
       <nav>
         <RouterLink v-for="item in nav" :key="item.path" :to="item.path" @click="mobileOpen = false">
-          <span class="nav-no">{{ item.no }}</span>
           <component :is="item.icon" :size="19" />
           <span class="nav-label">{{ item.label }}</span>
           <ChevronRight class="nav-arrow" :size="15" />
