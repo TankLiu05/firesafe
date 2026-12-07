@@ -1,11 +1,16 @@
-fastapi>=0.115,<1.0
-uvicorn[standard]>=0.34,<1.0
-SQLAlchemy>=2.0,<3.0
-alembic>=1.15,<2.0
-PyMySQL>=1.1,<2.0
-cryptography>=44,<47
-pydantic-settings>=2.8,<3.0
-minio>=7.2,<8.0
-python-multipart>=0.0.20,<1.0
-ezdxf>=1.4,<2.0
-shapely>=2.0,<3.0
+# FireSafe backend dependencies (pinned to the verified runtime).
+# Verified with Python 3.12.13 using backend/.venv.
+# Install with: pip install -r requirements.txt
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+PyMySQL==1.2.4
+cryptography==46.0.7
+pydantic==2.14.4
+pydantic-settings==2.16.4
+minio==7.2.20
+urllib3==2.8.0
+python-multipart==0.0.34
+ezdxf==1.4.5
+shapely==2.2.0
