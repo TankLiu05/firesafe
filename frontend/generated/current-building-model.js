@@ -7,7 +7,7 @@ export const buildingModel = {
   "source": {
     "fileName": "primary-school-ground-floor-plan-1-100.dxf",
     "fileType": "dxf",
-    "generatedAt": "2026-12-06T11:29:47.368Z"
+    "generatedAt": "2026-12-07T07:52:15.587Z"
   },
   "canvas": {
     "width": 1000,
@@ -26267,6 +26267,17117 @@ export const buildingModel = {
     "devices": 0,
     "layers": 8,
     "labels": 52
+  },
+  "semantic": {
+    "schema": "firesafe-semantic-model@1",
+    "engine": "floorviz-style",
+    "source": {
+      "fileName": "primary-school-ground-floor-plan-1-100.dxf",
+      "scaleToMeters": 0.001
+    },
+    "bounds": {
+      "minX": 3.35,
+      "maxX": 37.65,
+      "minZ": -25.45,
+      "maxZ": -8.15
+    },
+    "walls": [
+      {
+        "type": "wall",
+        "position": {
+          "x": 20.5,
+          "y": 1.5,
+          "z": -25.3
+        },
+        "dimensions": {
+          "width": 34.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 18.175,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 29.65,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 33.325,
+          "y": 2.55,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 0.65,
+          "height": 0.9,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 3.5,
+          "y": 1.5,
+          "z": -16.8
+        },
+        "dimensions": {
+          "width": 17.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 37.5,
+          "y": 1.5,
+          "z": -16.8
+        },
+        "dimensions": {
+          "width": 17.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 11.5,
+          "y": 1.5,
+          "z": -11.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 19.5,
+          "y": 1.5,
+          "z": -11.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 27.5,
+          "y": 1.5,
+          "z": -11.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 31.5,
+          "y": 1.5,
+          "z": -11.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 11.5,
+          "y": 1.5,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 19.5,
+          "y": 1.5,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 27.5,
+          "y": 1.5,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 31.5,
+          "y": 1.5,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 7.15,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": -1.570796,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 19.1625,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 6.275,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 22.6375,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 19.1625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 6.275,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 22.6375,
+          "y": 2.55,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 11.1625,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 6.275,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 14.6375,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 11.1625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 6.275,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 14.6375,
+          "y": 2.55,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 26.2625,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 4.475,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 28.7875,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.575,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 25.9625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 3.875,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 28.3375,
+          "y": 2.55,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.875,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 31.8625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 3.275,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 33.7875,
+          "y": 2.55,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.575,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 4.8625,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 2.875,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 6.6375,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 4.8625,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 2.875,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 6.6375,
+          "y": 2.55,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 31.3125,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 2.775,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 33.0375,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 36.25,
+          "y": 1.5,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 2.65,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 35.675,
+          "y": 2.55,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 0.65,
+          "height": 0.9,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 36.5,
+          "y": 0.45,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 1.7,
+          "height": 0.9,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 36.5,
+          "y": 2.55,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 1.7,
+          "height": 0.9,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 37.5,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 3,
+          "depth": 0.3
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 35.9625,
+          "y": 2.55,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 0.9,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      },
+      {
+        "type": "wall",
+        "position": {
+          "x": 36.9375,
+          "y": 1.5,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 1.275,
+          "height": 3,
+          "depth": 0.15
+        },
+        "rotationY": 0,
+        "confidence": 0.99,
+        "paired": true
+      }
+    ],
+    "doors": [
+      {
+        "type": "door",
+        "position": {
+          "x": 33.325,
+          "y": 1.05,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 0.65,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 22.6375,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 22.6375,
+          "y": 1.05,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 14.6375,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 14.6375,
+          "y": 1.05,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 28.7875,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.575,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 28.3375,
+          "y": 1.05,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.875,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 33.7875,
+          "y": 1.05,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.575,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 6.6375,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 6.6375,
+          "y": 1.05,
+          "z": -18.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 33.0375,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 35.675,
+          "y": 1.05,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 0.65,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "door",
+        "position": {
+          "x": 35.9625,
+          "y": 1.05,
+          "z": -15.3
+        },
+        "dimensions": {
+          "width": 0.675,
+          "height": 2.1,
+          "depth": 0.05
+        },
+        "rotationY": 0
+      }
+    ],
+    "windows": [
+      {
+        "type": "window",
+        "position": {
+          "x": 36.5,
+          "y": 1.5,
+          "z": -8.3
+        },
+        "dimensions": {
+          "width": 1.7,
+          "height": 1.2,
+          "depth": 0.06
+        },
+        "rotationY": 0,
+        "sillHeight": 0.9
+      }
+    ],
+    "furniture": [
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.5,
+          "y": 0.25,
+          "z": -8.46
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.5,
+          "y": 0.25,
+          "z": -8.5
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.34,
+          "y": 0.25,
+          "z": -9.36
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.04,
+          "y": 0.25,
+          "z": -9.71
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.34,
+          "y": 0.25,
+          "z": -10.06
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.64,
+          "y": 0.25,
+          "z": -9.71
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -10.2648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.18,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -11.4648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.98,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.405,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.955,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.955,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.405,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.805,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.355,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.355,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.805,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.205,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.755,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.755,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.205,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -10.2648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.484,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -11.4648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.284,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.709,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.259,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.259,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.709,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.109,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.659,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.659,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.109,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.509,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.059,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.059,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.509,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -12.8032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.18,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -14.0032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.98,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.405,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.955,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.955,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.18,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.405,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.805,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.355,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.355,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.58,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.805,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.205,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.755,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.755,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.98,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.205,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -12.8032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.484,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -14.0032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.284,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.709,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.259,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.259,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.484,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.709,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.109,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.659,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.659,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.109,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.509,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.059,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.059,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.284,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.509,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.772,
+          "y": 0.25,
+          "z": -14.54
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.884,
+          "y": 0.25,
+          "z": -14.84
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.772,
+          "y": 0.25,
+          "z": -15.14
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 3.66,
+          "y": 0.25,
+          "z": -14.84
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 3.89,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.04,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 3.89,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 3.74,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.23,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.38,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.23,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.08,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.57,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.72,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.57,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.42,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.91,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.06,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.91,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.76,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.25,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.4,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.25,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.1,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.59,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.74,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.59,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.44,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.93,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.08,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.93,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.78,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.27,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.42,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.27,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.12,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.09,
+          "y": 0.25,
+          "z": -12.74
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.24,
+          "y": 0.25,
+          "z": -13.89
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.09,
+          "y": 0.25,
+          "z": -15.04
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.94,
+          "y": 0.25,
+          "z": -13.89
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.54,
+          "y": 0.25,
+          "z": -13.18
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.8,
+          "y": 0.25,
+          "z": -13.44
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.54,
+          "y": 0.25,
+          "z": -13.7
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.28,
+          "y": 0.25,
+          "z": -13.44
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.44,
+          "y": 0.25,
+          "z": -13.38
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.7,
+          "y": 0.25,
+          "z": -13.64
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.44,
+          "y": 0.25,
+          "z": -13.9
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.18,
+          "y": 0.25,
+          "z": -13.64
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.94,
+          "y": 0.25,
+          "z": -14.08
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.2,
+          "y": 0.25,
+          "z": -14.34
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.94,
+          "y": 0.25,
+          "z": -14.6
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.68,
+          "y": 0.25,
+          "z": -14.34
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.09,
+          "y": 0.25,
+          "z": -12.29
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.24,
+          "y": 0.25,
+          "z": -12.465
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.09,
+          "y": 0.25,
+          "z": -12.64
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.94,
+          "y": 0.25,
+          "z": -12.465
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.5,
+          "y": 0.25,
+          "z": -8.46
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.5,
+          "y": 0.25,
+          "z": -8.5
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.34,
+          "y": 0.25,
+          "z": -9.36
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.04,
+          "y": 0.25,
+          "z": -9.71
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.34,
+          "y": 0.25,
+          "z": -10.06
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.64,
+          "y": 0.25,
+          "z": -9.71
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -10.2648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.18,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -11.4648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.98,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.405,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.955,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.955,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.405,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.805,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.355,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.355,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.805,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.205,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.755,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.755,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.205,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -10.2648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.484,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -11.4648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.284,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.709,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.259,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.259,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.709,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.109,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.659,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.659,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.109,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.509,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.059,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.059,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.509,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -12.8032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.18,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -14.0032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.98,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.405,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.955,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.955,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.18,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.405,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.805,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.355,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.355,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.58,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.805,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.205,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.755,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.755,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.98,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.205,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -12.8032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.484,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -14.0032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.284,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.709,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.259,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.259,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.484,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.709,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.109,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.659,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.659,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.109,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.509,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.059,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.059,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.284,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.509,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.772,
+          "y": 0.25,
+          "z": -14.54
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.884,
+          "y": 0.25,
+          "z": -14.84
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.772,
+          "y": 0.25,
+          "z": -15.14
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.66,
+          "y": 0.25,
+          "z": -14.84
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.89,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.04,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.89,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.74,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.23,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.38,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.23,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.08,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.57,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.72,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.57,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.42,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.91,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.06,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.91,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.76,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.25,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.4,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.25,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.1,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.59,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.74,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.59,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.44,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.93,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.08,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.93,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.78,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.27,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.42,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.27,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.12,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.09,
+          "y": 0.25,
+          "z": -12.74
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.24,
+          "y": 0.25,
+          "z": -13.89
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.09,
+          "y": 0.25,
+          "z": -15.04
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.94,
+          "y": 0.25,
+          "z": -13.89
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.54,
+          "y": 0.25,
+          "z": -13.18
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.8,
+          "y": 0.25,
+          "z": -13.44
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.54,
+          "y": 0.25,
+          "z": -13.7
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.28,
+          "y": 0.25,
+          "z": -13.44
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.44,
+          "y": 0.25,
+          "z": -13.38
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.7,
+          "y": 0.25,
+          "z": -13.64
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.44,
+          "y": 0.25,
+          "z": -13.9
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.18,
+          "y": 0.25,
+          "z": -13.64
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.94,
+          "y": 0.25,
+          "z": -14.08
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.2,
+          "y": 0.25,
+          "z": -14.34
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.94,
+          "y": 0.25,
+          "z": -14.6
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.68,
+          "y": 0.25,
+          "z": -14.34
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.09,
+          "y": 0.25,
+          "z": -12.29
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.24,
+          "y": 0.25,
+          "z": -12.465
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.09,
+          "y": 0.25,
+          "z": -12.64
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.94,
+          "y": 0.25,
+          "z": -12.465
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.5,
+          "y": 0.25,
+          "z": -8.46
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.5,
+          "y": 0.25,
+          "z": -8.5
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.34,
+          "y": 0.25,
+          "z": -9.36
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.04,
+          "y": 0.25,
+          "z": -9.71
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.34,
+          "y": 0.25,
+          "z": -10.06
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.64,
+          "y": 0.25,
+          "z": -9.71
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -10.2648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.18,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -11.4648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.98,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.405,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.955,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.955,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.405,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.805,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.355,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.355,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.805,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.205,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.755,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.755,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.205,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -10.2648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.484,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -11.4648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.284,
+          "y": 0.25,
+          "z": -10.8648
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.709,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.259,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.259,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.709,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.109,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.659,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.659,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.109,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -9.8198
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.509,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -10.2698
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.059,
+          "y": 0.25,
+          "z": -10.0448
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -11.9098
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.059,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -11.4598
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.509,
+          "y": 0.25,
+          "z": -11.6848
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -12.8032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.18,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -14.0032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.98,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.405,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.955,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.955,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.18,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.405,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.805,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.355,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.355,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.58,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.805,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.205,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.755,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.755,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.98,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.205,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -12.8032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.484,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -14.0032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.284,
+          "y": 0.25,
+          "z": -13.4032
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.709,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.259,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.259,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.484,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.709,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.109,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.659,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.659,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.109,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -12.3582
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.509,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -12.8082
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.059,
+          "y": 0.25,
+          "z": -12.5832
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -14.4482
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.059,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.284,
+          "y": 0.25,
+          "z": -13.9982
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.509,
+          "y": 0.25,
+          "z": -14.2232
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.772,
+          "y": 0.25,
+          "z": -14.54
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.884,
+          "y": 0.25,
+          "z": -14.84
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.772,
+          "y": 0.25,
+          "z": -15.14
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.66,
+          "y": 0.25,
+          "z": -14.84
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.89,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.04,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.89,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.74,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.23,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.38,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.23,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.08,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.57,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.72,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.57,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.42,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.91,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.06,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.91,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.76,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.25,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.4,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.25,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.1,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.59,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.74,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.59,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.44,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.93,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.08,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.93,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.78,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.27,
+          "y": 0.25,
+          "z": -14.55
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.42,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.27,
+          "y": 0.25,
+          "z": -14.86
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.12,
+          "y": 0.25,
+          "z": -14.705
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.09,
+          "y": 0.25,
+          "z": -12.74
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.24,
+          "y": 0.25,
+          "z": -13.89
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.09,
+          "y": 0.25,
+          "z": -15.04
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.94,
+          "y": 0.25,
+          "z": -13.89
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.54,
+          "y": 0.25,
+          "z": -13.18
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.8,
+          "y": 0.25,
+          "z": -13.44
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.54,
+          "y": 0.25,
+          "z": -13.7
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.28,
+          "y": 0.25,
+          "z": -13.44
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.44,
+          "y": 0.25,
+          "z": -13.38
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.7,
+          "y": 0.25,
+          "z": -13.64
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.44,
+          "y": 0.25,
+          "z": -13.9
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.18,
+          "y": 0.25,
+          "z": -13.64
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.94,
+          "y": 0.25,
+          "z": -14.08
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.2,
+          "y": 0.25,
+          "z": -14.34
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.94,
+          "y": 0.25,
+          "z": -14.6
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.68,
+          "y": 0.25,
+          "z": -14.34
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.09,
+          "y": 0.25,
+          "z": -12.29
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.24,
+          "y": 0.25,
+          "z": -12.465
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.09,
+          "y": 0.25,
+          "z": -12.64
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.94,
+          "y": 0.25,
+          "z": -12.465
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -11.3
+        },
+        "dimensions": {
+          "width": 1.8,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.4,
+          "y": 0.25,
+          "z": -11.8
+        },
+        "dimensions": {
+          "width": 1,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -12.3
+        },
+        "dimensions": {
+          "width": 1.8,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.6,
+          "y": 0.25,
+          "z": -11.8
+        },
+        "dimensions": {
+          "width": 1,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.9,
+          "y": 0.25,
+          "z": -10.675
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.125,
+          "y": 0.25,
+          "z": -10.9
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.9,
+          "y": 0.25,
+          "z": -11.125
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.675,
+          "y": 0.25,
+          "z": -10.9
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -10.675
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.725,
+          "y": 0.25,
+          "z": -10.9
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -11.125
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.275,
+          "y": 0.25,
+          "z": -10.9
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.1,
+          "y": 0.25,
+          "z": -10.675
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.325,
+          "y": 0.25,
+          "z": -10.9
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.1,
+          "y": 0.25,
+          "z": -11.125
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.875,
+          "y": 0.25,
+          "z": -10.9
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.9,
+          "y": 0.25,
+          "z": -12.925
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.675,
+          "y": 0.25,
+          "z": -12.7
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.9,
+          "y": 0.25,
+          "z": -12.475
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.125,
+          "y": 0.25,
+          "z": -12.7
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -12.925
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.275,
+          "y": 0.25,
+          "z": -12.7
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -12.475
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.725,
+          "y": 0.25,
+          "z": -12.7
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.1,
+          "y": 0.25,
+          "z": -12.925
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.875,
+          "y": 0.25,
+          "z": -12.7
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.1,
+          "y": 0.25,
+          "z": -12.475
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.325,
+          "y": 0.25,
+          "z": -12.7
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -8.46
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 31.34,
+          "y": 0.25,
+          "z": -8.71
+        },
+        "dimensions": {
+          "width": 0.5,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -8.96
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.66,
+          "y": 0.25,
+          "z": -8.71
+        },
+        "dimensions": {
+          "width": 0.5,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.5,
+          "y": 0.25,
+          "z": -10.8
+        },
+        "dimensions": {
+          "width": 3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 36,
+          "y": 0.25,
+          "z": -11.15
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.5,
+          "y": 0.25,
+          "z": -11.5
+        },
+        "dimensions": {
+          "width": 3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33,
+          "y": 0.25,
+          "z": -11.15
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 32.56,
+          "y": 0.25,
+          "z": -8.835
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 32.785,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 32.56,
+          "y": 0.25,
+          "z": -9.285
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 32.335,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33.16,
+          "y": 0.25,
+          "z": -8.835
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33.385,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33.16,
+          "y": 0.25,
+          "z": -9.285
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 32.935,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33.76,
+          "y": 0.25,
+          "z": -8.835
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33.985,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33.76,
+          "y": 0.25,
+          "z": -9.285
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 33.535,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.36,
+          "y": 0.25,
+          "z": -8.835
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.585,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.36,
+          "y": 0.25,
+          "z": -9.285
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.135,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.96,
+          "y": 0.25,
+          "z": -8.835
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 35.185,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.96,
+          "y": 0.25,
+          "z": -9.285
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.735,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 35.56,
+          "y": 0.25,
+          "z": -8.835
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 35.785,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 35.56,
+          "y": 0.25,
+          "z": -9.285
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 35.335,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 36.16,
+          "y": 0.25,
+          "z": -8.835
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 36.385,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 36.16,
+          "y": 0.25,
+          "z": -9.285
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 35.935,
+          "y": 0.25,
+          "z": -9.06
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.5,
+          "y": 0.25,
+          "z": -25.1
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.5,
+          "y": 0.25,
+          "z": -25.14
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.66,
+          "y": 0.25,
+          "z": -23.54
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.36,
+          "y": 0.25,
+          "z": -23.89
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.66,
+          "y": 0.25,
+          "z": -24.24
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 3.96,
+          "y": 0.25,
+          "z": -23.89
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -22.1352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.02,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -23.3352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.82,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.595,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.045,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.045,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.595,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.195,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.645,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.645,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.195,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.795,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.245,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.245,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.795,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -22.1352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.716,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -23.3352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.516,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.291,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.741,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.741,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.291,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.891,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.341,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.341,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.891,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.491,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.941,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.941,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.491,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -19.5968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.02,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -20.7968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.82,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.595,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.045,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.045,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.82,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.595,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.195,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.645,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.645,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.42,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.195,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.795,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.245,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.245,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.02,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.795,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -19.5968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.716,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -20.7968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.516,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.291,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.741,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.741,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.516,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.291,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.891,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.341,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.341,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.891,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.491,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.941,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.941,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.716,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.491,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.228,
+          "y": 0.25,
+          "z": -18.46
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.34,
+          "y": 0.25,
+          "z": -18.76
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.228,
+          "y": 0.25,
+          "z": -19.06
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 7.116,
+          "y": 0.25,
+          "z": -18.76
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.11,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.26,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.11,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.96,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.77,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.92,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.77,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.62,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.43,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.58,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.43,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.28,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.09,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.24,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 10.09,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.94,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.75,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.9,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.75,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.6,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.41,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.56,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.41,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.26,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.07,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.22,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 9.07,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.92,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.73,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.88,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.73,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 8.58,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.91,
+          "y": 0.25,
+          "z": -18.56
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.06,
+          "y": 0.25,
+          "z": -19.71
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.91,
+          "y": 0.25,
+          "z": -20.86
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 3.76,
+          "y": 0.25,
+          "z": -19.71
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.46,
+          "y": 0.25,
+          "z": -19.9
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.72,
+          "y": 0.25,
+          "z": -20.16
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.46,
+          "y": 0.25,
+          "z": -20.42
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.2,
+          "y": 0.25,
+          "z": -20.16
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.56,
+          "y": 0.25,
+          "z": -19.7
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.82,
+          "y": 0.25,
+          "z": -19.96
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.56,
+          "y": 0.25,
+          "z": -20.22
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.3,
+          "y": 0.25,
+          "z": -19.96
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.06,
+          "y": 0.25,
+          "z": -19
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.32,
+          "y": 0.25,
+          "z": -19.26
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 5.06,
+          "y": 0.25,
+          "z": -19.52
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.8,
+          "y": 0.25,
+          "z": -19.26
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.91,
+          "y": 0.25,
+          "z": -20.96
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 6.06,
+          "y": 0.25,
+          "z": -21.135
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 4.91,
+          "y": 0.25,
+          "z": -21.31
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 3.76,
+          "y": 0.25,
+          "z": -21.135
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.5,
+          "y": 0.25,
+          "z": -25.1
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.5,
+          "y": 0.25,
+          "z": -25.14
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.66,
+          "y": 0.25,
+          "z": -23.54
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.36,
+          "y": 0.25,
+          "z": -23.89
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.66,
+          "y": 0.25,
+          "z": -24.24
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.96,
+          "y": 0.25,
+          "z": -23.89
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -22.1352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.02,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -23.3352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.82,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.595,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.045,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.045,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.595,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.195,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.645,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.645,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.195,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.795,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.245,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.245,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.795,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -22.1352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.716,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -23.3352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.516,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.291,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.741,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.741,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.291,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.891,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.341,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.341,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.891,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.491,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.941,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.941,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.491,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -19.5968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.02,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -20.7968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.82,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.595,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.045,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.045,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.82,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.595,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.195,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.645,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.645,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.42,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.195,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.795,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.245,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.245,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.02,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.795,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -19.5968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.716,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -20.7968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.516,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.291,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.741,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.741,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.516,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.291,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.891,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.341,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.341,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.891,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.491,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.941,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.941,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.716,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.491,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.228,
+          "y": 0.25,
+          "z": -18.46
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.34,
+          "y": 0.25,
+          "z": -18.76
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.228,
+          "y": 0.25,
+          "z": -19.06
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 15.116,
+          "y": 0.25,
+          "z": -18.76
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.11,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.26,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.11,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.96,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.77,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.92,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.77,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.62,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.43,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.58,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.43,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.28,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.09,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.24,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 18.09,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.94,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.75,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.9,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.75,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.6,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.41,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.56,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.41,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.26,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.07,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.22,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 17.07,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.92,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.73,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.88,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.73,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 16.58,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.91,
+          "y": 0.25,
+          "z": -18.56
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.06,
+          "y": 0.25,
+          "z": -19.71
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.91,
+          "y": 0.25,
+          "z": -20.86
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.76,
+          "y": 0.25,
+          "z": -19.71
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.46,
+          "y": 0.25,
+          "z": -19.9
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.72,
+          "y": 0.25,
+          "z": -20.16
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.46,
+          "y": 0.25,
+          "z": -20.42
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.2,
+          "y": 0.25,
+          "z": -20.16
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.56,
+          "y": 0.25,
+          "z": -19.7
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.82,
+          "y": 0.25,
+          "z": -19.96
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.56,
+          "y": 0.25,
+          "z": -20.22
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.3,
+          "y": 0.25,
+          "z": -19.96
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.06,
+          "y": 0.25,
+          "z": -19
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.32,
+          "y": 0.25,
+          "z": -19.26
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 13.06,
+          "y": 0.25,
+          "z": -19.52
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.8,
+          "y": 0.25,
+          "z": -19.26
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.91,
+          "y": 0.25,
+          "z": -20.96
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 14.06,
+          "y": 0.25,
+          "z": -21.135
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 12.91,
+          "y": 0.25,
+          "z": -21.31
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 11.76,
+          "y": 0.25,
+          "z": -21.135
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.5,
+          "y": 0.25,
+          "z": -25.1
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.5,
+          "y": 0.25,
+          "z": -25.14
+        },
+        "dimensions": {
+          "width": 4.608,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.66,
+          "y": 0.25,
+          "z": -23.54
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.36,
+          "y": 0.25,
+          "z": -23.89
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.66,
+          "y": 0.25,
+          "z": -24.24
+        },
+        "dimensions": {
+          "width": 1.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.96,
+          "y": 0.25,
+          "z": -23.89
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -22.1352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.02,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -23.3352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.82,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.595,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.045,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.045,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.595,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.195,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.645,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.645,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.195,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.795,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.245,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.245,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.795,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -22.1352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.716,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -23.3352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.516,
+          "y": 0.25,
+          "z": -22.7352
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.291,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.741,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.741,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.291,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.891,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.341,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.341,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.891,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -23.7802
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.491,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -23.3302
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.941,
+          "y": 0.25,
+          "z": -23.5552
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -21.6902
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.941,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -22.1402
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.491,
+          "y": 0.25,
+          "z": -21.9152
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -19.5968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.02,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -20.7968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.82,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.595,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.045,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.045,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.82,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.595,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.195,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.645,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.645,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.42,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.195,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.795,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.245,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.245,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.02,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.795,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -19.5968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.716,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -20.7968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.516,
+          "y": 0.25,
+          "z": -20.1968
+        },
+        "dimensions": {
+          "width": 1.2,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.291,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.741,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.741,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.516,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.291,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.891,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.341,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.341,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.891,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -21.2418
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.491,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -20.7918
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.941,
+          "y": 0.25,
+          "z": -21.0168
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -19.1518
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.941,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.716,
+          "y": 0.25,
+          "z": -19.6018
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.491,
+          "y": 0.25,
+          "z": -19.3768
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.228,
+          "y": 0.25,
+          "z": -18.46
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.34,
+          "y": 0.25,
+          "z": -18.76
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.228,
+          "y": 0.25,
+          "z": -19.06
+        },
+        "dimensions": {
+          "width": 4.224,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 23.116,
+          "y": 0.25,
+          "z": -18.76
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.11,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.26,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 27.11,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.96,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.77,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.92,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.77,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.62,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.43,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.58,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.43,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.28,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.09,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.24,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 26.09,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.94,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.75,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.9,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.75,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.6,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.41,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.56,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.41,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.26,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.07,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.22,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 25.07,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.92,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.73,
+          "y": 0.25,
+          "z": -18.74
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.88,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.73,
+          "y": 0.25,
+          "z": -19.05
+        },
+        "dimensions": {
+          "width": 0.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 24.58,
+          "y": 0.25,
+          "z": -18.895
+        },
+        "dimensions": {
+          "width": 0.31,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.91,
+          "y": 0.25,
+          "z": -18.56
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.06,
+          "y": 0.25,
+          "z": -19.71
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.91,
+          "y": 0.25,
+          "z": -20.86
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.76,
+          "y": 0.25,
+          "z": -19.71
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.46,
+          "y": 0.25,
+          "z": -19.9
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.72,
+          "y": 0.25,
+          "z": -20.16
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.46,
+          "y": 0.25,
+          "z": -20.42
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.2,
+          "y": 0.25,
+          "z": -20.16
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.56,
+          "y": 0.25,
+          "z": -19.7
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.82,
+          "y": 0.25,
+          "z": -19.96
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.56,
+          "y": 0.25,
+          "z": -20.22
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.3,
+          "y": 0.25,
+          "z": -19.96
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.06,
+          "y": 0.25,
+          "z": -19
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.32,
+          "y": 0.25,
+          "z": -19.26
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 21.06,
+          "y": 0.25,
+          "z": -19.52
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.8,
+          "y": 0.25,
+          "z": -19.26
+        },
+        "dimensions": {
+          "width": 0.52,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.91,
+          "y": 0.25,
+          "z": -20.96
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 22.06,
+          "y": 0.25,
+          "z": -21.135
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 20.91,
+          "y": 0.25,
+          "z": -21.31
+        },
+        "dimensions": {
+          "width": 2.3,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 19.76,
+          "y": 0.25,
+          "z": -21.135
+        },
+        "dimensions": {
+          "width": 0.35,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -25.14
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -19.66
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 4.28,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -23.94
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -23.512
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -23.084
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -22.656
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -22.228
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -21.372
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -20.944
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -20.516
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 29.5,
+          "y": 0.25,
+          "z": -20.088
+        },
+        "dimensions": {
+          "width": 3.68,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 30.42,
+          "y": 0.25,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 4.08,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 28.58,
+          "y": 0.25,
+          "z": -21.8
+        },
+        "dimensions": {
+          "width": 4.08,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.5,
+          "y": 0.25,
+          "z": -24.44
+        },
+        "dimensions": {
+          "width": 0.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.7,
+          "y": 0.25,
+          "z": -24.79
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.5,
+          "y": 0.25,
+          "z": -25.14
+        },
+        "dimensions": {
+          "width": 0.4,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 34.3,
+          "y": 0.25,
+          "z": -24.79
+        },
+        "dimensions": {
+          "width": 0.7,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 37.115,
+          "y": 0.25,
+          "z": -23.04
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 0
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 37.34,
+          "y": 0.25,
+          "z": -23.34
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -1.570796
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 37.115,
+          "y": 0.25,
+          "z": -23.64
+        },
+        "dimensions": {
+          "width": 0.45,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": -3.141593
+      },
+      {
+        "type": "furniture",
+        "position": {
+          "x": 36.89,
+          "y": 0.25,
+          "z": -23.34
+        },
+        "dimensions": {
+          "width": 0.6,
+          "height": 0.5,
+          "depth": 0.035
+        },
+        "rotationY": 1.570796
+      }
+    ],
+    "rooms": [
+      {
+        "id": 1,
+        "label": "CLASSROOM",
+        "area": 56,
+        "centroid": {
+          "x": 7.5,
+          "z": -21.8
+        },
+        "polygon": [
+          {
+            "x": 3.5,
+            "z": -25.3
+          },
+          {
+            "x": 11.5,
+            "z": -25.3
+          },
+          {
+            "x": 11.5,
+            "z": -18.3
+          },
+          {
+            "x": 3.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "label": "CLASSROOM",
+        "area": 56,
+        "centroid": {
+          "x": 15.5,
+          "z": -21.8
+        },
+        "polygon": [
+          {
+            "x": 11.5,
+            "z": -25.3
+          },
+          {
+            "x": 19.5,
+            "z": -25.3
+          },
+          {
+            "x": 19.5,
+            "z": -18.3
+          },
+          {
+            "x": 11.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "label": "CLASSROOM",
+        "area": 56,
+        "centroid": {
+          "x": 23.5,
+          "z": -21.8
+        },
+        "polygon": [
+          {
+            "x": 19.5,
+            "z": -25.3
+          },
+          {
+            "x": 27.5,
+            "z": -25.3
+          },
+          {
+            "x": 27.5,
+            "z": -18.3
+          },
+          {
+            "x": 19.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "label": "CLASSROOM",
+        "area": 56,
+        "centroid": {
+          "x": 7.5,
+          "z": -11.8
+        },
+        "polygon": [
+          {
+            "x": 11.5,
+            "z": -8.3
+          },
+          {
+            "x": 3.5,
+            "z": -8.3
+          },
+          {
+            "x": 3.5,
+            "z": -15.3
+          },
+          {
+            "x": 11.5,
+            "z": -15.3
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "label": "CLASSROOM",
+        "area": 56,
+        "centroid": {
+          "x": 15.5,
+          "z": -11.8
+        },
+        "polygon": [
+          {
+            "x": 19.5,
+            "z": -8.3
+          },
+          {
+            "x": 11.5,
+            "z": -8.3
+          },
+          {
+            "x": 11.5,
+            "z": -15.3
+          },
+          {
+            "x": 19.5,
+            "z": -15.3
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "label": "CLASSROOM",
+        "area": 56,
+        "centroid": {
+          "x": 23.5,
+          "z": -11.8
+        },
+        "polygon": [
+          {
+            "x": 27.5,
+            "z": -8.3
+          },
+          {
+            "x": 19.5,
+            "z": -8.3
+          },
+          {
+            "x": 19.5,
+            "z": -15.3
+          },
+          {
+            "x": 27.5,
+            "z": -15.3
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "label": "WC",
+        "area": 42,
+        "centroid": {
+          "x": 34.5,
+          "z": -21.8
+        },
+        "polygon": [
+          {
+            "x": 31.5,
+            "z": -25.3
+          },
+          {
+            "x": 37.5,
+            "z": -25.3
+          },
+          {
+            "x": 37.5,
+            "z": -18.3
+          },
+          {
+            "x": 31.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "label": "ENTRANCE",
+        "area": 42,
+        "centroid": {
+          "x": 34.5,
+          "z": -11.8
+        },
+        "polygon": [
+          {
+            "x": 37.5,
+            "z": -8.3
+          },
+          {
+            "x": 31.5,
+            "z": -8.3
+          },
+          {
+            "x": 31.5,
+            "z": -15.3
+          },
+          {
+            "x": 37.5,
+            "z": -15.3
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "label": "STAIR",
+        "area": 28,
+        "centroid": {
+          "x": 29.5,
+          "z": -21.8
+        },
+        "polygon": [
+          {
+            "x": 27.5,
+            "z": -25.3
+          },
+          {
+            "x": 31.5,
+            "z": -25.3
+          },
+          {
+            "x": 31.5,
+            "z": -18.3
+          },
+          {
+            "x": 27.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "label": "OFFICE",
+        "area": 28,
+        "centroid": {
+          "x": 29.5,
+          "z": -11.8
+        },
+        "polygon": [
+          {
+            "x": 31.5,
+            "z": -8.3
+          },
+          {
+            "x": 27.5,
+            "z": -8.3
+          },
+          {
+            "x": 27.5,
+            "z": -15.3
+          },
+          {
+            "x": 31.5,
+            "z": -15.3
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "label": "56.0 m2",
+        "area": 24,
+        "centroid": {
+          "x": 7.5,
+          "z": -16.8
+        },
+        "polygon": [
+          {
+            "x": 11.5,
+            "z": -15.3
+          },
+          {
+            "x": 3.5,
+            "z": -15.3
+          },
+          {
+            "x": 3.5,
+            "z": -18.3
+          },
+          {
+            "x": 11.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "label": "56.0 m2",
+        "area": 24,
+        "centroid": {
+          "x": 15.5,
+          "z": -16.8
+        },
+        "polygon": [
+          {
+            "x": 19.5,
+            "z": -15.3
+          },
+          {
+            "x": 11.5,
+            "z": -15.3
+          },
+          {
+            "x": 11.5,
+            "z": -18.3
+          },
+          {
+            "x": 19.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "label": "CORRIDOR",
+        "area": 24,
+        "centroid": {
+          "x": 23.5,
+          "z": -16.8
+        },
+        "polygon": [
+          {
+            "x": 27.5,
+            "z": -15.3
+          },
+          {
+            "x": 19.5,
+            "z": -15.3
+          },
+          {
+            "x": 19.5,
+            "z": -18.3
+          },
+          {
+            "x": 27.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "label": "17000",
+        "area": 18,
+        "centroid": {
+          "x": 34.5,
+          "z": -16.8
+        },
+        "polygon": [
+          {
+            "x": 37.5,
+            "z": -15.3
+          },
+          {
+            "x": 31.5,
+            "z": -15.3
+          },
+          {
+            "x": 31.5,
+            "z": -18.3
+          },
+          {
+            "x": 37.5,
+            "z": -18.3
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "label": "房间",
+        "area": 12,
+        "centroid": {
+          "x": 29.5,
+          "z": -16.8
+        },
+        "polygon": [
+          {
+            "x": 31.5,
+            "z": -15.3
+          },
+          {
+            "x": 27.5,
+            "z": -15.3
+          },
+          {
+            "x": 27.5,
+            "z": -18.3
+          },
+          {
+            "x": 31.5,
+            "z": -18.3
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "sourceSegments": 1444,
+      "wallCenterlines": 25,
+      "wallBoxes": 40,
+      "pairedWalls": 25,
+      "doorCount": 13,
+      "windowCount": 1,
+      "furnitureCount": 1131,
+      "roomCount": 15
+    },
+    "warnings": []
   }
 };
 

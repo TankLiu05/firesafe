@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import type { BuildingModel, DrawingSegment } from '../types/building-model'
+import type { BuildingModel, DrawingSegment, SemanticBox } from '../types/building-model'
 
 const props = withDefaults(defineProps<{ floor?: number; exploded?: boolean; showRoute?: boolean; model?: BuildingModel | null }>(), { floor: 0, exploded: false, showRoute: false, model: null })
 const host = ref<HTMLDivElement>()
@@ -33,8 +33,97 @@ const getSegmentStyle = (line: DrawingSegment, worldLength: number) => {
   return { height: .12, thickness: .045, visible: !ignoredLayer }
 }
 
+const buildSemanticModel = () => {
+  if (!scene || !props.model?.semantic) return false
+  const semantic = props.model.semantic
+  const bounds = semantic.bounds
+  const sourceWidth = Math.max(.1, bounds.maxX - bounds.minX)
+  const sourceDepth = Math.max(.1, bounds.maxZ - bounds.minZ)
+  const horizontalScale = 24 / Math.max(sourceWidth, sourceDepth)
+  const centerX = (bounds.minX + bounds.maxX) / 2
+  const centerZ = (bounds.minZ + bounds.maxZ) / 2
+
+  const base = createWall(
+    sourceWidth * horizontalScale + .8,
+    .22,
+    sourceDepth * horizontalScale + .8,
+    0,
+    0,
+    0,
+    new THREE.MeshStandardMaterial({ color: 0x0d2948, metalness: .28, roughness: .72 }),
+  )
+  base.receiveShadow = true
+  scene.add(base)
+
+  const group = new THREE.Group()
+  group.userData.baseY = 0
+  const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x5f91ad, roughness: .72, metalness: .08 })
+  const wallEdgeMaterial = new THREE.LineBasicMaterial({ color: 0xa8d8ec, transparent: true, opacity: .36 })
+  const doorMaterial = new THREE.MeshStandardMaterial({ color: 0x9b7351, roughness: .68 })
+  const windowMaterial = new THREE.MeshPhysicalMaterial({ color: 0x88c9e8, transparent: true, opacity: .42, roughness: .18, transmission: .25 })
+  const furnitureMaterial = new THREE.MeshStandardMaterial({ color: 0x718796, roughness: .78, metalness: .04 })
+
+  const addBox = (box: SemanticBox, material: THREE.Material, withEdges = false) => {
+    const width = Math.max(.04, box.dimensions.width * horizontalScale)
+    const depth = Math.max(.04, box.dimensions.depth * horizontalScale)
+    const height = box.dimensions.height
+    const mesh = createWall(
+      width,
+      height,
+      depth,
+      (box.position.x - centerX) * horizontalScale,
+      box.position.y,
+      (box.position.z - centerZ) * horizontalScale,
+      material,
+    )
+    mesh.rotation.y = box.rotationY
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    group.add(mesh)
+    if (withEdges) {
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), wallEdgeMaterial)
+      edges.position.copy(mesh.position)
+      edges.rotation.copy(mesh.rotation)
+      group.add(edges)
+    }
+  }
+
+  semantic.walls.forEach((box) => addBox(box, wallMaterial, true))
+  semantic.doors.forEach((box) => addBox(box, doorMaterial))
+  semantic.windows.forEach((box) => addBox(box, windowMaterial))
+  const furniture = semantic.furniture ?? []
+  if (furniture.length) {
+    const furnitureGeometry = new THREE.BoxGeometry(1, 1, 1)
+    const furnitureMesh = new THREE.InstancedMesh(furnitureGeometry, furnitureMaterial, furniture.length)
+    const transform = new THREE.Object3D()
+    furniture.forEach((box, index) => {
+      transform.position.set(
+        (box.position.x - centerX) * horizontalScale,
+        box.position.y,
+        (box.position.z - centerZ) * horizontalScale,
+      )
+      transform.rotation.set(0, box.rotationY, 0)
+      transform.scale.set(
+        Math.max(.025, box.dimensions.width * horizontalScale),
+        box.dimensions.height,
+        Math.max(.025, box.dimensions.depth * horizontalScale),
+      )
+      transform.updateMatrix()
+      furnitureMesh.setMatrixAt(index, transform.matrix)
+    })
+    furnitureMesh.instanceMatrix.needsUpdate = true
+    furnitureMesh.castShadow = true
+    furnitureMesh.receiveShadow = true
+    group.add(furnitureMesh)
+  }
+  floorGroups.push(group)
+  scene.add(group)
+  return true
+}
+
 const buildImportedModel = () => {
   if (!scene || !props.model) return
+  if (buildSemanticModel()) return
   const model = props.model
   const sourceMax = Math.max(model.canvas.width, model.canvas.height, 1)
   const scale = 24 / sourceMax
@@ -59,7 +148,6 @@ const buildImportedModel = () => {
       return worldLength > .08 && getSegmentStyle(line, worldLength).visible
     })
     .sort((a, b) => segmentLength(b) - segmentLength(a))
-    .slice(0, 1400)
     .forEach((line) => {
       const dx = (line.end.x - line.start.x) * scale
       const dz = (line.end.y - line.start.y) * scale
@@ -146,12 +234,12 @@ const resize = () => {
   camera.aspect = host.value.clientWidth / host.value.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.value.clientWidth, host.value.clientHeight)
 }
 onMounted(() => { buildScene(); window.addEventListener('resize', resize) })
-onBeforeUnmount(() => { cancelAnimationFrame(frame); window.removeEventListener('resize', resize); controls?.dispose(); renderer?.dispose(); renderer?.domElement.remove(); scene?.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); const m = o.material; if (Array.isArray(m)) m.forEach(x => x.dispose()); else m.dispose() } }) })
+onBeforeUnmount(() => { cancelAnimationFrame(frame); window.removeEventListener('resize', resize); controls?.dispose(); renderer?.dispose(); renderer?.domElement.remove(); scene?.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); const m = o.material; const disposeMaterial = (material: THREE.Material) => { if ('map' in material && material.map instanceof THREE.Texture) material.map.dispose(); material.dispose() }; if (Array.isArray(m)) m.forEach(disposeMaterial); else disposeMaterial(m) } }) })
 </script>
 <template>
   <div ref="host" class="three-building">
     <div class="scene-corners"><i></i><i></i><i></i><i></i></div>
-    <div class="scene-status"><span></span><div><b>DIGITAL TWIN ONLINE</b><small>{{ model ? `${model.source.fileType.toUpperCase()} / ${model.stats.segments} SEGMENTS` : 'FS-EDU / 2,860 m²' }}</small></div></div>
+    <div class="scene-status"><span></span><div><b>DIGITAL TWIN ONLINE</b><small>{{ model?.semantic ? `FLOORVIZ / ${model.semantic.metadata.wallCenterlines} WALLS` : model ? `${model.source.fileType.toUpperCase()} / ${model.stats.segments} SEGMENTS` : 'FS-EDU / 2,860 m²' }}</small></div></div>
     <div v-if="!model" class="floor-labels"><span>F3 · 教学空间</span><span>F2 · 火灾推演层</span><span>F1 · 首层疏散区</span></div>
     <div v-else class="floor-labels"><span>F1 · 上传图纸生成层</span></div>
     <div class="model-legend"><span><i class="route-dot"></i>最优疏散路径</span><span><i class="exit-dot"></i>安全出口</span></div>

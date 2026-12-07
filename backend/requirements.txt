@@ -7,3 +7,5 @@ cryptography>=44,<47
 pydantic-settings>=2.8,<3.0
 minio>=7.2,<8.0
 python-multipart>=0.0.20,<1.0
+ezdxf>=1.4,<2.0
+shapely>=2.0,<3.0

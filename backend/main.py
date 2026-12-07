@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import buildings, health
+from routers import buildings, conversion, health
 from services.storage import storage_service
 
 
@@ -41,6 +41,7 @@ app.add_middleware(
 
 app.include_router(health.router, prefix=settings.api_prefix)
 app.include_router(buildings.router, prefix=settings.api_prefix)
+app.include_router(conversion.router, prefix=settings.api_prefix)
 
 
 @app.get("/", include_in_schema=False)

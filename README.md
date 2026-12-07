@@ -1,6 +1,6 @@
 # FireSafe · AI 消防逃生智能推演系统
 
-FireSafe 当前采用前后端分离结构。Vue 前端继续负责 DXF/PDF 解析、CAD 展示和 Three.js 三维建模；FastAPI 后端负责建筑记录、MySQL 数据访问和 MinIO 文件存储。
+FireSafe 当前采用前后端分离结构。Vue 前端负责 DXF/PDF 二维解析、CAD 展示和 Three.js 渲染；FastAPI 负责 FloorViz 风格的 DXF 建筑结构识别，以及后续的建筑记录、MySQL 数据访问和 MinIO 文件存储。
 
 ## 目录结构
 
@@ -69,6 +69,7 @@ uvicorn main:app --reload --port 8000
 
 - Swagger：<http://127.0.0.1:8000/docs>
 - 健康检查：<http://127.0.0.1:8000/api/health>
+- DXF 三维转换：`POST /api/conversion/dxf`
 
 当 MySQL 或 MinIO 未启动时，FastAPI 仍可启动，但健康检查会返回 `degraded` 并显示不可用组件。
 
@@ -86,9 +87,23 @@ npm run dev
 
 - 当前只定义 `building_models` 一张业务表。
 - DXF 和 JS 文件后续统一保存到 MinIO 的 `firesafe` Bucket。
-- 前端继续执行 CAD 解析和三维建模。
-- 后端不执行用户上传的 JS，也不承担 CAD 解析和疏散算法。
+- 前端继续执行二维 CAD 解析和 Three.js 渲染。
+- FastAPI 使用 `ezdxf` 与 Shapely 将 DXF 识别为墙体、门窗、房间、家具轮廓和三维构件 JSON，并将外轮廓墙上的门标记为最终出口。
+- 转换服务不执行用户上传的 JS，也不承担疏散算法。
+- FastAPI 不可用时，前端自动退回原有的本地矢量拉伸预览。
 - 当前阶段尚未对接建筑 CRUD 和文件上传接口，这些接口将在基础服务稳定后继续实现。
+
+## DXF 到三维模型流程
+
+```text
+DXF → dxf-vuer 二维预览
+    → FastAPI /api/conversion/dxf
+    → 墙体配对、门窗投影、封闭房间识别
+    → firesafe-semantic-model@1 JSON
+    → Vue + Three.js 三维渲染
+```
+
+当前只接入 FloorViz 所代表的 DXF 语义建模思路，没有引入其图片识别、PDF 转换、VR 漫游和独立前端。
 
 ## 验证命令
 

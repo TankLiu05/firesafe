@@ -42,7 +42,7 @@ const resultItems = computed(() => {
   return [
     ['矢量线段', String(stats.segments), '段'], ['图纸图层', String(stats.layers), '层'],
     ['墙体候选', String(stats.walls || stats.segments), '段'], ['门窗构件', String(stats.doors + stats.windows), '处'],
-    ['消防标记', String(stats.devices), '个'], ['文字标注', String(stats.labels), '项'],
+    ['封闭房间', String(model.value?.semantic?.metadata.roomCount ?? 0), '个'], ['文字标注', String(stats.labels), '项'],
   ]
 })
 
@@ -75,7 +75,14 @@ async function handleFile(file?: File) {
       const result = await importDxf(file)
       nextModel = result.model
       importedDxfData.value = result.dxfData
-      stageText.value = '构建 DXF WebGL 预览…'
+      stageText.value = '识别墙体、门窗与房间结构…'
+      try {
+        const { convertDxfToSemanticModel } = await import('../services/floorviz-converter')
+        nextModel.semantic = await convertDxfToSemanticModel(file)
+        stageText.value = 'FloorViz 方案建筑结构识别完成'
+      } catch {
+        stageText.value = '后端识别暂不可用，使用本地矢量模型'
+      }
     } else {
       nextModel = await importPdf(file)
       importedDxfData.value = null
@@ -170,7 +177,7 @@ async function loadSample() {
           <div><FileText :size="19" /><span><b>{{ importedFileName }}</b><small>{{ fileSize || model.source.fileType.toUpperCase() }} · {{ model.source.fileType.toUpperCase() }} 图纸</small></span></div><Check :size="17" />
         </div>
         <div class="analysis-model">
-          <div><FileCode2 :size="17" /><span><b>dxf-kit + PDF.js</b><small>浏览器本地解析，不上传服务器</small></span></div><em>{{ model ? '数据就绪' : '等待图纸' }}</em>
+          <div><FileCode2 :size="17" /><span><b>{{ model?.semantic ? 'dxf-kit + FloorViz 方案' : 'dxf-kit + PDF.js' }}</b><small>{{ model?.semantic ? '二维图纸保真预览 · 三维结构语义识别' : '浏览器本地解析 · 后端不可用时自动降级' }}</small></span></div><em>{{ model ? '数据就绪' : '等待图纸' }}</em>
         </div>
         <div class="storage-card" role="status" aria-atomic="true">
           <div><Database :size="17" /><span><b>浏览器模型仓库</b><small v-if="importStorageState === 'saved'">已保存 · {{ savedTimeText }}</small><small v-else-if="importStorageState === 'saving'">正在持久化数据…</small><small v-else-if="importStorageState === 'error'">保存失败，可重新上传重试</small><small v-else>上传后自动保存</small></span></div>
