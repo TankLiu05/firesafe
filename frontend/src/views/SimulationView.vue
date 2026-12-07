@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { AlertTriangle, BellRing, CheckCircle2, CircleStop, Clock3, Flame, Gauge, Pause, Play, RotateCcw, Route, Settings2, ShieldCheck, Siren, Users } from 'lucide-vue-next'
 import CadPlan from '../components/CadPlan.vue'
 import SectionTitle from '../components/SectionTitle.vue'
+import StepNav from '../components/StepNav.vue'
 
 type RunState = 'ready' | 'running' | 'paused' | 'done'
 const state = ref<RunState>('ready')
@@ -32,7 +33,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 
 <template>
   <div class="page-content simulation-view">
-    <div class="page-heading"><div><span class="eyebrow"><i></i>步骤 3 / 4</span><h2>火灾疏散智能推演</h2><p>设置火灾位置和强度，查看人员疏散路径、撤离进度与通道状态。</p></div><div class="step-chip">流程进度 <b>03</b><span>/ 04</span></div></div>
+    <div class="page-heading"><div><StepNav /><h2>火灾疏散智能推演</h2><p>设置火灾位置和强度，查看人员疏散路径、撤离进度与通道状态。</p></div></div>
     <div class="simulation-grid">
       <aside class="config-column">
         <section class="panel sim-config">

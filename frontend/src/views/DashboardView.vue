@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { Activity, AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock3, Cpu, MapPinned, Radio, ShieldCheck, Users } from 'lucide-vue-next'
+import { Activity, AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock3, Cpu, MapPinned, Radio, ShieldAlert, ShieldCheck, Users } from 'lucide-vue-next'
 import CadPlan from '../components/CadPlan.vue'
 import MetricCard from '../components/MetricCard.vue'
 import SectionTitle from '../components/SectionTitle.vue'
 import { devices } from '../data/demo'
+
+const deviceRows = devices.map((device) => {
+  const ratio = device.ok / device.count
+  const status = ratio === 1 ? 'ok' : ratio >= 0.5 ? 'warn' : 'danger'
+  return { ...device, status }
+})
 
 const now = ref(new Date())
 let timer = 0
@@ -15,36 +21,40 @@ onBeforeUnmount(() => window.clearInterval(timer))
 <template>
   <div class="dashboard page-content">
     <section class="hero-banner">
+      <div class="hero-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="hero-copy">
         <div class="eyebrow"><span></span>FireSafe 消防逃生智能推演系统</div>
         <h2>教学楼消防疏散<br /><span>数字化推演与评估</span></h2>
-        <p>通过建筑图纸解析、三维建模、疏散模拟和演练评估，清晰展示一次完整的消防逃生推演流程。</p>
         <div class="hero-actions">
           <RouterLink to="/blueprint" class="primary-button">开始全流程推演 <ArrowRight :size="17" /></RouterLink>
-          <span><i></i> 教学楼模型已载入</span>
         </div>
-      </div>
-      <div class="hero-summary">
-        <div class="summary-head"><div><Building2 :size="20" /><span><b>信息工程教学楼</b><small>当前演示项目</small></span></div><em>模型已就绪</em></div>
-        <div class="summary-grid">
-          <div><span>建筑层数</span><b>3 层</b></div>
-          <div><span>建筑面积</span><b>2,860 m²</b></div>
-          <div><span>在楼人数</span><b>141 人</b></div>
-          <div><span>消防设施</span><b>60 个</b></div>
-        </div>
-        <div class="summary-progress"><div><span>演示准备进度</span><b>100%</b></div><i><em></em></i></div>
       </div>
       <div class="hero-time"><b>{{ now.toLocaleTimeString('zh-CN', { hour12: false }) }}</b><span>{{ now.toLocaleDateString('zh-CN') }} · 实时态势</span></div>
     </section>
 
-    <div class="metric-grid">
-      <MetricCard label="在楼人数" value="141" unit="人" trend="当前人员分布正常" :icon="Users" />
-      <MetricCard label="消防设备" value="59/60" unit="在线" trend="设备在线率 98.3%" :icon="Radio" tone="purple" />
-      <MetricCard label="安全评分" value="92.6" unit="分" trend="较上次演练提升 3.2%" :icon="ShieldCheck" tone="green" />
-      <MetricCard label="预计撤离" value="03:42" unit="min" trend="满足 5 分钟安全目标" :icon="Clock3" tone="orange" />
-    </div>
-
     <div class="dash-main-grid">
+      <div class="info-rail">
+        <aside class="panel building-info" aria-label="教学楼信息">
+          <div class="bi-head">
+            <span class="bi-icon"><Building2 :size="19" /></span>
+            <div class="bi-title"><b>信息工程教学楼</b><span><small>当前演示项目</small><em class="bi-badge">模型已就绪</em></span></div>
+          </div>
+          <div class="bi-stats">
+            <div><span>建筑层数</span><b>3 层</b></div>
+            <div><span>建筑面积</span><b>2,860 m²</b></div>
+            <div><span>在楼人数</span><b>141 人</b></div>
+            <div><span>消防设施</span><b>60 个</b></div>
+          </div>
+          <div class="bi-progress"><div><span>演示准备进度</span><b>100%</b></div><i><em></em></i></div>
+        </aside>
+        <div class="rail-metrics">
+          <MetricCard compact label="在楼人数" value="141" unit="人" trend="当前人员分布正常" :icon="Users" />
+          <MetricCard compact label="消防设备" value="59/60" unit="在线" trend="设备在线率 98.3%" :icon="Radio" tone="purple" />
+          <MetricCard compact label="安全评分" value="92.6" unit="分" trend="较上次演练提升 3.2%" :icon="ShieldCheck" tone="green" />
+          <MetricCard compact label="预计撤离" value="03:42" unit="min" trend="满足 5 分钟安全目标" :icon="Clock3" tone="orange" />
+        </div>
+      </div>
+
       <section class="panel overview-plan">
         <SectionTitle title="建筑实时态势" subtitle="教学楼 · 一层数字化平面图" tag="LIVE">
           <RouterLink to="/building" class="text-link">查看三维模型 <ArrowRight :size="14" /></RouterLink>
@@ -56,10 +66,12 @@ onBeforeUnmount(() => window.clearInterval(timer))
       <div class="side-stack">
         <section class="panel device-panel">
           <SectionTitle title="消防设施状态" subtitle="60 个设备节点" />
-          <div v-for="device in devices" :key="device.type" class="device-row">
-            <div class="device-ring" :style="{ '--ring': device.color, '--percent': `${device.ok / device.count * 360}deg` }"><span>{{ device.ok }}</span></div>
+          <div v-for="(device, i) in deviceRows" :key="device.type" class="device-row" :class="`is-${device.status}`">
+            <div class="device-ring" :style="{ '--ring': device.color, '--percent': `${device.ok / device.count * 360}deg`, animationDelay: `${120 + i * 100}ms` }"><span>{{ device.ok }}</span></div>
             <div class="device-info"><b>{{ device.type }}</b><span>{{ device.ok }} / {{ device.count }} 在线</span></div>
-            <CheckCircle2 v-if="device.ok === device.count" :size="17" color="#2be0a5" /><AlertTriangle v-else :size="17" color="#ffb84d" />
+            <CheckCircle2 v-if="device.status === 'ok'" :size="17" color="#2be0a5" />
+            <AlertTriangle v-else-if="device.status === 'warn'" :size="17" color="#ffb84d" />
+            <ShieldAlert v-else :size="17" color="#ef4444" />
           </div>
         </section>
         <section class="panel ai-panel">

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, Box, Building2, Eye, Layers3, Maximize2, MousePointer2, Rotate3D, Route, ScanLine } from 'lucide-vue-next'
 import SectionTitle from '../components/SectionTitle.vue'
+import StepNav from '../components/StepNav.vue'
 import ThreeBuilding from '../components/ThreeBuilding.vue'
 import { importedBuildingModel, importedFileName } from '../stores/cad-import'
 import { isSemanticModelV2 } from '../types/building-model'
@@ -42,17 +43,38 @@ const toggleFullscreen = () => {
   if (document.fullscreenElement) void document.exitFullscreen()
   else void element.requestFullscreen().catch(() => undefined)
 }
+
+const generating = ref(false)
+const genProgress = ref(0)
+let genTimer = 0
+const genStage = computed(() => (
+  genProgress.value < 40 ? '解析墙体与房间语义…'
+    : genProgress.value < 75 ? '构建楼板与楼层网格…'
+      : '同步消防设施与出口…'
+))
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  generating.value = true
+  const start = performance.now()
+  genTimer = window.setInterval(() => {
+    genProgress.value = Math.min(100, Math.round((performance.now() - start) / 14))
+    if (genProgress.value >= 100) {
+      window.clearInterval(genTimer)
+      window.setTimeout(() => { generating.value = false }, 400)
+    }
+  }, 70)
+})
+onBeforeUnmount(() => window.clearInterval(genTimer))
 </script>
 
 <template>
   <div class="page-content building-view">
     <div class="page-heading">
       <div>
-        <span class="eyebrow"><i></i>步骤 2 / 4</span>
+        <StepNav />
         <h2>三维建筑自动生成</h2>
         <p>{{ model?.semantic ? `已识别 ${semanticWallCount} 组墙体、${semanticRoomCount} 个房间与 ${floorCount} 块地面，按真实米制生成可交互建筑模型。` : model ? '根据上传图纸的矢量线段生成轻量三维预览；启动后端后可自动进行墙体语义识别。' : '根据内置图纸解析结果生成可旋转、可分层查看的教学楼三维模型。' }}</p>
       </div>
-      <div class="step-chip">流程进度 <b>02</b><span>/ 04</span></div>
     </div>
     <div class="building-layout">
       <section class="panel model-panel">
@@ -66,6 +88,18 @@ const toggleFullscreen = () => {
         <div ref="stageRef" class="model-stage">
           <ThreeBuilding ref="viewerRef" :floor="floor" :exploded="exploded" :show-route="showRoute" :show-grid="showGrid" :model="model" />
           <div class="model-hint"><MousePointer2 :size="15" /> 拖动模型自由查看建筑结构</div>
+          <Transition name="gen-fade">
+            <div v-if="generating" class="model-generating">
+              <span class="visually-hidden" role="status">正在生成三维建筑模型</span>
+              <div class="gen-card" aria-hidden="true">
+                <div class="gen-icon"><Box :size="24" /></div>
+                <b>正在生成三维建筑模型</b>
+                <span>{{ genStage }}</span>
+                <div class="gen-bar"><i :style="{ width: `${genProgress}%` }"></i></div>
+                <strong>{{ genProgress }}%</strong>
+              </div>
+            </div>
+          </Transition>
         </div>
         <div v-if="!model" class="floor-switch">
           <button v-for="(name, i) in floorNames" :key="name" :class="{ active: floor === i }" @click="floor = i">
@@ -115,4 +149,16 @@ const toggleFullscreen = () => {
 .viewer-tools button.active { border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; }
 .metric-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 14px; border-top: 1px solid var(--color-border); background: #fff; color: #475569; font-size: 12px; }
 .metric-strip i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #059669; }
+.model-generating { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(7, 25, 43, .55); backdrop-filter: blur(3px); }
+.gen-card { width: 250px; display: flex; flex-direction: column; align-items: center; padding: 22px 24px; border: 1px solid #2d4960; border-radius: 10px; background: rgba(13, 33, 53, .92); box-shadow: 0 18px 40px rgba(3, 12, 24, .45); }
+.gen-icon { position: relative; width: 46px; height: 46px; display: grid; place-items: center; color: #38bdf8; border-radius: 10px; background: #12324f; }
+.gen-icon::after { content: ""; position: absolute; inset: -5px; border: 1px solid rgba(56, 189, 248, .45); border-radius: 13px; animation: gen-pulse 1.4s ease-out infinite; }
+.gen-card b { margin-top: 12px; color: #f1f7fd; font-size: 12px; }
+.gen-card span { margin-top: 4px; color: #8fa9c1; font-size: 11px; }
+.gen-bar { width: 100%; height: 5px; margin-top: 14px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .14); }
+.gen-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #38bdf8, #2563eb); transition: width .12s linear; }
+.gen-card strong { margin-top: 8px; color: #7dd3fc; font: 12px var(--font-mono); }
+.gen-fade-leave-active { transition: opacity .35s ease; }
+.gen-fade-leave-to { opacity: 0; }
+@keyframes gen-pulse { 0% { opacity: .9; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.25); } }
 </style>
