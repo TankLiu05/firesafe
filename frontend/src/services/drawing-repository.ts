@@ -1,15 +1,14 @@
 import type { BuildingModel } from '../types/building-model'
-import { createBuildingModule } from '../utils/building-module'
 
 export interface StoredDrawing {
   id: 'active-drawing'
   model: BuildingModel
-  moduleCode: string
   savedAt: string
+  previewDxf?: string
 }
 
 export interface DrawingRepository {
-  save(model: BuildingModel): Promise<StoredDrawing>
+  save(model: BuildingModel, previewDxf?: string): Promise<StoredDrawing>
   load(): Promise<StoredDrawing | null>
   clear(): Promise<void>
 }
@@ -42,12 +41,12 @@ function runTransaction<T>(mode: IDBTransactionMode, operation: (store: IDBObjec
 }
 
 export const drawingRepository: DrawingRepository = {
-  async save(model) {
+  async save(model, previewDxf) {
     const record: StoredDrawing = {
       id: 'active-drawing',
       model,
-      moduleCode: createBuildingModule(model),
       savedAt: new Date().toISOString(),
+      previewDxf,
     }
     await runTransaction('readwrite', (store) => store.put(record))
     return record

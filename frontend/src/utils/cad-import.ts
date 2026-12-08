@@ -70,17 +70,59 @@ function normalizeModel(raw: RawSegment[], fileName: string, fileType: DrawingSo
   return {
     schema: 'firesafe-building-model@2',
     source: { fileName, fileType, generatedAt: new Date().toISOString(), ...(fileType === 'pdf' ? { page: 1 } : {}) },
-    canvas: { width: Number((width * scale).toFixed(3)), height: Number((height * scale).toFixed(3)), units: 'drawing-unit' },
+    canvas: {
+      width: Number((width * scale).toFixed(3)),
+      height: Number((height * scale).toFixed(3)),
+      units: 'drawing-unit',
+      rawBounds: { minX, maxX, minY, maxY, scale },
+    },
     segments,
     labels: normalizedLabels,
     stats: { segments: segments.length, walls: count('wall'), doors: count('door'), windows: count('window'), exits: count('exit'), devices: count('device'), layers: layerCount, labels: normalizedLabels.length },
   }
 }
 
-const addPolyline = (raw: RawSegment[], vertices: DxfVertex[], layer: string, entityType: string, closed = false, matrix: Matrix = identity) => {
-  const points = vertices.map((point) => transformPoint(matrix, point))
-  for (let i = 1; i < points.length; i += 1) raw.push({ start: points[i - 1], end: points[i], layer, entityType })
-  if (closed && points.length > 2) raw.push({ start: points[points.length - 1], end: points[0], layer, entityType })
+type PolyVertex = DxfVertex & { bulge?: number }
+
+const tessellateBulge = (p1: PolyVertex, p2: PolyVertex, bulge: number): Point2D[] => {
+  const dx = p2.x - p1.x
+  const dy = p2.y - p1.y
+  const chord = Math.hypot(dx, dy)
+  if (Math.abs(bulge) < 1e-6 || chord < 1e-9) return [p1, p2]
+  const sweep = 4 * Math.atan(bulge)
+  const distanceToCenter = (chord / 2) * ((1 - bulge * bulge) / (2 * bulge))
+  const nx = -dy / chord
+  const ny = dx / chord
+  const cx = (p1.x + p2.x) / 2 + nx * distanceToCenter
+  const cy = (p1.y + p2.y) / 2 + ny * distanceToCenter
+  const radius = Math.hypot(p1.x - cx, p1.y - cy)
+  const startAngle = Math.atan2(p1.y - cy, p1.x - cx)
+  const steps = Math.max(4, Math.ceil(Math.abs(sweep) / (Math.PI / 18)))
+  const points: Point2D[] = []
+  for (let step = 0; step <= steps; step += 1) {
+    const angle = startAngle + sweep * (step / steps)
+    points.push({ x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius })
+  }
+  return points
+}
+
+const addPolyline = (raw: RawSegment[], vertices: PolyVertex[], layer: string, entityType: string, closed = false, matrix: Matrix = identity) => {
+  if (vertices.length < 2) return
+  const count = closed ? vertices.length : vertices.length - 1
+  for (let i = 0; i < count; i += 1) {
+    const a = vertices[i]
+    const b = vertices[(i + 1) % vertices.length]
+    const bulge = a.bulge ?? 0
+    const spanPoints = Math.abs(bulge) > 1e-6 ? tessellateBulge(a, b, bulge) : [a, b]
+    for (let j = 1; j < spanPoints.length; j += 1) {
+      raw.push({
+        start: transformPoint(matrix, spanPoints[j - 1]),
+        end: transformPoint(matrix, spanPoints[j]),
+        layer,
+        entityType,
+      })
+    }
+  }
 }
 
 function extractDxfEntity(
@@ -155,8 +197,8 @@ function extractDxfEntity(
   }
 }
 
-export async function importDxf(file: File): Promise<{ model: BuildingModel; dxfData: DxfData }> {
-  const text = await file.text()
+export async function importDxf(file: File, previewDxf?: string): Promise<{ model: BuildingModel; dxfData: DxfData }> {
+  const text = previewDxf ?? await file.text()
   const dxfData = parseDxf(text)
   const raw: RawSegment[] = []
   const labels: BuildingModel['labels'] = []

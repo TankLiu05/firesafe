@@ -21,6 +21,10 @@ const floorNames = computed(() => model.value ? ['整层建筑', '一层'] : ['�
 const modelTitle = computed(() => model.value ? importedFileName.value.replace(/\.[^.]+$/, '') : '教学楼三维模型')
 const vectorCount = computed(() => model.value?.stats.segments ?? 46)
 const semanticWallCount = computed(() => model.value?.semantic?.metadata.wallCenterlines ?? 0)
+const semanticDoorCount = computed(() => model.value?.semantic?.metadata.doorCount ?? 0)
+const semanticWindowCount = computed(() => model.value?.semantic?.metadata.windowCount ?? 0)
+const semanticElevatorCount = computed(() => model.value?.semantic?.metadata.elevatorCount ?? 0)
+const semanticStairCount = computed(() => model.value?.semantic?.metadata.stairCount ?? 0)
 const semanticRoomCount = computed(() => model.value?.semantic?.metadata.roomCount ?? 0)
 const floorCount = computed(() => semanticV2.value?.floors.length ?? 0)
 const scaleSourceLabel = computed(() => {
@@ -82,7 +86,7 @@ onBeforeUnmount(() => window.clearInterval(genTimer))
           <div class="viewer-tools">
             <button aria-label="重置视角" title="重置视角" @click="resetView"><Rotate3D :size="16" /></button>
             <button aria-label="全屏查看" title="全屏查看" @click="toggleFullscreen"><Maximize2 :size="16" /></button>
-            <button aria-label="显示参考网格" title="显示参考网格" :class="{ active: showGrid }" @click="showGrid = !showGrid"><Eye :size="16" /></button>
+            <button aria-label="显示参考网格" title="显示参考网格" :aria-pressed="showGrid" :class="{ active: showGrid }" @click="showGrid = !showGrid"><Eye :size="16" /></button>
           </div>
         </SectionTitle>
         <div ref="stageRef" class="model-stage">
@@ -109,17 +113,17 @@ onBeforeUnmount(() => window.clearInterval(genTimer))
         <div v-else class="metric-strip">
           <span><i></i>真实米制</span>
           <span v-if="scaleText">比例 {{ scaleText }} · {{ scaleSourceLabel }}</span>
-          <span>房间 {{ semanticRoomCount }} · 地面 {{ floorCount }}</span>
+          <span>房间 {{ semanticRoomCount }} · 地面 {{ floorCount }}<template v-if="semanticElevatorCount"> · 电梯 {{ semanticElevatorCount }}</template><template v-if="semanticStairCount"> · 楼梯 {{ semanticStairCount }}</template></span>
         </div>
       </section>
       <aside class="building-sidebar">
         <section class="panel model-data">
           <SectionTitle title="模型数据" subtitle="实时计算参数" />
           <div class="data-cards">
-            <div><Building2 /><span>建筑层数<b>{{ model ? '1 图纸层' : '3 层' }}</b></span></div>
             <div><Box /><span>语义墙体<b>{{ model?.semantic ? `${semanticWallCount} 组` : `${vectorCount} 个` }}</b></span></div>
+            <div><Building2 /><span>门 / 窗构件<b>{{ model?.semantic ? `${semanticDoorCount} / ${semanticWindowCount}` : '3 层演示' }}</b></span></div>
             <div><ScanLine /><span>封闭房间<b>{{ semanticRoomCount }} 个</b></span></div>
-            <div><Route /><span>地面/比例<b>{{ semantic ? `${floorCount} 块 · ${scaleText}` : '演示数据' }}</b></span></div>
+            <div><Route /><span>地面 / 比例<b>{{ semantic ? `${floorCount} 块 · ${scaleText}` : '演示数据' }}</b></span></div>
           </div>
         </section>
         <section class="panel display-setting">
@@ -135,7 +139,7 @@ onBeforeUnmount(() => window.clearInterval(genTimer))
             <span><Box :size="20" /></span>
             <div>
               <b>{{ model ? '上传图纸模型构建完成' : '演示模型构建完成' }}</b>
-              <p>{{ model?.semantic ? `已按真实米制构建 ${semanticWallCount} 组墙体、${semanticRoomCount} 个房间、${floorCount} 块地面；门窗洞口已保留，出口判定尚未实现。` : model ? `已将 ${vectorCount} 条图纸矢量线转换为 Three.js 空间构件（预览比例约 30 m 跨度），可继续配置火灾场景。` : '墙体、楼板、房间及消防设施已成功转换为三维空间对象，可直接进入推演。' }}</p>
+              <p>{{ model?.semantic ? `已按真实米制构建 ${semanticWallCount} 组墙体、${semanticDoorCount} 樘门、${semanticWindowCount} 扇窗${semanticElevatorCount ? `、${semanticElevatorCount} 部电梯井` : ''}${semanticStairCount ? `、${semanticStairCount} 部疏散楼梯` : ''}与 ${semanticRoomCount} 个房间，可直接进入推演配置。` : model ? `已将 ${vectorCount} 条图纸矢量线转换为 Three.js 空间构件（预览比例约 30 m 跨度），可继续配置火灾场景。` : '墙体、楼板、房间及消防设施已成功转换为三维空间对象，可直接进入推演。' }}</p>
             </div>
           </div>
           <RouterLink to="/simulation" class="primary-button">配置火灾推演 <ArrowRight :size="17" /></RouterLink>

@@ -1,4 +1,77 @@
+import type { DoorRole, PlanData } from '../types/building-model'
 import { API_BASE_URL } from './api-base'
+
+export interface BuildingPlanRecord {
+  id: number
+  building_id: number
+  floor_index: number
+  floor_name: string
+  schema_version: string
+  scale_to_meters: number
+  wall_count: number
+  room_count: number
+  door_count: number
+  exit_count: number
+  stair_count: number
+  elevator_count: number
+  reviewed_door_count: number
+  plan: PlanData
+  created_at: string
+  updated_at: string
+}
+
+export interface BuildingExitsPayload {
+  building_id: number
+  floor_index: number
+  floor_name: string
+  scale_to_meters: number
+  bounds: { minX: number; maxX: number; minZ: number; maxZ: number }
+  exit_count: number
+  reviewed_door_count: number
+  total_door_count: number
+  exits: Array<{
+    door_code: string
+    door_role: DoorRole
+    x: number
+    z: number
+    width: number
+    height: number
+    rotation_y: number
+    status: 'auto' | 'confirmed' | 'modified'
+    stair_code: string | null
+    primary_room_code: number | null
+    connected_room_codes: number[]
+    review_note: string | null
+  }>
+  evacuation_stairs: Array<{
+    facility_code: string
+    x: number
+    z: number
+    width: number
+    depth: number
+    height: number
+    rotation_y: number
+    usable_for_fire_escape: boolean
+  }>
+  forbidden_elevators: Array<{
+    facility_code: string
+    x: number
+    z: number
+    width: number
+    depth: number
+    height: number
+    rotation_y: number
+    usable_for_fire_escape: boolean
+  }>
+  rooms: Array<{
+    room_code: number
+    label: string
+    area: number
+    centroid_x: number
+    centroid_z: number
+    door_ids: string[]
+  }>
+}
 
 export interface BuildingRecord {
   id: number
@@ -64,3 +137,36 @@ export async function deleteBuilding(buildingId: number): Promise<void> {
 export const buildingDxfUrl = (buildingId: number): string => `${API_BASE_URL}/buildings/${buildingId}/dxf`
 
 export const buildingModelUrl = (buildingId: number): string => `${API_BASE_URL}/buildings/${buildingId}/model`
+
+export async function saveBuildingPlan(
+  buildingId: number,
+  plan: PlanData,
+  scaleToMeters = 1.0,
+  floorIndex = 1,
+  floorName = '首层',
+): Promise<BuildingPlanRecord> {
+  const response = await fetch(`${API_BASE_URL}/buildings/${buildingId}/plan`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      floor_index: floorIndex,
+      floor_name: floorName,
+      scale_to_meters: scaleToMeters,
+      plan,
+    }),
+  })
+  if (!response.ok) throw new Error(await readError(response, `二维平面图同步失败（HTTP ${response.status}）`))
+  return response.json() as Promise<BuildingPlanRecord>
+}
+
+export async function getBuildingPlan(buildingId: number, floorIndex = 1): Promise<BuildingPlanRecord> {
+  const response = await fetch(`${API_BASE_URL}/buildings/${buildingId}/plan?floor_index=${floorIndex}`)
+  if (!response.ok) throw new Error(await readError(response, `二维平面图读取失败（HTTP ${response.status}）`))
+  return response.json() as Promise<BuildingPlanRecord>
+}
+
+export async function getBuildingExits(buildingId: number, floorIndex = 1): Promise<BuildingExitsPayload> {
+  const response = await fetch(`${API_BASE_URL}/buildings/${buildingId}/exits?floor_index=${floorIndex}`)
+  if (!response.ok) throw new Error(await readError(response, `疏散出口定位数据读取失败（HTTP ${response.status}）`))
+  return response.json() as Promise<BuildingExitsPayload>
+}

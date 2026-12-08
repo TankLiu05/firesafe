@@ -1,6 +1,6 @@
 # FireSafe · AI 消防逃生智能推演系统
 
-FireSafe 当前采用前后端分离结构。Vue 前端负责 DXF/PDF 二维解析、CAD 展示和 Three.js 渲染；FastAPI 负责 FloorViz 风格的 DXF 建筑结构识别，以及后续的建筑记录、MySQL 数据访问和 MinIO 文件存储。
+FireSafe 是用于教学演示的图纸建模与疏散推演系统。Vue 负责 CAD 预览、二维平面图与 Three.js 渲染。FastAPI 负责 DXF 结构识别与建筑资产管理，MySQL 记录建筑信息，MinIO 保存原始 DXF 和生成的模型 JS。
 
 ## 目录结构
 
@@ -38,9 +38,12 @@ MySQL 和 MinIO 镜像均锁定到已验证的多架构镜像摘要。Compose �
 
 ## 1. 启动基础服务
 
-确认 Docker Desktop 已启动，然后在项目根目录执行：
+确认 Docker Desktop 已启动。首次配置时，在项目根目录用 `.env.example` 创建 `.env`，再填写本机 MySQL 和 MinIO 凭据。已有 `.env` 时直接沿用。
 
 ```bash
+# 仅首次配置，并保留已有配置
+test -f .env || cp .env.example .env
+
 docker compose up -d
 docker compose ps
 ```
@@ -49,12 +52,13 @@ docker compose ps
 
 ## 2. 数据库迁移
 
-后端依赖已经安装在 `backend/.venv`。启动 MySQL 后执行：
+在项目根目录进入 `backend`。首次安装时创建 Python 3.12 环境并安装依赖，有现成的 `.venv` 可从迁移命令开始。等 MySQL 容器变为 healthy 后执行迁移。
 
 ```bash
 cd backend
-source .venv/bin/activate
-alembic upgrade head
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/alembic upgrade head
 ```
 
 初始迁移仅创建 `building_models` 一张业务表。
@@ -63,8 +67,7 @@ alembic upgrade head
 
 ```bash
 cd backend
-source .venv/bin/activate
-uvicorn main:app --reload --port 8000
+.venv/bin/python -m uvicorn main:app --reload --port 8000
 ```
 
 - Swagger：<http://127.0.0.1:8000/docs>
@@ -81,33 +84,40 @@ uvicorn main:app --reload --port 8000
 ## 4. 启动 Vue 前端
 
 ```bash
-cd frontend
-npm install
+cd ~/Desktop/pythonproject/firesafe/frontend
+npm ci
 npm run dev
 ```
 
 浏览器访问 <http://127.0.0.1:5173>。
 
-## 数据边界
+## 从上传到展示
 
-- 当前只定义 `building_models` 一张业务表，记录建筑名称、备注以及 DXF / JS 模型的 MinIO 对象键。
-- DXF 与生成的 JS 模型统一保存到 MinIO 的 `firesafe` Bucket（`buildings/<prefix>/source.dxf`、`buildings/<prefix>/model.js`）；前端上传 DXF 成功后会自动创建建筑记录并同步两个文件，失败时仅保留浏览器本地数据。
-- 前端继续执行二维 CAD 解析和 Three.js 渲染；三维模型按真实米制渲染，相机按建筑尺寸自适应，导入时可在图纸解析页校准比例、墙高与墙厚。
-- FastAPI 使用 `ezdxf` 与 Shapely 将 DXF 识别为墙体、门窗、房间、地面与家具轮廓，输出 `firesafe-semantic-model@2` JSON；支持显式比例校准、墙交点切分、转角延伸与门弧识别（出口判定仍未实现）。
-- 转换服务不执行用户上传的 JS，也不承担疏散算法。
-- FastAPI 不可用时，前端自动退回原有的本地矢量拉伸预览。
+| 页面 | 数据来源和处理 |
+| --- | --- |
+| 图纸解析 `/blueprint` | DXF 先提交给 FastAPI。浏览器用 dxf-render 读取图纸，dxf-vuer 提供交互预览。天正兼容结果附带可读取的预览 DXF。转换失败时提示原因，并尝试本地矢量预览。矢量 PDF 使用 PDF.js，仅提取第一页。 |
+| 二维平面图 `/plan` | 后端从墙体和门窗构建 `firesafe-plan@1`，包含墙体多边形、墙端点、边和开口。前端用 PlanCanvas 展示识别结果。 |
+| 三维建筑 `/building` | Three.js 读取米制语义模型 `firesafe-semantic-model@2`，显示墙体、门窗、地面和简化家具。有语义数据时使用构件尺寸，无语义数据时使用浏览器矢量模型。 |
+| 疏散推演 `/simulation` 和报告 `/report` | 当前页面仍使用内置演示场景和样例报告。导入图纸的墙体拓扑尚未接入导航计算，最终出口仍待人工标记功能。 |
 
-## DXF 到三维模型流程
+识别参数的优先级依次为手动比例、DXF 的 `$INSUNITS`、按图幅推断。未启用自动推断且无图纸单位时使用 1:1。墙高用于生成模型，默认墙厚用于缺少可靠厚度的标准线墙。
 
-```text
-DXF → dxf-vuer 二维预览
-    → FastAPI /api/conversion/dxf
-    → 墙体配对、门窗投影、封闭房间识别
-    → firesafe-semantic-model@1 JSON
-    → Vue + Three.js 三维渲染
-```
+## 模型如何保存
 
-当前只接入 FloorViz 所代表的 DXF 语义建模思路，没有引入其图片识别、PDF 转换、VR 漫游和独立前端。
+- 浏览器把当前模型保存在 IndexedDB。刷新后恢复已保存的模型和矢量预览。
+- Vite 开发模式会同步生成 `frontend/generated/current-building-model.js`。解析页也可以下载模型 JS。
+- DXF 上传后，前端先调用建筑创建接口保存原图，再上传生成的模型 JS。原文件和模型对应 MinIO 中的 `buildings/<prefix>/source.dxf` 和 `buildings/<prefix>/model.js`。数据库只用 `building_models` 一张业务表关联两项资产。兼容预览的 DXF 文本仅用于当次预览，保存的原图仍是上传文件。
+- PDF 当前走本地模型保存。后端转换、浏览器保存、工程文件同步和云端上传各有独立状态。
+
+## 天正图纸兼容范围
+
+在 `120户型图(1).dxf` 中，模型空间包含 130 个标准 LINE 和 203 个天正自定义对象。天正对象的代理图形为空，普通 DXF 预览最初只能得到约 127 条归一化线段。
+
+当前兼容层从天正的直墙、门窗记录和内嵌块引用中提取几何。如果部分原始墙体端点重合，转换器会核对 `DOTE` 图层的连续实线与可读的天正墙体，沿有几何依据且未被覆盖的区段补墙。补建墙段使用解析参数中的默认墙厚。
+
+该样例得到 91 段墙体、21 扇门、14 扇窗和 76 个块引用。两扇推拉门的宿主墙由原墙端点、相连墙体及门洞尺寸恢复，补建范围截至门洞边缘。矩形楼梯尚未恢复。解析页会显示诊断信息。要保留更多构件，请在原绘图环境中另存一份转换为标准 CAD 实体的 DXF 后再上传。
+
+默认优先读取天正墙体记录中的墙高，无有效值时使用 3 米。可在解析页关闭「优先使用图纸墙高」并指定覆盖值。普通 DXF 可识别墙体图层上的狭长矩形闭合多段线和单边界墙体填充。
 
 ## 验证命令
 
@@ -115,7 +125,7 @@ DXF → dxf-vuer 二维预览
 docker compose config --quiet
 
 cd backend
-.venv/bin/python -m compileall -q .
+.venv/bin/python -m unittest discover -s tests -v
 .venv/bin/alembic upgrade head --sql
 
 cd ../frontend

@@ -24,7 +24,7 @@ function buildQuery(options: ConversionOptions): string {
 export async function convertDxfToSemanticModel(
   file: File,
   options: ConversionOptions = {},
-): Promise<SemanticBuildingModel> {
+): Promise<{ semantic: SemanticBuildingModel; previewDxf?: string }> {
   const body = new FormData()
   body.append('file', file, file.name)
   const response = await fetch(`${API_BASE_URL}/conversion/dxf${buildQuery(options)}`, {
@@ -41,5 +41,6 @@ export async function convertDxfToSemanticModel(
     }
     throw new Error(message)
   }
-  return response.json() as Promise<SemanticBuildingModel>
+  const { previewDxf, ...semantic } = await response.json() as SemanticBuildingModel & { previewDxf?: string }
+  return { semantic, previewDxf }
 }

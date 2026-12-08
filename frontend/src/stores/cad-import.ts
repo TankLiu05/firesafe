@@ -1,9 +1,8 @@
 import { ref, shallowRef } from 'vue'
 import type { DxfData } from 'dxf-render'
-import { createBuilding, getBuilding, uploadBuildingModel } from '../services/building-api'
+import { createBuilding, getBuilding, saveBuildingPlan, uploadBuildingModel } from '../services/building-api'
 import { drawingRepository } from '../services/drawing-repository'
-import { replaceProjectModelFile } from '../services/project-model-file'
-import type { BuildingModel } from '../types/building-model'
+import { isSemanticModelV2, type BuildingModel, type SemanticBuildingModel } from '../types/building-model'
 import { createBuildingModule } from '../utils/building-module'
 
 export type CloudSaveState = 'idle' | 'saving' | 'saved' | 'error'
@@ -15,8 +14,6 @@ export const importedDxfData = shallowRef<DxfData | null>(null)
 export const importedFileName = ref('')
 export const importedSavedAt = ref('')
 export const importStorageState = ref<'idle' | 'saving' | 'saved' | 'error'>('idle')
-export const projectFileState = ref<'idle' | 'saving' | 'saved' | 'unavailable' | 'error'>('idle')
-export const projectFilePath = ref('generated/current-building-model.js')
 
 // Server-side asset state (DXF + generated JS model persisted in MinIO).
 export const cloudSaveState = ref<CloudSaveState>('idle')
@@ -25,25 +22,14 @@ export const cloudBuildingId = ref<number | null>(null)
 export const cloudDxfFileName = ref('')
 export const cloudModelFileName = ref('')
 
-async function syncProjectModelFile(model: BuildingModel) {
-  projectFileState.value = 'saving'
-  try {
-    projectFilePath.value = await replaceProjectModelFile(model)
-    projectFileState.value = 'saved'
-  } catch {
-    projectFileState.value = import.meta.env.DEV ? 'error' : 'unavailable'
-  }
-}
-
-export async function persistImportedDrawing(model: BuildingModel) {
+export async function persistImportedDrawing(model: BuildingModel, previewDxf?: string) {
   importStorageState.value = 'saving'
   try {
-    const record = await drawingRepository.save(model)
+    const record = await drawingRepository.save(model, previewDxf)
     importedBuildingModel.value = model
     importedFileName.value = model.source.fileName
     importedSavedAt.value = record.savedAt
     importStorageState.value = 'saved'
-    await syncProjectModelFile(model)
     return true
   } catch {
     importStorageState.value = 'error'
@@ -64,6 +50,13 @@ export async function persistBuildingToCloud(file: File, model: BuildingModel): 
     const moduleCode = createBuildingModule(model)
     const modelFileName = `${baseName}-model.js`
     const updated = await uploadBuildingModel(created.id, moduleCode, modelFileName)
+    if (model.semantic && isSemanticModelV2(model.semantic) && model.semantic.plan) {
+      try {
+        await saveBuildingPlan(updated.id, model.semantic.plan, model.semantic.source.scaleToMeters)
+      } catch (planError) {
+        console.warn('二维平面图数据库同步失败：', planError)
+      }
+    }
     cloudBuildingId.value = updated.id
     cloudDxfFileName.value = updated.dxf_filename
     cloudModelFileName.value = updated.js_filename ?? modelFileName
@@ -109,11 +102,29 @@ export async function hydrateImportedDrawing() {
       await drawingRepository.clear()
       return
     }
+    let previewDxf = record.previewDxf
+    const savedSemantic = record.model.semantic as
+      | (SemanticBuildingModel & { previewDxf?: string })
+      | { semantic: SemanticBuildingModel; previewDxf?: string }
+      | undefined
+    if (savedSemantic) {
+      const { previewDxf: embeddedPreview, ...modelData } = savedSemantic
+      previewDxf ??= embeddedPreview
+      record.model.semantic = 'semantic' in modelData ? modelData.semantic : modelData
+    }
     importedBuildingModel.value = record.model
     importedFileName.value = record.model.source.fileName
     importedSavedAt.value = record.savedAt
     importStorageState.value = 'saved'
-    void syncProjectModelFile(record.model)
+    if (previewDxf && record.model.source.fileType === 'dxf') {
+      try {
+        const { parseDxf } = await import('dxf-render')
+        const preview = parseDxf(previewDxf)
+        if (preview.entities.length) importedDxfData.value = preview
+      } catch {
+        // The saved model still has vector geometry for a preview.
+      }
+    }
   } catch {
     importStorageState.value = 'error'
   }
@@ -130,6 +141,5 @@ export async function clearImportedDrawing() {
   importedFileName.value = ''
   importedSavedAt.value = ''
   importStorageState.value = 'idle'
-  projectFileState.value = 'idle'
   resetCloudState()
 }

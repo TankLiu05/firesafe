@@ -3,15 +3,12 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Check, ChevronDown } from 'lucide-vue-next'
 
-const steps = [
-  { path: '/blueprint', label: 'AI 图纸解析' },
-  { path: '/building', label: '三维建筑生成' },
-  { path: '/simulation', label: '智能疏散推演' },
-  { path: '/report', label: '演练评估报告' },
-]
-
 const route = useRoute()
 const router = useRouter()
+const steps = router.getRoutes()
+  .filter(({ meta }) => Number(meta.step) > 0)
+  .sort((a, b) => Number(a.meta.step) - Number(b.meta.step))
+  .map(({ path, meta }) => ({ path, label: String(meta.title) }))
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const menu = ref<HTMLElement | null>(null)

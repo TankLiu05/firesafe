@@ -24,7 +24,7 @@ async def convert_dxf(
         description="1 绘图单位 = X 米，留空则自动推断",
     ),
     auto_scale: bool = Query(default=True, description="是否允许按图幅跨度自动推断比例"),
-    wall_height: float = Query(default=3.0, ge=2.0, le=8.0, description="墙体层高（米）"),
+    wall_height: float | None = Query(default=None, ge=2.0, le=8.0, description="覆盖墙高（米）；留空优先读取图纸墙高，缺省时为 3 米"),
     wall_thickness: float = Query(default=0.2, ge=0.05, le=0.8, description="单线墙默认厚度（米）"),
 ) -> dict:
     file_name = file.filename or "building.dxf"

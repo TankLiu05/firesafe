@@ -41,19 +41,61 @@ export interface SemanticLeaf {
   rotationY: number
 }
 
+export type DoorRole = 'stair_exit' | 'room_door' | 'building_exit' | 'elevator_door' | 'passage'
+
 export interface SemanticDoor extends SemanticBox {
   type: 'door'
   isExit?: boolean
+  doorRole?: DoorRole
+  attached?: boolean
   source?: string
+  sourceHandle?: string | null
+  wallMatch?: string | null
+  wallHandle?: string | null
   swingSide?: string
+  doorMotion?: 'swing' | 'sliding' | 'unknown'
   leaf?: SemanticLeaf
 }
 
 export interface SemanticWindow extends SemanticBox {
   type: 'window'
   sillHeight?: number
+  attached?: boolean
   source?: string
+  sourceHandle?: string | null
+  wallMatch?: string | null
+  wallHandle?: string | null
   pieces?: string[]
+}
+
+export interface SemanticElevator {
+  type: 'elevator'
+  position: { x: number; y: number; z: number }
+  dimensions: { width: number; height: number; depth: number }
+  rotationY: number
+  hasCrossSymbol?: boolean
+  hasCounterweight?: boolean
+  usableForFireEscape?: boolean
+  layer?: string
+}
+
+export interface SemanticStair {
+  type: 'stair'
+  position: { x: number; y: number; z: number }
+  dimensions: { width: number; height: number; depth: number }
+  rotationY: number
+  flights: number
+  stepsFirst: number
+  stepsSecond: number
+  landingDepth: number
+  treadDepth: number
+  riserHeight?: number
+  flightWidth?: number
+  wellGap?: number
+  directionFlag?: number
+  usableForFireEscape?: boolean
+  source?: string
+  sourceHandle?: string | null
 }
 
 export interface SemanticFloor {
@@ -82,6 +124,8 @@ export interface SemanticModelMetadata {
   pairedWalls: number
   doorCount: number
   windowCount: number
+  elevatorCount?: number
+  stairCount?: number
   furnitureCount?: number
   roomCount: number
   floorCount?: number
@@ -89,6 +133,171 @@ export interface SemanticModelMetadata {
   extendedWalls?: number
   wallHeight?: number
   wallThickness?: number
+}
+
+export interface PlanPoint {
+  x: number
+  z: number
+}
+
+export interface PlanWallElement {
+  id: string
+  edgeId: string
+  polygon: PlanPoint[]
+  thickness: number
+  height?: number
+  isOuter: boolean
+  confidence: number
+  method?: string
+  source: 'auto' | 'manual'
+}
+
+export interface PlanDoorElement {
+  id: string
+  x: number
+  z: number
+  width: number
+  height: number
+  rotationY: number
+  isExit: boolean
+  doorRole?: DoorRole
+  autoRole?: DoorRole
+  connectedRoomIds?: number[]
+  primaryRoomId?: number | null
+  stairId?: string | null
+  elevatorId?: string | null
+  reviewNote?: string
+  source: 'auto' | 'manual'
+  detector?: string
+  doorMotion?: SemanticDoor['doorMotion']
+  sourceHandle?: string | null
+  wallHandle?: string | null
+  wallMatch?: string | null
+  status: 'auto' | 'confirmed' | 'modified'
+}
+
+export interface PlanWindowElement {
+  id: string
+  x: number
+  z: number
+  width: number
+  height?: number
+  sillHeight?: number
+  rotationY: number
+  sourceHandle?: string | null
+  wallHandle?: string | null
+  wallMatch?: string | null
+  source: 'auto' | 'manual'
+  status: 'auto' | 'confirmed' | 'modified'
+}
+
+export interface PlanElevatorElement {
+  id: string
+  x: number
+  z: number
+  width: number
+  depth: number
+  height?: number
+  rotationY: number
+  hasCrossSymbol?: boolean
+  hasCounterweight?: boolean
+  usableForFireEscape?: boolean
+  source: 'auto' | 'manual'
+  status: 'auto' | 'confirmed' | 'modified'
+}
+
+export interface PlanStairElement {
+  id: string
+  x: number
+  z: number
+  width: number
+  depth: number
+  height?: number
+  rotationY: number
+  flights: number
+  stepsFirst: number
+  stepsSecond: number
+  landingDepth: number
+  treadDepth: number
+  wellGap?: number
+  usableForFireEscape?: boolean
+  source: 'auto' | 'manual' | 'tianzheng' | 'layer'
+  status: 'auto' | 'confirmed' | 'modified'
+}
+
+export interface PlanRoomElement {
+  id?: number
+  label: string
+  area?: number
+  polygon: PlanPoint[]
+  centroid?: { x: number; z: number }
+  doorIds?: string[]
+}
+
+export interface PlanNode {
+  id: string
+  x: number
+  z: number
+  degree: number
+  kind: string
+}
+
+export interface PlanEdge {
+  id: string
+  from: string
+  to: string
+  thickness: number
+  height: number
+  confidence: number
+  paired: boolean
+  isOuter: boolean
+  source: 'auto' | 'manual'
+  start: PlanPoint
+  end: PlanPoint
+}
+
+export interface PlanOpening {
+  id: string
+  from: string
+  to: string
+  width: number
+  midpoint: PlanPoint
+  source: 'auto' | 'manual'
+  kind: string
+}
+
+export interface PlanGraph {
+  nodes: PlanNode[]
+  edges: PlanEdge[]
+  openings: PlanOpening[]
+  stats: {
+    wallCount: number
+    nodeCount: number
+    openingCount: number
+    components: number
+    stairExitCount?: number
+    roomDoorCount?: number
+    buildingExitCount?: number
+    elevatorDoorCount?: number
+    passageDoorCount?: number
+    reviewedDoorCount?: number
+  }
+}
+
+export interface PlanData {
+  schema: 'firesafe-plan@1'
+  unit: string
+  bounds: { minX: number; maxX: number; minZ: number; maxZ: number }
+  tolerance?: number
+  walls: PlanWallElement[]
+  wallPolygons: PlanPoint[][]
+  doors: PlanDoorElement[]
+  windows: PlanWindowElement[]
+  elevators?: PlanElevatorElement[]
+  stairs?: PlanStairElement[]
+  rooms: PlanRoomElement[]
+  graph: PlanGraph
+  warnings: string[]
 }
 
 export interface SemanticBuildingModelV1 {
@@ -113,10 +322,13 @@ export interface SemanticBuildingModelV2 {
   walls: SemanticBox[]
   doors: SemanticDoor[]
   windows: SemanticWindow[]
+  elevators?: SemanticElevator[]
+  stairs?: SemanticStair[]
   furniture?: SemanticBox[]
   rooms: SemanticRoom[]
   floors: SemanticFloor[]
   devices?: unknown[]
+  plan?: PlanData
   metadata: SemanticModelMetadata
   warnings: string[]
   processingTimeMs?: number
@@ -143,6 +355,13 @@ export interface BuildingModel {
     width: number
     height: number
     units: 'drawing-unit'
+    rawBounds?: {
+      minX: number
+      maxX: number
+      minY: number
+      maxY: number
+      scale: number
+    }
   }
   segments: DrawingSegment[]
   labels: Array<{ text: string; x: number; y: number; layer: string }>

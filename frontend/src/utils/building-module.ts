@@ -1,7 +1,18 @@
 import type { BuildingModel } from '../types/building-model'
 
 export function createBuildingModule(model: BuildingModel) {
-  return `/**\n * FireSafe 建筑图纸模型\n * 由浏览器端解析生成，可直接被 Three.js 数据加载器引用。\n */\nexport const buildingModel = ${JSON.stringify(model, null, 2)};\n\nexport default buildingModel;\n`
+  const payload = model.semantic
+    ? {
+        schema: model.schema,
+        source: model.source,
+        canvas: model.canvas,
+        labels: model.labels,
+        stats: model.stats,
+        semantic: model.semantic,
+      }
+    : model
+
+  return `/**\n * FireSafe 建筑图纸模型\n * 由图纸解析生成，可直接被 Three.js 与平面模块引用。\n */\nexport const buildingModel = ${JSON.stringify(payload)};\n\nexport default buildingModel;\n`
 }
 
 export function downloadBuildingModule(model: BuildingModel) {
