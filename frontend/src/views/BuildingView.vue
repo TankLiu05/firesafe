@@ -82,7 +82,7 @@ onBeforeUnmount(() => window.clearInterval(genTimer))
     </div>
     <div class="building-layout">
       <section class="panel model-panel">
-        <SectionTitle :title="modelTitle" subtitle="可拖拽旋转 · 滚轮缩放 · 视角按建筑尺寸自适应" :tag="model ? '上传数据' : '演示模型'">
+        <SectionTitle :title="modelTitle" :tag="model ? undefined : '演示模型'">
           <div class="viewer-tools">
             <button aria-label="重置视角" title="重置视角" @click="resetView"><Rotate3D :size="16" /></button>
             <button aria-label="全屏查看" title="全屏查看" @click="toggleFullscreen"><Maximize2 :size="16" /></button>

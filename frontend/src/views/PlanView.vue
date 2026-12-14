@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import {
-  AlertTriangle, ArrowRight, Check, CheckCircle2, ClipboardCheck, DoorOpen,
+  AlertTriangle, ArrowRight, Check, CheckCircle2, ChevronDown, ClipboardCheck, DoorOpen,
   Download, FileJson, Layers, Maximize2, MousePointer2, RotateCcw, ZoomIn, ZoomOut,
 } from 'lucide-vue-next'
 import SectionTitle from '../components/SectionTitle.vue'
@@ -96,6 +96,13 @@ const filteredDoors = computed(() => doors.value.filter((door) => {
   if (doorFilter.value === 'pending') return door.status === 'auto'
   return true
 }))
+
+const DOOR_PREVIEW_COUNT = 6
+const doorsExpanded = ref(false)
+const visibleDoors = computed(() => (
+  doorsExpanded.value ? filteredDoors.value : filteredDoors.value.slice(0, DOOR_PREVIEW_COUNT)
+))
+watch(doorFilter, () => { doorsExpanded.value = false })
 
 const selectedDoor = computed(() => doors.value.find((door) => door.id === selectedDoorId.value) ?? null)
 const selectedRoom = computed(() => rooms.value.find((room) => room.id === selectedRoomId.value) ?? null)
@@ -195,6 +202,9 @@ function selectDoor(doorId: string | null, centerOnCanvas = false) {
   if (doorId) {
     selectedRoomId.value = null
     activeTab.value = 'doors'
+    if (filteredDoors.value.findIndex((door) => door.id === doorId) >= DOOR_PREVIEW_COUNT) {
+      doorsExpanded.value = true
+    }
     if (centerOnCanvas) {
       const target = doors.value.find((door) => door.id === doorId)
       if (target) canvasRef.value?.focusPoint(target.x, target.z)
@@ -518,7 +528,7 @@ const hoverText = computed(() => {
             </div>
             <div class="scroll-list">
               <button
-                v-for="door in filteredDoors"
+                v-for="door in visibleDoors"
                 :key="door.id"
                 type="button"
                 class="list-item"
@@ -533,6 +543,16 @@ const hoverText = computed(() => {
                 <span class="item-status" :class="door.status">{{ door.status === 'auto' ? '待审' : door.status === 'confirmed' ? '✓' : '改' }}</span>
               </button>
             </div>
+            <button
+              v-if="filteredDoors.length > DOOR_PREVIEW_COUNT"
+              type="button"
+              class="list-more-btn"
+              :aria-expanded="doorsExpanded"
+              @click="doorsExpanded = !doorsExpanded"
+            >
+              {{ doorsExpanded ? '收起清单' : `展开全部（共 ${filteredDoors.length} 项）` }}
+              <ChevronDown :size="14" :class="{ open: doorsExpanded }" />
+            </button>
             <div class="list-foot-action">
               <button type="button" class="batch-confirm-btn" @click="confirmAllAuto">
                 <CheckCircle2 :size="14" />全部标记为已确认
@@ -688,6 +708,11 @@ const hoverText = computed(() => {
 .item-status.confirmed { background: #dcfce7; color: #065f46; }
 .item-status.modified { background: #dbeafe; color: #1d4ed8; }
 .list-foot-action { padding: 6px 10px 8px; border-top: 1px solid #edf1f5; flex-shrink: 0; }
+.list-more-btn { flex-shrink: 0; min-height: 30px; margin: 4px 10px 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px dashed #c9d8e8; border-radius: 6px; background: #f8fafc; color: #2563eb; font-size: 12px; font-weight: 600; transition: background .15s ease, border-color .15s ease; }
+.list-more-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+.list-more-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+.list-more-btn svg { transition: transform .2s ease; }
+.list-more-btn svg.open { transform: rotate(180deg); }
 .batch-confirm-btn { width: 100%; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid #bbf7d0; border-radius: 5px; background: #f0fdf4; color: #065f46; font-size: 11px; font-weight: 600; }
 .batch-confirm-btn:hover { background: #dcfce7; }
 
