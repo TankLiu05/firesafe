@@ -1,3 +1,4 @@
+import math
 from copy import deepcopy
 from typing import Any
 
@@ -12,6 +13,7 @@ from models import (
     PlanDoor,
     PlanRoom,
     PlanVerticalFacility,
+    PlanWall,
     PlanWindow,
 )
 from routers.buildings import _get_building_or_404
@@ -29,7 +31,12 @@ from schemas import (
     PlanDoorPatch,
     PlanDoorRead,
     PlanSyncRequest,
+    PlanWallPatch,
+    PlanWallRead,
     RoomOriginRead,
+    WallGeometryRead,
+    WallMaterial,
+    WallReviewStatus,
 )
 
 router = APIRouter(prefix="/buildings/{building_id}", tags=["building-plans"])
@@ -51,6 +58,54 @@ VALID_COMBUSTIBLE_TAGS: set[str] = {
     "kitchen_hazard",
     "non_combustible",
 }
+
+
+VALID_WALL_MATERIALS: set[str] = {"masonry", "fire_wall", "partition"}
+
+
+def _build_wall_polygon(sx: float, sz: float, ex: float, ez: float, thickness: float) -> list[dict[str, float]]:
+    dx = ex - sx
+    dz = ez - sz
+    length = math.hypot(dx, dz) or 1e-6
+    nx = (-dz / length) * (thickness / 2.0)
+    nz = (dx / length) * (thickness / 2.0)
+    return [
+        {"x": round(sx + nx, 4), "z": round(sz + nz, 4)},
+        {"x": round(ex + nx, 4), "z": round(ez + nz, 4)},
+        {"x": round(ex - nx, 4), "z": round(ez - nz, 4)},
+        {"x": round(sx - nx, 4), "z": round(sz - nz, 4)},
+    ]
+
+
+def _extract_wall_endpoints(wall: dict[str, Any], edge_map: dict[str, dict[str, Any]]) -> tuple[float, float, float, float]:
+    s = wall.get("start")
+    e = wall.get("end")
+    if isinstance(s, dict) and isinstance(e, dict) and "x" in s and "x" in e:
+        return _safe_float(s["x"]), _safe_float(s["z"]), _safe_float(e["x"]), _safe_float(e["z"])
+    edge = edge_map.get(str(wall.get("edgeId") or wall.get("id") or ""))
+    if edge:
+        es = edge.get("start") or {}
+        ee = edge.get("end") or {}
+        return _safe_float(es.get("x")), _safe_float(es.get("z")), _safe_float(ee.get("x")), _safe_float(ee.get("z"))
+    poly = list(wall.get("polygon") or [])
+    if len(poly) >= 4:
+        p0, p1, p2, p3 = poly[0], poly[1], poly[2], poly[3]
+        d01 = math.hypot(_safe_float(p1.get("x")) - _safe_float(p0.get("x")), _safe_float(p1.get("z")) - _safe_float(p0.get("z")))
+        d12 = math.hypot(_safe_float(p2.get("x")) - _safe_float(p1.get("x")), _safe_float(p2.get("z")) - _safe_float(p1.get("z")))
+        if d01 >= d12:
+            return (
+                (_safe_float(p0.get("x")) + _safe_float(p3.get("x"))) / 2.0,
+                (_safe_float(p0.get("z")) + _safe_float(p3.get("z"))) / 2.0,
+                (_safe_float(p1.get("x")) + _safe_float(p2.get("x"))) / 2.0,
+                (_safe_float(p1.get("z")) + _safe_float(p2.get("z"))) / 2.0,
+            )
+        return (
+            (_safe_float(p0.get("x")) + _safe_float(p1.get("x"))) / 2.0,
+            (_safe_float(p0.get("z")) + _safe_float(p1.get("z"))) / 2.0,
+            (_safe_float(p2.get("x")) + _safe_float(p3.get("x"))) / 2.0,
+            (_safe_float(p2.get("z")) + _safe_float(p3.get("z"))) / 2.0,
+        )
+    return 0.0, 0.0, 0.0, 0.0
 
 
 def _default_door_material(door_role: str) -> DoorMaterial:
@@ -110,6 +165,7 @@ def _get_plan_or_404(db: Session, building_id: int, floor_index: int) -> Buildin
             selectinload(BuildingPlan.vertical_facilities),
             selectinload(BuildingPlan.windows),
             selectinload(BuildingPlan.combustibles),
+            selectinload(BuildingPlan.walls),
         )
     )
     plan_row = db.scalars(stmt).first()
@@ -127,6 +183,7 @@ def _to_plan_read(plan_row: BuildingPlan) -> BuildingPlanRead:
     verticals = sorted(plan_row.vertical_facilities, key=lambda item: (item.kind, item.facility_code))
     windows = sorted(plan_row.windows, key=lambda item: item.window_code)
     combustibles = sorted(plan_row.combustibles, key=lambda item: item.zone_code)
+    plan_walls = sorted(plan_row.walls, key=lambda item: item.wall_code)
     return BuildingPlanRead(
         id=plan_row.id,
         building_id=plan_row.building_id,
@@ -145,12 +202,14 @@ def _to_plan_read(plan_row: BuildingPlan) -> BuildingPlanRead:
         escapable_window_count=plan_row.escapable_window_count,
         combustible_count=plan_row.combustible_count,
         reviewed_door_count=plan_row.reviewed_door_count,
+        reviewed_wall_count=plan_row.reviewed_wall_count,
         plan=plan_row.plan_payload_json,
         rooms=rooms,
         doors=doors,
         vertical_facilities=verticals,
         windows=windows,
         combustibles=combustibles,
+        walls=plan_walls,
         created_at=plan_row.created_at,
         updated_at=plan_row.updated_at,
     )
@@ -160,22 +219,28 @@ def _sync_plan_payload_stats(plan_row: BuildingPlan) -> None:
     doors = plan_row.doors
     windows = plan_row.windows
     combustibles = plan_row.combustibles
+    plan_walls = plan_row.walls
     plan_row.door_count = len(doors)
     plan_row.exit_count = sum(1 for d in doors if d.is_exit)
     plan_row.reviewed_door_count = sum(1 for d in doors if d.status != "auto")
     plan_row.window_count = len(windows)
     plan_row.escapable_window_count = sum(1 for w in windows if w.usable_for_escape)
     plan_row.combustible_count = len(combustibles)
+    if plan_walls:
+        plan_row.wall_count = sum(1 for w in plan_walls if w.status != "disabled")
+        plan_row.reviewed_wall_count = sum(1 for w in plan_walls if w.status != "auto" or w.source == "manual")
 
     payload = deepcopy(plan_row.plan_payload_json or {})
     graph = dict(payload.get("graph") or {})
     stats = dict(graph.get("stats") or {})
+    stats["wallCount"] = plan_row.wall_count
     stats["stairExitCount"] = sum(1 for d in doors if d.door_role == "stair_exit")
     stats["roomDoorCount"] = sum(1 for d in doors if d.door_role == "room_door")
     stats["buildingExitCount"] = sum(1 for d in doors if d.door_role == "building_exit")
     stats["elevatorDoorCount"] = sum(1 for d in doors if d.door_role == "elevator_door")
     stats["passageDoorCount"] = sum(1 for d in doors if d.door_role == "passage")
     stats["reviewedDoorCount"] = plan_row.reviewed_door_count
+    stats["reviewedWallCount"] = plan_row.reviewed_wall_count
     stats["escapableWindowCount"] = plan_row.escapable_window_count
     stats["combustibleCount"] = plan_row.combustible_count
     graph["stats"] = stats
@@ -214,6 +279,7 @@ def upsert_building_plan(
             selectinload(BuildingPlan.vertical_facilities),
             selectinload(BuildingPlan.windows),
             selectinload(BuildingPlan.combustibles),
+            selectinload(BuildingPlan.walls),
         )
     )
     plan_row = db.scalars(stmt).first()
@@ -239,6 +305,7 @@ def upsert_building_plan(
         plan_row.vertical_facilities.clear()
         plan_row.windows.clear()
         plan_row.combustibles.clear()
+        plan_row.walls.clear()
         db.flush()
 
     seen_room_codes: set[int] = set()
@@ -419,7 +486,48 @@ def upsert_building_plan(
             )
         )
 
-    plan_row.wall_count = len(walls)
+    edge_map = {
+        str(edge.get("id")): edge
+        for edge in list((plan_data.get("graph") or {}).get("edges") or [])
+        if edge.get("id") is not None
+    }
+    seen_wall_codes: set[str] = set()
+    for index, wall in enumerate(walls, start=1):
+        wcode = str(wall.get("id") or f"W{index}")[:48]
+        if wcode in seen_wall_codes:
+            wcode = f"{wcode}_{index}"[:48]
+        seen_wall_codes.add(wcode)
+        sx, sz, ex, ez = _extract_wall_endpoints(wall, edge_map)
+        thickness = max(0.05, _safe_float(wall.get("thickness"), 0.2))
+        height = max(1.5, _safe_float(wall.get("height"), 3.0))
+        is_disabled = bool(wall.get("disabled", False)) or wall.get("status") == "disabled"
+        raw_status = str(wall.get("status") or ("disabled" if is_disabled else "auto"))
+        wstatus = raw_status if raw_status in VALID_REVIEW_STATUSES else "auto"
+        raw_mat = str(wall.get("wallMaterial") or "masonry")
+        wmat = raw_mat if raw_mat in VALID_WALL_MATERIALS else "masonry"
+        poly = list(wall.get("polygon") or []) or _build_wall_polygon(sx, sz, ex, ez, thickness)
+        note = wall.get("reviewNote")
+        plan_row.walls.append(
+            PlanWall(
+                wall_code=wcode,
+                start_x=sx,
+                start_z=sz,
+                end_x=ex,
+                end_z=ez,
+                thickness=thickness,
+                height=height,
+                is_outer=bool(wall.get("isOuter", False)),
+                wall_material=wmat,
+                confidence=_safe_float(wall.get("confidence"), 1.0),
+                method=str(wall.get("method") or "wall_layer")[:32],
+                source=str(wall.get("source") or "auto")[:24],
+                status=("disabled" if is_disabled else wstatus),
+                polygon_json=poly,
+                review_note=(str(note)[:255] if note else None),
+            )
+        )
+
+    plan_row.wall_count = sum(1 for w in plan_row.walls if w.status != "disabled") if plan_row.walls else len(walls)
     plan_row.room_count = len(plan_row.rooms)
     plan_row.stair_count = len(stairs)
     plan_row.elevator_count = len(elevators)
@@ -512,6 +620,76 @@ def patch_plan_door(
     db.commit()
     db.refresh(door_row)
     return PlanDoorRead.model_validate(door_row)
+
+
+@router.patch("/plan/walls/{wall_code}", response_model=PlanWallRead)
+def patch_plan_wall(
+    building_id: int,
+    wall_code: str,
+    payload: PlanWallPatch,
+    floor_index: int = Query(default=1, ge=1),
+    db: Session = Depends(get_db),
+) -> PlanWallRead:
+    plan_row = _get_plan_or_404(db, building_id, floor_index)
+    wall_row = next((w for w in plan_row.walls if w.wall_code == wall_code), None)
+    if wall_row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"建筑 #{building_id} 第 {floor_index} 层未找到墙体 {wall_code}",
+        )
+
+    if payload.isOuter is not None:
+        wall_row.is_outer = payload.isOuter
+    if payload.thickness is not None:
+        wall_row.thickness = float(payload.thickness)
+        wall_row.polygon_json = _build_wall_polygon(
+            wall_row.start_x, wall_row.start_z, wall_row.end_x, wall_row.end_z, wall_row.thickness
+        )
+    if payload.height is not None:
+        wall_row.height = float(payload.height)
+    if payload.wallMaterial is not None:
+        wall_row.wall_material = payload.wallMaterial
+    if payload.reviewNote is not None:
+        cleaned_note = payload.reviewNote.strip()
+        wall_row.review_note = cleaned_note[:255] if cleaned_note else None
+
+    if payload.disabled is True or payload.status == "disabled":
+        wall_row.status = "disabled"
+    elif payload.disabled is False:
+        wall_row.status = payload.status or "modified"
+    elif payload.status is not None:
+        wall_row.status = payload.status
+    elif any(
+        val is not None
+        for val in (payload.isOuter, payload.thickness, payload.height, payload.wallMaterial, payload.reviewNote)
+    ):
+        if wall_row.status == "auto":
+            wall_row.status = "modified"
+
+    plan_payload = deepcopy(plan_row.plan_payload_json or {})
+    updated_walls = []
+    for item in list(plan_payload.get("walls") or []):
+        if str(item.get("id")) == wall_code:
+            item = dict(item)
+            item["isOuter"] = wall_row.is_outer
+            item["thickness"] = wall_row.thickness
+            item["height"] = wall_row.height
+            item["wallMaterial"] = wall_row.wall_material
+            item["status"] = wall_row.status
+            item["disabled"] = wall_row.status == "disabled"
+            item["polygon"] = wall_row.polygon_json
+            if wall_row.review_note is not None:
+                item["reviewNote"] = wall_row.review_note
+            else:
+                item.pop("reviewNote", None)
+        updated_walls.append(item)
+    plan_payload["walls"] = updated_walls
+    plan_row.plan_payload_json = plan_payload
+
+    _sync_plan_payload_stats(plan_row)
+    db.commit()
+    db.refresh(wall_row)
+    return PlanWallRead.model_validate(wall_row)
 
 
 @router.get("/exits", response_model=BuildingExitsResponse)
@@ -620,6 +798,24 @@ def get_building_exits(
         for c in sorted(plan_row.combustibles, key=lambda item: item.zone_code)
     ]
 
+    active_walls = [
+        WallGeometryRead(
+            wall_code=w.wall_code,
+            start_x=w.start_x,
+            start_z=w.start_z,
+            end_x=w.end_x,
+            end_z=w.end_z,
+            thickness=w.thickness,
+            height=w.height,
+            is_outer=w.is_outer,
+            wall_material=w.wall_material,
+            source=w.source,
+            status=w.status,
+        )
+        for w in sorted(plan_row.walls, key=lambda item: item.wall_code)
+        if w.status != "disabled"
+    ]
+
     return BuildingExitsResponse(
         building_id=plan_row.building_id,
         floor_index=plan_row.floor_index,
@@ -628,13 +824,16 @@ def get_building_exits(
         bounds=dict(plan_row.bounds_json or {}),
         exit_count=len(exit_doors),
         reviewed_door_count=plan_row.reviewed_door_count,
+        reviewed_wall_count=plan_row.reviewed_wall_count,
         total_door_count=plan_row.door_count,
         escapable_window_count=len(escapable_windows),
         combustible_count=len(combustibles),
+        wall_count=len(active_walls),
         exits=exit_doors,
         evacuation_stairs=evacuation_stairs,
         forbidden_elevators=forbidden_elevators,
         rooms=rooms,
         escapable_windows=escapable_windows,
         combustibles=combustibles,
+        walls=active_walls,
     )

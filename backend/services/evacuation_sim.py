@@ -276,9 +276,14 @@ class PlanSimulationEnvironment:
             self._rasterize_polygon(self.room_grid, poly, rid)
             self._rasterize_polygon(self.interior_mask, poly, True)
 
-        # 2. Walls (prefer per-edge wall polygons in "walls" so enclosed rooms never fill solid)
-        wall_items = [w for w in (self.plan.get("walls") or []) if w.get("polygon")]
-        if wall_items:
+        # 2. Walls (prefer per-edge wall polygons in "walls" and skip disabled walls)
+        raw_walls = self.plan.get("walls") or []
+        has_wall_polygons = any(w.get("polygon") for w in raw_walls)
+        wall_items = [
+            w for w in raw_walls
+            if w.get("polygon") and not bool(w.get("disabled", False)) and w.get("status") != "disabled"
+        ]
+        if has_wall_polygons:
             for wall in wall_items:
                 self._rasterize_polygon(self.wall_mask, list(wall["polygon"]), True)
         else:

@@ -5,13 +5,13 @@ from sqlalchemy import engine_from_config, pool
 
 from config import settings
 from database import Base
-from models import BuildingModel  # noqa: F401
+import models  # noqa: F401
 
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url.render_as_string(hide_password=False))
 
-if config.config_file_name is not None:
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata

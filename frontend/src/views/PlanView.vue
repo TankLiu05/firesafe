@@ -17,6 +17,7 @@ import {
   Lock,
   Maximize2,
   MousePointer2,
+  PenLine,
   RotateCcw,
   Trash2,
   Undo2,
@@ -36,14 +37,26 @@ import type {
   PlanDoorElement,
   PlanPoint,
   PlanRoomElement,
+  PlanWallElement,
   PlanWindowElement,
+  WallMaterial,
 } from '../types/building-model'
 import { isSemanticModelV2 } from '../types/building-model'
 import { COMBUSTIBLE_TAG_PRESETS, createCombustibleZone, getCombustiblePreset } from '../utils/combustible-tags'
 import { evaluateWindowEscape } from '../utils/window-eligibility'
+import {
+  buildWallPolygon,
+  createManualWall,
+  getWallEndpoints,
+  syncPlanWallsToSemanticWalls,
+  WALL_MATERIAL_LABEL,
+  wallLengthMeters,
+  alignWallToNeighbors,
+} from '../utils/wall-editor'
 
-type SidebarTab = 'doors' | 'windows' | 'zones' | 'rooms' | 'layers'
+type SidebarTab = 'doors' | 'windows' | 'walls' | 'zones' | 'rooms' | 'layers'
 type DoorFilter = 'all' | 'stair_exit' | 'room_door' | 'pending' | 'disabled'
+type WallFilter = 'all' | 'outer' | 'manual' | 'disabled'
 
 const ROLE_OPTIONS: Array<{ value: DoorRole; label: string; defaultExit: boolean }> = [
   { value: 'stair_exit', label: '楼梯出口', defaultExit: true },
@@ -66,16 +79,20 @@ const hoverPoint = ref<PlanPoint | null>(null)
 const zoomPercent = ref(100)
 const activeTab = ref<SidebarTab>('doors')
 const doorFilter = ref<DoorFilter>('all')
+const wallFilter = ref<WallFilter>('all')
 const selectedDoorId = ref<string | null>(null)
 const selectedWindowId = ref<string | null>(null)
 const selectedRoomId = ref<number | null>(null)
 const selectedZoneId = ref<string | null>(null)
+const selectedWallId = ref<string | null>(null)
 const drawTagMode = ref<CombustibleTag | null>(null)
+const wallDrawMode = ref(false)
+const focusHighlight = ref(true)
 const saveNotice = ref('')
 
 const layers = ref({
   showRaw: true,
-  showFurnitureRef: true,
+  showFurnitureRef: false,
   showCombustibles: true,
   showWalls: true,
   showRooms: true,
@@ -119,6 +136,18 @@ const floorLevel = computed({
 
 const doors = computed(() => plan.value?.doors ?? [])
 const windows = computed(() => plan.value?.windows ?? [])
+const walls = computed(() => plan.value?.walls ?? [])
+const selectedWall = computed(() => walls.value.find((w) => w.id === selectedWallId.value) ?? null)
+const isWallDisabled = (wall: PlanWallElement) => Boolean(wall.disabled || wall.status === 'disabled')
+const activeWallCount = computed(() => walls.value.filter((w) => !isWallDisabled(w)).length)
+const manualWallCount = computed(() => walls.value.filter((w) => w.source === 'manual' && !isWallDisabled(w)).length)
+const disabledWallCount = computed(() => walls.value.filter((w) => isWallDisabled(w)).length)
+const filteredWalls = computed(() => {
+  if (wallFilter.value === 'outer') return walls.value.filter((w) => w.isOuter && !isWallDisabled(w))
+  if (wallFilter.value === 'manual') return walls.value.filter((w) => w.source === 'manual')
+  if (wallFilter.value === 'disabled') return walls.value.filter((w) => isWallDisabled(w))
+  return walls.value
+})
 const zones = computed(() => plan.value?.combustibles ?? [])
 const selectedZone = computed(() => zones.value.find((z) => z.id === selectedZoneId.value) ?? null)
 const rooms = computed(() => plan.value?.rooms ?? [])
@@ -239,12 +268,14 @@ async function commitPlanChanges(notice = '审核记录已保存到本地模型'
 
   currentPlan.graph.stats = {
     ...currentPlan.graph.stats,
+    wallCount: activeWallCount.value,
     stairExitCount: roleStats.value.stair_exit,
     roomDoorCount: roleStats.value.room_door,
     buildingExitCount: roleStats.value.building_exit,
     elevatorDoorCount: roleStats.value.elevator_door,
     passageDoorCount: roleStats.value.passage,
     reviewedDoorCount: roleStats.value.reviewed,
+    reviewedWallCount: walls.value.filter((w) => (w.status && w.status !== 'auto') || w.source === 'manual').length,
     escapableWindowCount: escapableWindowCount.value,
     combustibleCount: zones.value.length,
   }
@@ -260,6 +291,7 @@ async function commitPlanChanges(notice = '审核记录已保存到本地模型'
     const target = sem.rooms[index]
     if (target) target.label = room.label
   })
+  sem.walls = syncPlanWallsToSemanticWalls(currentPlan, sem.walls)
 
   const updated = { ...current, semantic: { ...sem, plan: { ...currentPlan } } }
   await persistImportedDrawing(updated)
@@ -284,6 +316,7 @@ function selectDoor(doorId: string | null, centerOnCanvas = false) {
     selectedWindowId.value = null
     selectedRoomId.value = null
     selectedZoneId.value = null
+    selectedWallId.value = null
     activeTab.value = 'doors'
     if (centerOnCanvas) {
       const target = doors.value.find((door) => door.id === doorId)
@@ -298,6 +331,7 @@ function selectWindow(windowId: string | null, centerOnCanvas = false) {
     selectedDoorId.value = null
     selectedRoomId.value = null
     selectedZoneId.value = null
+    selectedWallId.value = null
     activeTab.value = 'windows'
     if (centerOnCanvas) {
       const target = windows.value.find((win) => win.id === windowId)
@@ -312,6 +346,7 @@ function selectRoom(roomId: number | null, centerOnCanvas = false) {
     selectedDoorId.value = null
     selectedWindowId.value = null
     selectedZoneId.value = null
+    selectedWallId.value = null
     activeTab.value = 'rooms'
     if (centerOnCanvas) {
       const target = rooms.value.find((room) => room.id === roomId)
@@ -326,6 +361,7 @@ function selectZone(zoneId: string | null, centerOnCanvas = false) {
     selectedDoorId.value = null
     selectedWindowId.value = null
     selectedRoomId.value = null
+    selectedWallId.value = null
     activeTab.value = 'zones'
     if (centerOnCanvas) {
       const target = zones.value.find((z) => z.id === zoneId)
@@ -334,8 +370,105 @@ function selectZone(zoneId: string | null, centerOnCanvas = false) {
   }
 }
 
+function selectWall(wallId: string | null, centerOnCanvas = false) {
+  selectedWallId.value = wallId
+  if (wallId) {
+    selectedDoorId.value = null
+    selectedWindowId.value = null
+    selectedRoomId.value = null
+    selectedZoneId.value = null
+    activeTab.value = 'walls'
+    if (centerOnCanvas) {
+      const target = walls.value.find((w) => w.id === wallId)
+      if (target) {
+        const { start, end } = getWallEndpoints(target, plan.value?.graph?.edges ?? [])
+        canvasRef.value?.focusPoint((start.x + end.x) / 2, (start.z + end.z) / 2)
+      }
+    }
+  }
+}
+
+function enterBrowseMode() {
+  drawTagMode.value = null
+  wallDrawMode.value = false
+}
+
+function toggleWallDrawMode() {
+  wallDrawMode.value = !wallDrawMode.value
+  if (wallDrawMode.value) drawTagMode.value = null
+}
+
 function toggleDrawTag(tag: CombustibleTag | null) {
+  wallDrawMode.value = false
   drawTagMode.value = drawTagMode.value === tag ? null : tag
+}
+
+function addWallFromCanvas(payload: { start: PlanPoint; end: PlanPoint }) {
+  const currentPlan = plan.value
+  if (!currentPlan) return
+  const defaultThickness = semantic.value?.metadata?.wallThickness ?? 0.2
+  const defaultHeight = semantic.value?.metadata?.wallHeight ?? 3.0
+  const created = createManualWall(payload.start, payload.end, currentPlan.walls, defaultThickness, defaultHeight)
+  currentPlan.walls = [...currentPlan.walls, created]
+  selectWall(created.id, false)
+  void commitPlanChanges(`已人工补画墙体 ${created.id}（并同步至 3D 模型）`)
+}
+
+function toggleWallOuter(wall: PlanWallElement) {
+  wall.isOuter = !wall.isOuter
+  wall.status = 'modified'
+  void commitPlanChanges(`${wall.id} 已标记为「${wall.isOuter ? '外墙' : '内墙'}」`)
+}
+
+function setWallMaterial(wall: PlanWallElement, material: WallMaterial) {
+  wall.wallMaterial = material
+  wall.status = 'modified'
+  void commitPlanChanges(`${wall.id} 材质已设为「${WALL_MATERIAL_LABEL[material]}」`)
+}
+
+function updateWallDimensions(wall: PlanWallElement, thickness: number, height: number) {
+  const edges = plan.value?.graph?.edges ?? []
+  const { start, end } = getWallEndpoints(wall, edges)
+  const cleanT = Math.max(0.06, Math.min(0.8, Number(thickness) || 0.2))
+  const cleanH = Math.max(1.5, Math.min(8.0, Number(height) || 3.0))
+  wall.thickness = Number(cleanT.toFixed(2))
+  wall.height = Number(cleanH.toFixed(2))
+  wall.start = start
+  wall.end = end
+  wall.polygon = buildWallPolygon(start, end, wall.thickness)
+  wall.status = 'modified'
+  void commitPlanChanges(`已调整 ${wall.id} 尺寸（厚 ${wall.thickness}m · 高 ${wall.height}m）`)
+}
+
+function toggleWallDisabled(wall: PlanWallElement) {
+  const nextDisabled = !isWallDisabled(wall)
+  wall.disabled = nextDisabled
+  wall.status = nextDisabled ? 'disabled' : 'modified'
+  void commitPlanChanges(
+    nextDisabled
+      ? `已停用误识别墙 ${wall.id}（不再阻火，并同步 3D 剔除）`
+      : `已恢复墙体 ${wall.id}`,
+  )
+}
+
+function deleteManualWall(wallId: string) {
+  const currentPlan = plan.value
+  if (!currentPlan) return
+  currentPlan.walls = currentPlan.walls.filter((w) => w.id !== wallId)
+  if (selectedWallId.value === wallId) selectedWallId.value = null
+  void commitPlanChanges(`已删除人工补画墙 ${wallId}`)
+}
+
+function alignSelectedWall(wall: PlanWallElement) {
+  const currentPlan = plan.value
+  if (!currentPlan) return
+  const edges = currentPlan.graph?.edges ?? []
+  const aligned = alignWallToNeighbors(wall, currentPlan.walls, edges)
+  wall.start = aligned.start
+  wall.end = aligned.end
+  wall.polygon = aligned.polygon
+  wall.status = 'modified'
+  void commitPlanChanges(`${wall.id} 已吸附对齐至邻近墙端点并正交规整`)
 }
 
 function addZoneFromCanvas(payload: { x: number; z: number; width: number; depth: number; tag: CombustibleTag }) {
@@ -567,13 +700,18 @@ const zoomIn = () => canvasRef.value?.zoomIn()
 const zoomOut = () => canvasRef.value?.zoomOut()
 const exportPng = () => canvasRef.value?.exportPng()
 const hoverText = computed(() => {
+  if (wallDrawMode.value) {
+    return hoverPoint.value
+      ? `左键拖拽两点补画墙体（自动端点吸附 · 按住 Shift 正交）· (${hoverPoint.value.x.toFixed(2)}, ${hoverPoint.value.z.toFixed(2)}m)`
+      : '补画墙体模式：左键拖拽两点拉出新墙段，绿框代表已吸附现有墙端点'
+  }
   if (drawTagMode.value) {
     const preset = getCombustiblePreset(drawTagMode.value)
     return hoverPoint.value
       ? `左键拖拽框选「${preset.shortLabel}」· 右键拖拽平移 · (${hoverPoint.value.x.toFixed(1)}, ${hoverPoint.value.z.toFixed(1)}m)`
       : `框选标注模式：左键在图中拖出「${preset.shortLabel}」范围`
   }
-  if (!hoverPoint.value) return '点击图上门、窗、家具或房间审核 · 右侧列表滚轮浏览'
+  if (!hoverPoint.value) return '点击图上门、窗、墙、家具或房间审核 · 右侧列表滚轮浏览'
   return `X ${hoverPoint.value.x.toFixed(2)} m · Z ${hoverPoint.value.z.toFixed(2)} m`
 })
 </script>
@@ -608,14 +746,23 @@ const hoverText = computed(() => {
             </button>
           </div>
         </SectionTitle>
-        <div class="combustible-toolbar" role="toolbar" aria-label="家具与可燃物框选标注">
+        <div class="combustible-toolbar" role="toolbar" aria-label="墙体补画与家具可燃物标注">
           <button
             type="button"
             class="tag-mode-btn"
-            :class="{ active: drawTagMode === null }"
-            @click="drawTagMode = null"
+            :class="{ active: drawTagMode === null && !wallDrawMode }"
+            @click="enterBrowseMode"
           >
             <MousePointer2 :size="12" />浏览选择
+          </button>
+          <button
+            type="button"
+            class="tag-mode-btn wall-tool-btn"
+            :class="{ active: wallDrawMode }"
+            title="拖拽两点补画墙段，自动吸附墙端点并同步至 3D 模型"
+            @click="toggleWallDrawMode"
+          >
+            <PenLine :size="12" />补画墙体
           </button>
           <span class="toolbar-divider" />
           <span class="toolbar-hint"><Flame :size="12" />框选可燃物：</span>
@@ -630,6 +777,15 @@ const hoverText = computed(() => {
           >
             <i :style="{ background: preset.color }" />{{ preset.shortLabel }}
           </button>
+          <button
+            type="button"
+            class="tag-mode-btn focus-toggle-btn"
+            :class="{ active: focusHighlight }"
+            title="切换右侧所选分类（门/窗/墙）在图上的全显分色高亮"
+            @click="focusHighlight = !focusHighlight"
+          >
+            {{ focusHighlight ? '同色全显: 开' : '同色全显: 关' }}
+          </button>
         </div>
         <div class="plan-stage">
           <PlanCanvas
@@ -640,24 +796,52 @@ const hoverText = computed(() => {
             :selected-window-id="selectedWindowId"
             :selected-room-id="selectedRoomId"
             :selected-zone-id="selectedZoneId"
+            :selected-wall-id="selectedWallId"
             :draw-tag-mode="drawTagMode"
+            :wall-draw-mode="wallDrawMode"
+            :draw-wall-thickness="semantic?.metadata?.wallThickness ?? 0.2"
+            :focus-category="focusHighlight ? activeTab : 'all'"
             @hover="hoverPoint = $event"
             @zoom-change="zoomPercent = $event"
             @select-door="selectDoor($event, false)"
             @select-window="selectWindow($event, false)"
             @select-room="selectRoom($event, false)"
             @select-zone="selectZone($event, false)"
+            @select-wall="selectWall($event, false)"
             @add-zone="addZoneFromCanvas"
+            @add-wall="addWallFromCanvas"
           />
+          <div v-if="focusHighlight && (activeTab === 'doors' || activeTab === 'windows' || activeTab === 'walls')" class="focus-legend-pill">
+            <template v-if="activeTab === 'doors'">
+              <b>全部门色标</b>
+              <span><i style="background:#10b981" />楼梯/安全出口</span>
+              <span><i style="background:#f59e0b" />房间门</span>
+              <span><i style="background:#fbbf24;border:1px solid #92400e" />电梯门</span>
+              <span><i style="background:#94a3b8" />通道/停用</span>
+            </template>
+            <template v-else-if="activeTab === 'windows'">
+              <b>全部窗色标</b>
+              <span><i style="background:#f97316" />已设破窗</span>
+              <span><i style="background:#38bdf8" />合标可选</span>
+              <span><i style="background:#94a3b8" />不合标(不可破)</span>
+            </template>
+            <template v-else-if="activeTab === 'walls'">
+              <b>全部墙色标</b>
+              <span><i style="background:#1d4ed8" />外墙</span>
+              <span><i style="background:#64748b" />内墙</span>
+              <span><i style="background:#dc2626" />防火隔墙</span>
+              <span><i style="background:#0891b2" />人工补画</span>
+            </template>
+          </div>
         </div>
         <div class="plan-statusbar">
           <span><MousePointer2 :size="14" />{{ hoverText }}</span>
           <span class="statusbar-metrics">
             <span>缩放 {{ zoomPercent }}%</span>
+            <span>有效墙 {{ activeWallCount }}</span>
             <span>出口 {{ roleStats.stair_exit + roleStats.building_exit }}</span>
             <span>破窗 {{ escapableWindowCount }}</span>
-            <span>家具标注 {{ zones.length }}</span>
-            <span>已核 {{ roleStats.reviewed }}/{{ roleStats.total }}</span>
+            <span>家具 {{ zones.length }}</span>
           </span>
         </div>
       </section>
@@ -862,6 +1046,86 @@ const hoverText = computed(() => {
             </div>
           </template>
 
+          <template v-else-if="selectedWall">
+            <div class="inspector-head">
+              <div>
+                <span class="inspector-id" :class="{ disabled: isWallDisabled(selectedWall) }">{{ selectedWall.id }}</span>
+                <b>长 {{ wallLengthMeters(selectedWall, plan?.graph?.edges ?? []).toFixed(2) }}m · {{ selectedWall.source === 'manual' ? '人工补画' : '自动识别' }}</b>
+              </div>
+              <span class="status-pill" :class="selectedWall.status || 'auto'">
+                {{ isWallDisabled(selectedWall) ? '已停用' : selectedWall.isOuter ? '外墙' : '内墙' }}
+              </span>
+            </div>
+            <div class="door-material-row" style="margin-top:6px;">
+              <span>墙体类型</span>
+              <div class="material-pills" style="grid-template-columns: repeat(3, 1fr);">
+                <button
+                  v-for="mat in (['masonry', 'fire_wall', 'partition'] as const)"
+                  :key="mat"
+                  type="button"
+                  :class="{ active: (selectedWall.wallMaterial || 'masonry') === mat }"
+                  @click="setWallMaterial(selectedWall, mat)"
+                >{{ WALL_MATERIAL_LABEL[mat] }}</button>
+              </div>
+            </div>
+            <div class="wall-dims-row">
+              <label>
+                <span>墙厚(m)</span>
+                <input
+                  type="number"
+                  step="0.02"
+                  min="0.06"
+                  max="0.8"
+                  :value="selectedWall.thickness"
+                  @change="updateWallDimensions(selectedWall, Number(($event.target as HTMLInputElement).value), selectedWall.height ?? 3.0)"
+                />
+              </label>
+              <label>
+                <span>墙高(m)</span>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="1.5"
+                  max="8.0"
+                  :value="selectedWall.height ?? 3.0"
+                  @change="updateWallDimensions(selectedWall, selectedWall.thickness, Number(($event.target as HTMLInputElement).value))"
+                />
+              </label>
+            </div>
+            <label class="exit-switch">
+              <span>标记为建筑外墙（影响外墙识别与 3D 着色）</span>
+              <input type="checkbox" :checked="selectedWall.isOuter" @change="toggleWallOuter(selectedWall)" />
+              <i></i>
+            </label>
+            <div class="inspector-actions">
+              <button
+                type="button"
+                class="ghost-btn"
+                title="自动正交规整并吸附至邻近墙端点/墙面"
+                @click="alignSelectedWall(selectedWall)"
+              >
+                对齐邻墙
+              </button>
+              <button
+                type="button"
+                class="disable-btn"
+                :class="{ active: isWallDisabled(selectedWall) }"
+                style="flex:1;justify-content:center;"
+                @click="toggleWallDisabled(selectedWall)"
+              >
+                <Ban :size="13" />{{ isWallDisabled(selectedWall) ? '恢复启用此墙' : '停用误识别墙' }}
+              </button>
+              <button
+                v-if="selectedWall.source === 'manual'"
+                type="button"
+                class="disable-btn"
+                @click="deleteManualWall(selectedWall.id)"
+              >
+                <Trash2 :size="13" />删除
+              </button>
+            </div>
+          </template>
+
           <template v-else-if="selectedRoom">
             <div class="inspector-head">
               <div>
@@ -902,19 +1166,22 @@ const hoverText = computed(() => {
         <section class="panel list-panel">
           <div class="tab-bar" role="tablist">
             <button type="button" role="tab" :aria-selected="activeTab === 'doors'" :class="{ active: activeTab === 'doors' }" @click="activeTab = 'doors'">
-              门 ({{ doors.length }})
+              门({{ doors.length }})
             </button>
             <button type="button" role="tab" :aria-selected="activeTab === 'windows'" :class="{ active: activeTab === 'windows' }" @click="activeTab = 'windows'">
-              窗 ({{ windows.length }})
+              窗({{ windows.length }})
+            </button>
+            <button type="button" role="tab" :aria-selected="activeTab === 'walls'" :class="{ active: activeTab === 'walls' }" @click="activeTab = 'walls'">
+              墙({{ activeWallCount }})
             </button>
             <button type="button" role="tab" :aria-selected="activeTab === 'zones'" :class="{ active: activeTab === 'zones' }" @click="activeTab = 'zones'">
-              家具 ({{ zones.length }})
+              家具({{ zones.length }})
             </button>
             <button type="button" role="tab" :aria-selected="activeTab === 'rooms'" :class="{ active: activeTab === 'rooms' }" @click="activeTab = 'rooms'">
-              房间 ({{ rooms.length }})
+              房({{ rooms.length }})
             </button>
             <button type="button" role="tab" :aria-selected="activeTab === 'layers'" :class="{ active: activeTab === 'layers' }" @click="activeTab = 'layers'">
-              <Layers :size="12" />图层
+              <Layers :size="12" />
             </button>
           </div>
 
@@ -979,6 +1246,34 @@ const hoverText = computed(() => {
                 >
                   <Lock v-if="!windowEligibilityMap.get(win.id)?.eligible" :size="10" />
                   <template v-else>{{ win.usableForEscape ? '破窗' : '可选' }}</template>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div v-else-if="activeTab === 'walls'" class="tab-body">
+            <div class="filter-bar">
+              <button type="button" :class="{ active: wallFilter === 'all' }" @click="wallFilter = 'all'">全部 ({{ walls.length }})</button>
+              <button type="button" :class="{ active: wallFilter === 'outer' }" @click="wallFilter = 'outer'">外墙</button>
+              <button type="button" :class="{ active: wallFilter === 'manual' }" @click="wallFilter = 'manual'">人工 ({{ manualWallCount }})</button>
+              <button v-if="disabledWallCount" type="button" :class="{ active: wallFilter === 'disabled' }" @click="wallFilter = 'disabled'">停用 ({{ disabledWallCount }})</button>
+            </div>
+            <div class="scroll-list" tabindex="0" aria-label="墙体清单滚轮列表">
+              <button
+                v-for="wall in filteredWalls"
+                :key="wall.id"
+                type="button"
+                class="list-item"
+                :class="{ active: wall.id === selectedWallId, muted: isWallDisabled(wall) }"
+                @click="selectWall(wall.id, true)"
+              >
+                <span class="role-dot" :style="{ background: isWallDisabled(wall) ? '#94a3b8' : wall.source === 'manual' ? '#0284c7' : wall.isOuter ? '#2c526b' : '#3f6d8c' }" />
+                <div class="item-main">
+                  <b>{{ wall.id }} · {{ isWallDisabled(wall) ? '已停用' : wall.isOuter ? '外墙' : '内墙' }}</b>
+                  <small>长 {{ wallLengthMeters(wall, plan?.graph?.edges ?? []).toFixed(2) }}m · 厚 {{ wall.thickness.toFixed(2) }}m · {{ wall.source === 'manual' ? '人工补画' : (wall.method || '自动') }}</small>
+                </div>
+                <span class="item-status" :class="wall.status || 'auto'">
+                  {{ isWallDisabled(wall) ? '停' : wall.source === 'manual' ? '补' : wall.status === 'modified' ? '改' : '自' }}
                 </span>
               </button>
             </div>
@@ -1089,7 +1384,12 @@ const hoverText = computed(() => {
   align-items: stretch;
 }
 .model-panel { display: flex; flex-direction: column; min-height: 0; height: 100%; overflow: hidden; }
-.plan-stage { flex: 1 1 0; height: 0; min-height: 0; border-top: 1px solid var(--color-border); background: #fff; }
+.plan-stage { position: relative; flex: 1 1 0; height: 0; min-height: 0; border-top: 1px solid var(--color-border); background: #fff; }
+.focus-legend-pill { position: absolute; top: 10px; right: 12px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 5px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.94); border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); font-size: 11px; color: #334155; pointer-events: none; }
+.focus-legend-pill b { color: #0f172a; font-weight: 700; }
+.focus-legend-pill span { display: inline-flex; align-items: center; gap: 4px; }
+.focus-legend-pill i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.focus-toggle-btn { margin-left: auto; border-color: #93c5fd !important; }
 .plan-statusbar { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 14px; border-top: 1px solid var(--color-border); color: #475569; font-size: 11px; background: #f8fafc; }
 .plan-statusbar > span { display: inline-flex; align-items: center; gap: 6px; }
 .statusbar-metrics { display: inline-flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); color: #334155; }
@@ -1171,6 +1471,11 @@ const hoverText = computed(() => {
 .tag-mode-btn:hover { border-color: #93c5fd; color: #0f172a; }
 .tag-mode-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; font-weight: 600; }
 .tag-mode-btn i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.wall-tool-btn.active { border-color: #0284c7; background: #f0f9ff; color: #0369a1; }
+
+.wall-dims-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.wall-dims-row label { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 7px; border: 1px solid var(--color-border); border-radius: 5px; background: #fff; font-size: 11px; color: #475569; }
+.wall-dims-row input { width: 58px; height: 22px; padding: 0 4px; border: 1px solid #cbd5e1; border-radius: 4px; font: 600 11px var(--font-mono); color: #0f172a; text-align: right; }
 
 .door-material-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: 11px; color: #475569; }
 .material-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
@@ -1179,8 +1484,8 @@ const hoverText = computed(() => {
 .empty-zone-tip { padding: 14px 10px; color: #64748b; font-size: 11px; line-height: 1.6; text-align: center; }
 
 .list-panel { flex: 1 1 0; height: 0; min-height: 110px; display: flex; flex-direction: column; overflow: hidden; }
-.tab-bar { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--color-border); background: #f8fafc; flex-shrink: 0; }
-.tab-bar button { min-height: 32px; padding: 0 2px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748b; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tab-bar { display: grid; grid-template-columns: repeat(5, 1fr) 36px; border-bottom: 1px solid var(--color-border); background: #f8fafc; flex-shrink: 0; }
+.tab-bar button { min-height: 32px; padding: 0 2px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748b; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .tab-bar button.active { color: #1d4ed8; border-bottom-color: #2563eb; background: #fff; }
 .tab-body { flex: 1 1 0; height: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .filter-bar { display: flex; gap: 5px; padding: 6px 10px 3px; flex-shrink: 0; flex-wrap: wrap; }

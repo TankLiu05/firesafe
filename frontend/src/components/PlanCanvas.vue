@@ -9,10 +9,20 @@ import type {
   PlanDoorElement,
   PlanPoint,
   PlanRoomElement,
+  PlanWallElement,
   PlanWindowElement,
 } from '../types/building-model'
 import { isSemanticModelV2 } from '../types/building-model'
 import { getCombustiblePreset } from '../utils/combustible-tags'
+import { evaluateWindowEscape } from '../utils/window-eligibility'
+import {
+  applyWallOrthoAssist,
+  buildWallPolygon,
+  getWallEndpoints,
+  hitTestWall,
+  snapWallPoint,
+  type WallSnapResult,
+} from '../utils/wall-editor'
 
 const props = withDefaults(defineProps<{
   model?: BuildingModel | null
@@ -30,11 +40,15 @@ const props = withDefaults(defineProps<{
   selectedWindowId?: string | null
   selectedRoomId?: number | null
   selectedZoneId?: string | null
+  selectedWallId?: string | null
   drawTagMode?: CombustibleTag | null
+  wallDrawMode?: boolean
+  drawWallThickness?: number
+  focusCategory?: 'all' | 'doors' | 'windows' | 'walls' | 'zones' | 'rooms' | 'layers'
 }>(), {
   model: null,
   showRaw: true,
-  showFurnitureRef: true,
+  showFurnitureRef: false,
   showCombustibles: true,
   showWalls: true,
   showRooms: true,
@@ -47,7 +61,11 @@ const props = withDefaults(defineProps<{
   selectedWindowId: null,
   selectedRoomId: null,
   selectedZoneId: null,
+  selectedWallId: null,
   drawTagMode: null,
+  wallDrawMode: false,
+  drawWallThickness: 0.2,
+  focusCategory: 'all',
 })
 
 const emit = defineEmits<{
@@ -56,7 +74,9 @@ const emit = defineEmits<{
   (event: 'select-window', windowId: string | null): void
   (event: 'select-room', roomId: number | null): void
   (event: 'select-zone', zoneId: string | null): void
+  (event: 'select-wall', wallId: string | null): void
   (event: 'add-zone', payload: { x: number; z: number; width: number; depth: number; tag: CombustibleTag }): void
+  (event: 'add-wall', payload: { start: PlanPoint; end: PlanPoint }): void
   (event: 'zoom-change', percent: number): void
 }>()
 
@@ -349,6 +369,8 @@ const draw = (): void => {
   }
 
   if (props.showRaw) {
+    ctx.save()
+    ctx.globalAlpha = props.focusCategory === 'doors' || props.focusCategory === 'windows' ? 0.35 : 0.85
     ctx.strokeStyle = COLORS.raw
     ctx.lineWidth = 1
     rawLines.value.forEach(([start, end]) => {
@@ -359,25 +381,98 @@ const draw = (): void => {
       ctx?.lineTo(x2, y2)
       ctx?.stroke()
     })
+    ctx.restore()
   }
 
-  // Faint CAD furniture reference underlay so users can drag combustible boxes accurately over sofas/beds/cabinets
+  // Faint CAD furniture reference underlay (only shown when explicitly enabled)
   if (props.showFurnitureRef && semantic.value?.furniture?.length) {
     ctx.save()
-    ctx.globalAlpha = 0.28
+    ctx.globalAlpha = 0.24
     semantic.value.furniture.forEach((item) => {
       const w = Math.min(3.5, Math.max(0.15, item.dimensions?.width ?? 0.5))
       const d = Math.min(3.5, Math.max(0.15, item.dimensions?.depth ?? 0.5))
-      drawBox(item.position.x, item.position.z, w, d, item.rotationY ?? 0, 'rgba(148, 163, 184, 0.25)', '#94a3b8', 0.8)
+      drawBox(item.position.x, item.position.z, w, d, item.rotationY ?? 0, 'rgba(148, 163, 184, 0.2)', '#94a3b8', 0.7)
     })
     ctx.restore()
   }
 
   if (props.showWalls) {
-    currentPlan.walls.forEach((wall) => {
+    const edges = currentPlan.graph?.edges ?? []
+    const focusWalls = props.focusCategory === 'walls'
+    const dimWalls = props.focusCategory === 'doors' || props.focusCategory === 'windows'
+    currentPlan.walls.forEach((wall: PlanWallElement) => {
       if (wall.polygon.length < 3) return
-      ctx!.globalAlpha = 0.55 + 0.45 * Math.max(0, Math.min(1, wall.confidence))
-      drawPolygon(wall.polygon, wall.isOuter ? COLORS.wallOuter : COLORS.wallInner)
+      const isDisabled = Boolean(wall.disabled || wall.status === 'disabled')
+      const isSelected = wall.id === props.selectedWallId
+      const isManual = wall.source === 'manual'
+
+      if (isDisabled) {
+        ctx!.save()
+        ctx!.setLineDash([4, 4])
+        drawPolygon(wall.polygon, 'rgba(148, 163, 184, 0.18)', isSelected ? '#dc2626' : '#94a3b8', isSelected ? 2.2 : 1)
+        ctx!.restore()
+        return
+      }
+
+      ctx!.globalAlpha = dimWalls
+        ? 0.42
+        : focusWalls || isManual || isSelected
+          ? 0.95
+          : 0.58 + 0.42 * Math.max(0, Math.min(1, wall.confidence))
+
+      let fill = isManual
+        ? '#0891b2'
+        : wall.isOuter
+          ? COLORS.wallOuter
+          : COLORS.wallInner
+      let stroke: string | undefined = isManual ? '#0e7490' : undefined
+
+      if (focusWalls) {
+        if (wall.wallMaterial === 'fire_wall') {
+          fill = '#dc2626'
+          stroke = '#991b1b'
+        } else if (isManual) {
+          fill = '#0891b2'
+          stroke = '#0e7490'
+        } else if (wall.isOuter) {
+          fill = '#1d4ed8'
+          stroke = '#1e3a8a'
+        } else {
+          fill = '#64748b'
+          stroke = '#334155'
+        }
+      }
+      if (isSelected) {
+        fill = '#2563eb'
+        stroke = '#facc15'
+      }
+
+      drawPolygon(wall.polygon, fill, stroke, isSelected ? 2.5 : focusWalls || isManual ? 1.1 : 1)
+
+      if (isSelected) {
+        const { start, end } = getWallEndpoints(wall, edges)
+        const [sx, sy] = toScreen(start)
+        const [ex, ey] = toScreen(end)
+        ctx!.save()
+        ctx!.strokeStyle = '#ffffff'
+        ctx!.setLineDash([4, 3])
+        ctx!.lineWidth = 1.4
+        ctx!.beginPath()
+        ctx!.moveTo(sx, sy)
+        ctx!.lineTo(ex, ey)
+        ctx!.stroke()
+        ctx!.restore()
+        for (const pt of [start, end]) {
+          const [px, py] = toScreen(pt)
+          ctx!.fillStyle = '#ffffff'
+          ctx!.strokeStyle = '#1d4ed8'
+          ctx!.lineWidth = 2
+          ctx!.beginPath()
+          ctx!.arc(px, py, 4.5, 0, Math.PI * 2)
+          ctx!.fill()
+          ctx!.stroke()
+        }
+      }
     })
     ctx!.globalAlpha = 1
   }
@@ -402,35 +497,50 @@ const draw = (): void => {
   }
 
   if (props.showWindows) {
+    const focusWindows = props.focusCategory === 'windows'
+    const floorLv = currentPlan.floorLevel ?? 1
     currentPlan.windows.forEach((win) => {
       const isSelected = win.id === props.selectedWindowId
-      const escapable = Boolean(win.usableForEscape)
+      const elig = evaluateWindowEscape(win, currentPlan, floorLv)
+      const escapable = Boolean(win.usableForEscape && elig.eligible)
       const [sx, sy] = toScreen({ x: win.x, z: win.z })
-      if (isSelected) {
-        ctx!.fillStyle = 'rgba(234, 88, 12, 0.16)'
-        ctx!.strokeStyle = '#ea580c'
-        ctx!.lineWidth = 2
+      if (isSelected || focusWindows) {
+        ctx!.fillStyle = escapable
+          ? 'rgba(234, 88, 12, 0.22)'
+          : elig.eligible
+            ? 'rgba(2, 132, 199, 0.18)'
+            : 'rgba(100, 116, 139, 0.12)'
+        ctx!.strokeStyle = isSelected ? '#c2410c' : escapable ? '#ea580c' : elig.eligible ? '#0284c7' : '#94a3b8'
+        ctx!.lineWidth = isSelected ? 2.2 : 1.4
         ctx!.beginPath()
-        ctx!.arc(sx, sy, Math.max(15, (win.width * scale) * 0.68), 0, Math.PI * 2)
+        ctx!.arc(sx, sy, Math.max(isSelected ? 15 : 11, (win.width * scale) * 0.62), 0, Math.PI * 2)
         ctx!.fill()
         ctx!.stroke()
       }
-      const fill = escapable ? 'rgba(251, 146, 60, 0.72)' : 'rgba(125, 211, 252, 0.55)'
-      const stroke = isSelected ? '#c2410c' : escapable ? '#ea580c' : '#0284c7'
-      drawBox(win.x, win.z, win.width, escapable ? 0.28 : 0.22, win.rotationY, fill, stroke, isSelected ? 2 : 1.1)
-      drawBox(win.x, win.z, Math.max(0.1, win.width - 0.08), 0.05, win.rotationY, stroke)
-      if ((escapable || isSelected) && scale >= 12) {
+      const fill = escapable
+        ? 'rgba(249, 115, 22, 0.88)'
+        : elig.eligible
+          ? 'rgba(56, 189, 248, 0.78)'
+          : 'rgba(148, 163, 184, 0.5)'
+      const stroke = isSelected ? '#9a3412' : escapable ? '#c2410c' : elig.eligible ? '#0369a1' : '#64748b'
+      drawBox(win.x, win.z, win.width, escapable || focusWindows ? 0.3 : 0.22, win.rotationY, fill, stroke, isSelected ? 2.2 : 1.2)
+      drawBox(win.x, win.z, Math.max(0.1, win.width - 0.08), 0.06, win.rotationY, stroke)
+      if ((focusWindows && scale >= 7) || ((escapable || isSelected) && scale >= 12)) {
         ctx!.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace'
-        const label = escapable ? `${win.id} 破窗` : win.id
+        const label = escapable
+          ? `${win.id} 破窗`
+          : focusWindows
+            ? `${win.id} ${elig.eligible ? '可选' : '锁'}`
+            : win.id
         const textWidth = ctx!.measureText(label).width
-        ctx!.fillStyle = escapable ? 'rgba(255, 247, 237, 0.94)' : 'rgba(255, 255, 255, 0.9)'
-        ctx!.strokeStyle = escapable ? '#ea580c' : '#0284c7'
+        ctx!.fillStyle = escapable ? 'rgba(255, 247, 237, 0.96)' : elig.eligible ? 'rgba(240, 249, 255, 0.94)' : 'rgba(241, 245, 249, 0.92)'
+        ctx!.strokeStyle = stroke
         ctx!.lineWidth = 1
         ctx!.beginPath()
         ctx!.roundRect(sx - textWidth / 2 - 4, sy - 20, textWidth + 8, 14, 3)
         ctx!.fill()
         ctx!.stroke()
-        ctx!.fillStyle = escapable ? '#c2410c' : '#0369a1'
+        ctx!.fillStyle = escapable ? '#c2410c' : elig.eligible ? '#0369a1' : '#475569'
         ctx!.fillText(label, sx - textWidth / 2, sy - 9.5)
       }
     })
@@ -604,24 +714,27 @@ const draw = (): void => {
   }
 
   if (props.showDoors) {
+    const focusDoors = props.focusCategory === 'doors'
     currentPlan.doors.forEach((door) => {
       const isSelected = door.id === props.selectedDoorId
       const isDisabled = Boolean(door.disabled || door.status === 'disabled')
       const palette = doorPalette(door)
       const stroke = isSelected ? '#1d4ed8' : palette.stroke
-      const lineW = isSelected ? 2.4 : 1.2
+      const lineW = isSelected ? 2.4 : focusDoors ? 1.6 : 1.2
 
-      if (isSelected) {
+      if (isSelected || focusDoors) {
         const [sx, sy] = toScreen({ x: door.x, z: door.z })
-        ctx!.fillStyle = isDisabled ? 'rgba(100, 116, 139, 0.16)' : 'rgba(37, 99, 235, 0.16)'
-        ctx!.strokeStyle = isDisabled ? '#475569' : '#2563eb'
-        ctx!.lineWidth = 2
+        ctx!.fillStyle = isSelected
+          ? (isDisabled ? 'rgba(100, 116, 139, 0.22)' : 'rgba(37, 99, 235, 0.20)')
+          : `${palette.fill}26`
+        ctx!.strokeStyle = isSelected ? (isDisabled ? '#475569' : '#2563eb') : palette.stroke
+        ctx!.lineWidth = isSelected ? 2 : 1.2
         ctx!.beginPath()
-        ctx!.arc(sx, sy, Math.max(16, (door.width * scale) * 0.72), 0, Math.PI * 2)
+        ctx!.arc(sx, sy, Math.max(isSelected ? 16 : 11, (door.width * scale) * 0.62), 0, Math.PI * 2)
         ctx!.fill()
         ctx!.stroke()
 
-        if (door.stairId && !isDisabled) {
+        if (isSelected && door.stairId && !isDisabled) {
           const targetStair = currentPlan.stairs?.find((s) => s.id === door.stairId)
           if (targetStair) {
             const [tx, ty] = toScreen({ x: targetStair.x, z: targetStair.z })
@@ -642,10 +755,10 @@ const draw = (): void => {
         const offset = Math.max(0.1, 2 / scale)
         const nx = Math.sin(door.rotationY) * offset
         const nz = Math.cos(door.rotationY) * offset
-        drawBox(door.x + nx, door.z + nz, door.width, 0.06, door.rotationY, palette.fill, stroke, lineW)
-        drawBox(door.x - nx, door.z - nz, door.width, 0.06, door.rotationY, palette.fill, stroke, lineW)
+        drawBox(door.x + nx, door.z + nz, door.width, 0.07, door.rotationY, palette.fill, stroke, lineW)
+        drawBox(door.x - nx, door.z - nz, door.width, 0.07, door.rotationY, palette.fill, stroke, lineW)
       } else {
-        drawBox(door.x, door.z, door.width, 0.3, door.rotationY, palette.fill, stroke, lineW)
+        drawBox(door.x, door.z, door.width, focusDoors ? 0.34 : 0.3, door.rotationY, palette.fill, stroke, lineW)
       }
 
       const [sx, sy] = toScreen({ x: door.x, z: door.z })
@@ -667,13 +780,13 @@ const draw = (): void => {
       }
 
       const showImportantTag = door.doorRole === 'stair_exit' || door.doorRole === 'building_exit' || isDisabled || isSelected
-      if ((showImportantTag && scale >= 12) || scale >= 22) {
-        const tag = showImportantTag ? `${door.id} ${palette.badge}` : `${door.id}`
-        ctx!.font = showImportantTag ? '600 10px system-ui, sans-serif' : '500 10px ui-monospace, monospace'
+      if ((focusDoors && scale >= 7) || (showImportantTag && scale >= 12) || scale >= 22) {
+        const tag = showImportantTag || focusDoors ? `${door.id} ${palette.badge}` : `${door.id}`
+        ctx!.font = showImportantTag || focusDoors ? '600 10px system-ui, sans-serif' : '500 10px ui-monospace, monospace'
         const textW = ctx!.measureText(tag).width
         const padX = 5
         const pillY = sy - 22
-        ctx!.fillStyle = isDisabled ? '#f1f5f9' : isSelected ? '#eff6ff' : door.isExit ? '#ecfdf5' : 'rgba(255,255,255,0.9)'
+        ctx!.fillStyle = isDisabled ? '#f1f5f9' : isSelected ? '#eff6ff' : door.isExit ? '#ecfdf5' : 'rgba(255,255,255,0.94)'
         ctx!.strokeStyle = isDisabled ? '#64748b' : isSelected ? '#2563eb' : palette.stroke
         ctx!.lineWidth = 1
         ctx!.beginPath()
@@ -769,6 +882,63 @@ const draw = (): void => {
     }
   }
 
+  // Live rubber-band wall preview + CAD endpoint/edge snap marker
+  if (props.wallDrawMode) {
+    if (drawingWall && wallStartWorld && wallCurrentWorld) {
+      const len = Math.hypot(wallCurrentWorld.x - wallStartWorld.x, wallCurrentWorld.z - wallStartWorld.z)
+      if (len >= 0.05) {
+        const previewPoly = buildWallPolygon(wallStartWorld, wallCurrentWorld, props.drawWallThickness || 0.2)
+        drawPolygon(previewPoly, 'rgba(2, 132, 199, 0.35)', '#0284c7', 2)
+        const mid = { x: (wallStartWorld.x + wallCurrentWorld.x) / 2, z: (wallStartWorld.z + wallCurrentWorld.z) / 2 }
+        const [mx, my] = toScreen(mid)
+        const text = `新墙 ${len.toFixed(2)} m`
+        ctx.font = '600 11px system-ui, sans-serif'
+        const tw = ctx.measureText(text).width
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'
+        ctx.beginPath()
+        ctx.roundRect(mx - tw / 2 - 6, my - 22, tw + 12, 18, 4)
+        ctx.fill()
+        ctx.fillStyle = '#ffffff'
+        ctx.fillText(text, mx - tw / 2, my - 9.5)
+      }
+    }
+    if (wallSnapHint && wallSnapHint.kind !== 'none') {
+      const [sx, sy] = toScreen(wallSnapHint.point)
+      ctx.save()
+      if (wallSnapHint.kind === 'align') {
+        ctx.strokeStyle = 'rgba(14, 165, 233, 0.72)'
+        ctx.lineWidth = 1.2
+        ctx.setLineDash([5, 4])
+        if (wallSnapHint.alignX !== undefined) {
+          ctx.beginPath()
+          ctx.moveTo(sx, 0)
+          ctx.lineTo(sx, cssHeight)
+          ctx.stroke()
+        }
+        if (wallSnapHint.alignZ !== undefined) {
+          ctx.beginPath()
+          ctx.moveTo(0, sy)
+          ctx.lineTo(cssWidth, sy)
+          ctx.stroke()
+        }
+        ctx.setLineDash([])
+      }
+      ctx.strokeStyle = wallSnapHint.kind === 'endpoint' ? '#059669' : '#0284c7'
+      ctx.fillStyle = wallSnapHint.kind === 'endpoint' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(2, 132, 199, 0.25)'
+      ctx.lineWidth = 2
+      if (wallSnapHint.kind === 'endpoint') {
+        ctx.strokeRect(sx - 5.5, sy - 5.5, 11, 11)
+        ctx.fillRect(sx - 5.5, sy - 5.5, 11, 11)
+      } else {
+        ctx.beginPath()
+        ctx.arc(sx, sy, 5.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
+  }
+
   drawScaleBar()
 }
 
@@ -832,6 +1002,14 @@ const hitTest = (world: PlanPoint): void => {
       }
     }
   }
+  if (props.showWalls && currentPlan.walls.length) {
+    const reach = Math.max(0.24, 10 / Math.max(scale, 1))
+    const hitWall = hitTestWall(world, currentPlan.walls, currentPlan.graph?.edges ?? [], reach)
+    if (hitWall) {
+      emit('select-wall', hitWall.id)
+      return
+    }
+  }
   if (props.showRooms) {
     const hitRoom: PlanRoomElement | undefined = currentPlan.rooms.find((room) => room.polygon.length >= 3 && pointInPolygon(world, room.polygon))
     if (hitRoom && hitRoom.id !== undefined) {
@@ -845,7 +1023,36 @@ let drawingBox = false
 let drawStartWorld: PlanPoint | null = null
 let drawCurrentWorld: PlanPoint | null = null
 
+let drawingWall = false
+let wallStartWorld: PlanPoint | null = null
+let wallCurrentWorld: PlanPoint | null = null
+let wallSnapHint: WallSnapResult | null = null
+
+const resolveWallPoint = (raw: PlanPoint, forceOrtho = false, anchorStart?: PlanPoint | null): PlanPoint => {
+  const currentPlan = plan.value
+  if (!currentPlan) return raw
+  const edges = currentPlan.graph?.edges ?? []
+  const snapped = snapWallPoint(raw, currentPlan.walls, edges)
+  wallSnapHint = snapped
+  if (snapped.kind !== 'none') return snapped.point
+  if (anchorStart) return applyWallOrthoAssist(anchorStart, raw, forceOrtho)
+  return snapped.point
+}
+
 const onPointerDown = (event: PointerEvent): void => {
+  if (props.wallDrawMode && event.button === 0 && canvas.value) {
+    const rect = canvas.value.getBoundingClientRect()
+    const raw = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
+    if (raw) {
+      const pt = resolveWallPoint(raw)
+      drawingWall = true
+      wallStartWorld = pt
+      wallCurrentWorld = pt
+      canvas.value.setPointerCapture(event.pointerId)
+      draw()
+      return
+    }
+  }
   if (props.drawTagMode && event.button === 0 && canvas.value) {
     const rect = canvas.value.getBoundingClientRect()
     const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
@@ -869,6 +1076,20 @@ const onPointerMove = (event: PointerEvent): void => {
   if (!element) return
   const rect = element.getBoundingClientRect()
   const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
+  if (drawingWall && world && wallStartWorld) {
+    wallCurrentWorld = resolveWallPoint(world, event.shiftKey, wallStartWorld)
+    hover.value = wallCurrentWorld
+    emit('hover', wallCurrentWorld)
+    draw()
+    return
+  }
+  if (props.wallDrawMode && world && !dragging) {
+    const snapped = resolveWallPoint(world)
+    hover.value = snapped
+    emit('hover', snapped)
+    draw()
+    return
+  }
   if (drawingBox && world) {
     drawCurrentWorld = world
     hover.value = world
@@ -890,6 +1111,22 @@ const onPointerMove = (event: PointerEvent): void => {
 }
 
 const onPointerUp = (event: PointerEvent): void => {
+  if (drawingWall && wallStartWorld && wallCurrentWorld) {
+    const startPt = wallStartWorld
+    const endPt = wallCurrentWorld
+    const len = Math.hypot(endPt.x - startPt.x, endPt.z - startPt.z)
+    drawingWall = false
+    wallStartWorld = null
+    wallCurrentWorld = null
+    canvas.value?.releasePointerCapture(event.pointerId)
+    if (len >= 0.25) {
+      emit('add-wall', { start: startPt, end: endPt })
+    } else {
+      hitTest(endPt)
+    }
+    draw()
+    return
+  }
   if (drawingBox && drawStartWorld && drawCurrentWorld && props.drawTagMode) {
     const bw = Math.abs(drawCurrentWorld.x - drawStartWorld.x)
     const bd = Math.abs(drawCurrentWorld.z - drawStartWorld.z)
@@ -949,6 +1186,7 @@ const onKeydown = (event: KeyboardEvent): void => {
     emit('select-window', null)
     emit('select-room', null)
     emit('select-zone', null)
+    emit('select-wall', null)
   }
 }
 
@@ -967,7 +1205,8 @@ watch(
     props.showRaw, props.showFurnitureRef, props.showCombustibles, props.showWalls, props.showRooms,
     props.showDoors, props.showOpenings, props.showWindows, props.showElevators, props.showStairs,
     props.selectedDoorId, props.selectedWindowId, props.selectedRoomId, props.selectedZoneId,
-    props.drawTagMode, plan.value?.combustibles, plan.value?.doors, plan.value?.windows,
+    props.selectedWallId, props.drawTagMode, props.wallDrawMode, props.focusCategory,
+    plan.value?.combustibles, plan.value?.doors, plan.value?.windows, plan.value?.walls,
   ],
   () => draw(),
   { deep: true },
@@ -992,7 +1231,7 @@ defineExpose({ fitView, zoomIn, zoomOut, focusPoint, exportPng })
     <canvas
       ref="canvas"
       class="plan-canvas"
-      :class="{ drawing: Boolean(props.drawTagMode) }"
+      :class="{ drawing: Boolean(props.drawTagMode || props.wallDrawMode) }"
       tabindex="0"
       aria-label="二维平面图交互画布：点击门或房间核对类型，方向键平移，加减键缩放"
       @pointerdown="onPointerDown"

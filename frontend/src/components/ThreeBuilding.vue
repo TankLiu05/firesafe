@@ -245,6 +245,7 @@ const applyDragMode = (): void => {
 // -------------------------------------------------------------- content builders
 
 const isOuterWall = (box: SemanticBox, bounds: SemanticBuildingModel['bounds']): boolean => {
+  if (typeof box.isOuter === 'boolean') return box.isOuter
   const margin = Math.max(box.dimensions.depth, 0.5)
   return Math.min(
     Math.abs(box.position.x - bounds.minX),
@@ -265,7 +266,10 @@ const buildSemanticModel = (model: SemanticBuildingModel): void => {
 
   const outerBoxes: SemanticBox[] = []
   const innerBoxes: SemanticBox[] = []
-  model.walls.forEach((box) => (isOuterWall(box, bounds) ? outerBoxes : innerBoxes).push(box))
+  model.walls.forEach((box) => {
+    if (box.disabled) return
+    ;(isOuterWall(box, bounds) ? outerBoxes : innerBoxes).push(box)
+  })
 
   const outerMesh = mergeBoxes(outerBoxes, materials.outerWall)
   if (outerMesh) {

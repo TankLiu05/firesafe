@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field
 DoorRole = Literal["stair_exit", "room_door", "building_exit", "elevator_door", "passage"]
 DoorReviewStatus = Literal["auto", "confirmed", "modified", "disabled"]
 DoorMaterial = Literal["wood", "fire_door"]
+WallMaterial = Literal["masonry", "fire_wall", "partition"]
+WallReviewStatus = Literal["auto", "confirmed", "modified", "disabled"]
 CombustibleTag = Literal[
     "sofa_bed",
     "wood_cabinet",
@@ -65,6 +67,16 @@ class PlanDoorPatch(BaseModel):
     disabled: bool | None = None
     doorMaterial: DoorMaterial | None = None
     fireRatingSeconds: float | None = Field(default=None, ge=1.0, le=300.0)
+    reviewNote: str | None = Field(default=None, max_length=255)
+
+
+class PlanWallPatch(BaseModel):
+    isOuter: bool | None = None
+    thickness: float | None = Field(default=None, ge=0.05, le=1.2)
+    height: float | None = Field(default=None, ge=1.5, le=12.0)
+    wallMaterial: WallMaterial | None = None
+    status: WallReviewStatus | None = None
+    disabled: bool | None = None
     reviewNote: str | None = Field(default=None, max_length=255)
 
 
@@ -161,6 +173,27 @@ class PlanCombustibleRead(BaseModel):
     source: str
 
 
+class PlanWallRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    wall_code: str
+    start_x: float
+    start_z: float
+    end_x: float
+    end_z: float
+    thickness: float
+    height: float
+    is_outer: bool
+    wall_material: WallMaterial | str
+    confidence: float
+    method: str
+    source: str
+    status: WallReviewStatus | str
+    polygon_json: list[Any]
+    review_note: str | None = None
+
+
 class BuildingPlanRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -181,12 +214,14 @@ class BuildingPlanRead(BaseModel):
     escapable_window_count: int = 0
     combustible_count: int = 0
     reviewed_door_count: int
+    reviewed_wall_count: int = 0
     plan: dict[str, Any]
     rooms: list[PlanRoomRead]
     doors: list[PlanDoorRead]
     vertical_facilities: list[PlanVerticalRead]
     windows: list[PlanWindowRead] = Field(default_factory=list)
     combustibles: list[PlanCombustibleRead] = Field(default_factory=list)
+    walls: list[PlanWallRead] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
@@ -267,6 +302,20 @@ class CombustibleZoneRead(BaseModel):
     source: str
 
 
+class WallGeometryRead(BaseModel):
+    wall_code: str
+    start_x: float
+    start_z: float
+    end_x: float
+    end_z: float
+    thickness: float
+    height: float
+    is_outer: bool
+    wall_material: str
+    source: str
+    status: str
+
+
 class BuildingExitsResponse(BaseModel):
     building_id: int
     floor_index: int
@@ -275,15 +324,18 @@ class BuildingExitsResponse(BaseModel):
     bounds: dict[str, Any]
     exit_count: int
     reviewed_door_count: int
+    reviewed_wall_count: int = 0
     total_door_count: int
     escapable_window_count: int = 0
     combustible_count: int = 0
+    wall_count: int = 0
     exits: list[ExitTargetRead]
     evacuation_stairs: list[EvacuationStairRead]
     forbidden_elevators: list[ForbiddenElevatorRead]
     rooms: list[RoomOriginRead]
     escapable_windows: list[EscapableWindowRead] = Field(default_factory=list)
     combustibles: list[CombustibleZoneRead] = Field(default_factory=list)
+    walls: list[WallGeometryRead] = Field(default_factory=list)
 
 
 class OccupantPointInput(BaseModel):

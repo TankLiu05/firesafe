@@ -422,9 +422,10 @@ const draw = (): void => {
     }
   })
 
-  // 5. Walls (render exact per-wall footprints so enclosed rooms never fill solid)
+  // 5. Walls (render exact per-wall footprints and skip disabled walls)
   if (p.walls.length) {
     p.walls.forEach((wall) => {
+      if (wall.disabled || wall.status === 'disabled') return
       if (wall.polygon.length < 3) return
       drawPolygon(wall.polygon, wall.isOuter ? '#2c526b' : '#3f6d8c', '#6493b8', 0.6)
     })

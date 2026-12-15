@@ -33,6 +33,14 @@ export interface SemanticBox {
   confidence?: number
   paired?: boolean
   sillHeight?: number
+  isOuter?: boolean
+  disabled?: boolean
+  recognition?: {
+    method?: string
+    layer?: string
+    sourceHandle?: string | null
+    heightSource?: string
+  }
 }
 
 export interface SemanticLeaf {
@@ -140,16 +148,26 @@ export interface PlanPoint {
   z: number
 }
 
+export type WallMaterial = 'masonry' | 'fire_wall' | 'partition'
+
+export type WallReviewStatus = 'auto' | 'confirmed' | 'modified' | 'disabled'
+
 export interface PlanWallElement {
   id: string
   edgeId: string
+  start?: PlanPoint
+  end?: PlanPoint
   polygon: PlanPoint[]
   thickness: number
   height?: number
   isOuter: boolean
+  wallMaterial?: WallMaterial
   confidence: number
   method?: string
   source: 'auto' | 'manual'
+  disabled?: boolean
+  status?: WallReviewStatus
+  reviewNote?: string
 }
 
 export type DoorMaterial = 'wood' | 'fire_door'
@@ -313,6 +331,7 @@ export interface PlanGraph {
     elevatorDoorCount?: number
     passageDoorCount?: number
     reviewedDoorCount?: number
+    reviewedWallCount?: number
     escapableWindowCount?: number
     combustibleCount?: number
   }

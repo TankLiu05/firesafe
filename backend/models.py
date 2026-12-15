@@ -77,6 +77,7 @@ class BuildingPlan(Base):
     escapable_window_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     combustible_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     reviewed_door_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    reviewed_wall_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     plan_payload_json: Mapped[dict] = mapped_column(JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
@@ -108,6 +109,11 @@ class BuildingPlan(Base):
         passive_deletes=True,
     )
     combustibles: Mapped[list["PlanCombustible"]] = relationship(
+        back_populates="plan",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    walls: Mapped[list["PlanWall"]] = relationship(
         back_populates="plan",
         cascade="all, delete-orphan",
         passive_deletes=True,
@@ -275,3 +281,38 @@ class PlanCombustible(Base):
     source: Mapped[str] = mapped_column(String(24), nullable=False, default="manual_box")
 
     plan: Mapped["BuildingPlan"] = relationship(back_populates="combustibles")
+
+
+class PlanWall(Base):
+    """Auto-detected or manually supplemented wall segments used by 2D fire barrier & 3D generation."""
+
+    __tablename__ = "plan_walls"
+    __table_args__ = (
+        UniqueConstraint("plan_id", "wall_code", name="uq_plan_walls_plan_code"),
+        Index("ix_plan_walls_plan_status", "plan_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(PKBigInt, primary_key=True, autoincrement=True)
+    plan_id: Mapped[int] = mapped_column(
+        PKBigInt,
+        ForeignKey("building_plans.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    wall_code: Mapped[str] = mapped_column(String(48), nullable=False)
+    start_x: Mapped[float] = mapped_column(Float, nullable=False)
+    start_z: Mapped[float] = mapped_column(Float, nullable=False)
+    end_x: Mapped[float] = mapped_column(Float, nullable=False)
+    end_z: Mapped[float] = mapped_column(Float, nullable=False)
+    thickness: Mapped[float] = mapped_column(Float, nullable=False, default=0.2)
+    height: Mapped[float] = mapped_column(Float, nullable=False, default=3.0)
+    is_outer: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    wall_material: Mapped[str] = mapped_column(String(24), nullable=False, default="masonry")
+    confidence: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    method: Mapped[str] = mapped_column(String(32), nullable=False, default="wall_layer")
+    source: Mapped[str] = mapped_column(String(24), nullable=False, default="auto")
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="auto")
+    polygon_json: Mapped[list] = mapped_column(JSON, nullable=False)
+    review_note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+    plan: Mapped["BuildingPlan"] = relationship(back_populates="walls")

@@ -377,6 +377,85 @@ class EvacuationSimTest(unittest.TestCase):
         self.assertIn("maxFedPct", res)
         self.assertEqual(len(res["frames"][0]["agents"][0]), 6)
 
+    def test_disabled_wall_does_not_block_and_manual_wall_blocks(self) -> None:
+        plan = {
+            "schema": "firesafe-plan@1",
+            "unit": "m",
+            "bounds": {"minX": 0.0, "maxX": 8.0, "minZ": 0.0, "maxZ": 6.0},
+            "wallPolygons": [],
+            "walls": [
+                {
+                    "id": "W_TOP",
+                    "polygon": [{"x": 0.0, "z": 0.0}, {"x": 8.0, "z": 0.0}, {"x": 8.0, "z": 0.3}, {"x": 0.0, "z": 0.3}],
+                    "thickness": 0.3,
+                    "isOuter": True,
+                    "source": "auto",
+                },
+                {
+                    "id": "W_BOT",
+                    "polygon": [{"x": 0.0, "z": 5.7}, {"x": 8.0, "z": 5.7}, {"x": 8.0, "z": 6.0}, {"x": 0.0, "z": 6.0}],
+                    "thickness": 0.3,
+                    "isOuter": True,
+                    "source": "auto",
+                },
+                {
+                    "id": "W_L",
+                    "polygon": [{"x": 0.0, "z": 0.0}, {"x": 0.3, "z": 0.0}, {"x": 0.3, "z": 6.0}, {"x": 0.0, "z": 6.0}],
+                    "thickness": 0.3,
+                    "isOuter": True,
+                    "source": "auto",
+                },
+                {
+                    "id": "W_R",
+                    "polygon": [{"x": 7.7, "z": 0.0}, {"x": 8.0, "z": 0.0}, {"x": 8.0, "z": 6.0}, {"x": 7.7, "z": 6.0}],
+                    "thickness": 0.3,
+                    "isOuter": True,
+                    "source": "auto",
+                },
+                {
+                    "id": "W_FALSE_POSITIVE",
+                    "polygon": [{"x": 3.85, "z": 0.3}, {"x": 4.15, "z": 0.3}, {"x": 4.15, "z": 5.7}, {"x": 3.85, "z": 5.7}],
+                    "thickness": 0.3,
+                    "isOuter": False,
+                    "disabled": True,
+                    "status": "disabled",
+                    "source": "auto",
+                },
+                {
+                    "id": "MW1",
+                    "polygon": [{"x": 5.85, "z": 0.3}, {"x": 6.15, "z": 0.3}, {"x": 6.15, "z": 5.7}, {"x": 5.85, "z": 5.7}],
+                    "thickness": 0.3,
+                    "isOuter": False,
+                    "status": "confirmed",
+                    "source": "manual",
+                },
+            ],
+            "rooms": [],
+            "doors": [
+                {
+                    "id": "D1",
+                    "x": 2.0,
+                    "z": 0.15,
+                    "width": 1.2,
+                    "height": 2.1,
+                    "rotationY": 0.0,
+                    "doorRole": "building_exit",
+                    "isExit": True,
+                    "status": "confirmed",
+                }
+            ],
+            "windows": [],
+            "stairs": [],
+            "elevators": [],
+        }
+        env = PlanSimulationEnvironment(plan)
+        dis_gx, dis_gz = env.world_to_grid(4.0, 3.0)
+        man_gx, man_gz = env.world_to_grid(6.0, 3.0)
+        self.assertFalse(env.wall_mask[dis_gz, dis_gx], "Disabled wall should not appear in wall_mask")
+        self.assertTrue(env.passable_mask[dis_gz, dis_gx], "Disabled wall corridor must stay walkable")
+        self.assertTrue(env.wall_mask[man_gz, man_gx], "Manual wall must seal wall_mask")
+        self.assertFalse(env.passable_mask[man_gz, man_gx], "Manual wall must block walking")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 
 from fastapi import HTTPException
-from sqlalchemy import create_engine, event, func, select
+from sqlalchemy import create_engine, event, func, inspect, select, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -14,15 +14,18 @@ from models import (
     PlanDoor,
     PlanRoom,
     PlanVerticalFacility,
+    PlanWall,
     PlanWindow,
 )
 from routers.plans import (
     get_building_exits,
     get_building_plan,
     patch_plan_door,
+    patch_plan_wall,
     upsert_building_plan,
 )
-from schemas import PlanDoorPatch, PlanSyncRequest
+from schemas import PlanDoorPatch, PlanSyncRequest, PlanWallPatch
+from services.db_init import ensure_database_schema
 from services.floorviz_converter import floorviz_converter
 
 
@@ -264,8 +267,23 @@ class PlanPersistenceTest(unittest.TestCase):
         self.assertEqual([w.window_code for w in exits_resp.escapable_windows], ["W1"])
         self.assertEqual(exits_resp.combustible_count, 1)
         self.assertEqual(exits_resp.combustibles[0].tag, "sofa_bed")
+        self.assertEqual(len(saved_min.walls), 1)
+        self.assertEqual(exits_resp.wall_count, 1)
 
-        # Deleting parent building removes plan, rooms, doors, windows, combustibles, vertical_facilities via FK CASCADE
+        patched_wall = patch_plan_wall(
+            self.building_id,
+            "W1",
+            PlanWallPatch(isOuter=True, thickness=0.32, wallMaterial="fire_wall", disabled=True),
+            floor_index=1,
+            db=self.db,
+        )
+        self.assertTrue(patched_wall.is_outer)
+        self.assertEqual(patched_wall.thickness, 0.32)
+        self.assertEqual(patched_wall.wall_material, "fire_wall")
+        self.assertEqual(patched_wall.status, "disabled")
+        self.assertEqual(get_building_exits(self.building_id, floor_index=1, db=self.db).wall_count, 0)
+
+        # Deleting parent building removes plan, rooms, doors, windows, combustibles, walls, vertical_facilities via FK CASCADE
         building = self.db.get(BuildingModel, self.building_id)
         assert building is not None
         self.db.delete(building)
@@ -276,11 +294,28 @@ class PlanPersistenceTest(unittest.TestCase):
         self.assertEqual(self.db.scalar(select(func.count(PlanDoor.id))), 0)
         self.assertEqual(self.db.scalar(select(func.count(PlanWindow.id))), 0)
         self.assertEqual(self.db.scalar(select(func.count(PlanCombustible.id))), 0)
+        self.assertEqual(self.db.scalar(select(func.count(PlanWall.id))), 0)
         self.assertEqual(self.db.scalar(select(func.count(PlanVerticalFacility.id))), 0)
 
         with self.assertRaises(HTTPException) as ctx:
             get_building_exits(self.building_id, floor_index=1, db=self.db)
         self.assertEqual(ctx.exception.status_code, 404)
+
+    def test_ensure_database_schema_upgrades_partial_db(self) -> None:
+        # Simulate an older DB that only had building_models + minimal 20261208_02 building_plans without new columns/tables
+        eng = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        with eng.begin() as conn:
+            conn.execute(text("CREATE TABLE building_models (id INTEGER PRIMARY KEY, name VARCHAR(255) NOT NULL)"))
+            conn.execute(text("CREATE TABLE building_plans (id INTEGER PRIMARY KEY, building_id INTEGER NOT NULL)"))
+        ensure_database_schema(eng, stamp_alembic=False)
+        insp = inspect(eng)
+        tables = set(insp.get_table_names())
+        self.assertTrue({"building_plans", "plan_doors", "plan_windows", "plan_combustibles", "plan_walls"}.issubset(tables))
+        bp_cols = {col["name"] for col in insp.get_columns("building_plans")}
+        self.assertTrue({"window_count", "escapable_window_count", "combustible_count", "reviewed_wall_count"}.issubset(bp_cols))
+        pd_cols = {col["name"] for col in insp.get_columns("plan_doors")}
+        self.assertTrue({"door_material", "fire_rating_seconds"}.issubset(pd_cols))
+        eng.dispose()
 
 
 if __name__ == "__main__":
