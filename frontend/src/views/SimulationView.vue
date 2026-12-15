@@ -8,17 +8,19 @@ import {
   DoorClosed,
   Flame,
   Gauge,
+  GitCompareArrows,
   Hand,
   Maximize2,
   MousePointerClick,
+  PackagePlus,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
-  Route,
   Settings2,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UserPlus,
   Users,
   Wind,
@@ -37,20 +39,37 @@ import {
 } from '../services/simulation-api'
 import { cloudBuildingId, importedBuildingModel, importedFileName } from '../stores/cad-import'
 import { recordSimulationResult } from '../stores/simulation-result'
-import { isSemanticModelV2, type PlanPoint } from '../types/building-model'
+import {
+  isSemanticModelV2,
+  type CombustibleTag,
+  type PlanCombustibleZone,
+  type PlanPoint,
+} from '../types/building-model'
+import { COMBUSTIBLE_TAG_PRESETS, createCombustibleZone } from '../utils/combustible-tags'
 import { evaluateWindowEscape } from '../utils/window-eligibility'
 
 type RunState = 'ready' | 'computing' | 'running' | 'paused' | 'done'
+
+interface BaselineSnapshot {
+  label: string
+  durationSeconds: number
+  evacuationRate: number
+  trappedTotal: number
+  maxFedPct: number
+  score: number
+}
 
 const canvasRef = ref<InstanceType<typeof SimulationCanvas>>()
 const simState = ref<RunState>('ready')
 const simError = ref('')
 const toolMode = ref<SimToolMode>('fire')
+const drawCombustibleTag = ref<CombustibleTag>('sofa_bed')
 const crowdRenderMode = ref<CrowdRenderMode>('hybrid')
 const showSmoke = ref(true)
 const speed = ref(1)
 const zoomPercent = ref(100)
 const hoverPoint = ref<PlanPoint | null>(null)
+const selectedAgentId = ref<string | null>(null)
 
 // Scene config
 const intensity = ref<'较小' | '中等' | '猛烈'>('中等')
@@ -62,13 +81,16 @@ const manualProfile = ref<'adult' | 'slow'>('adult')
 const fireOrigin = ref<PlanPoint | null>(null)
 const autoOccupants = ref<SimOccupantItem[]>([])
 const manualOccupants = ref<SimOccupantItem[]>([])
+const simCombustibles = ref<PlanCombustibleZone[]>([])
 const roomBreakdown = ref<SimRoomBreakdown[]>([])
 const blockedDoorIds = ref<string[]>([])
 const escapableWindowIds = ref<string[]>([])
 
 const simResult = ref<SimulationRunResponse | null>(null)
-const frameIndex = ref(0)
-let playTimer = 0
+const baselineSnapshot = ref<BaselineSnapshot | null>(null)
+const playheadFloat = ref(0)
+let playRaf = 0
+let lastRafTs = 0
 let manualSeq = 1
 
 const model = computed(() => importedBuildingModel.value)
@@ -88,15 +110,44 @@ const combinedOccupants = computed<SimOccupantItem[]>(() => [
 const totalPeopleCount = computed(() => combinedOccupants.value.length)
 
 const frames = computed(() => simResult.value?.frames ?? [])
+const frameIndex = computed(() => {
+  if (!frames.value.length) return 0
+  return Math.max(0, Math.min(frames.value.length - 1, Math.floor(playheadFloat.value)))
+})
+const interpAlpha = computed(() => Math.max(0, Math.min(1, playheadFloat.value - frameIndex.value)))
 const currentFrame = computed(() => {
   if (!frames.value.length) return null
-  const clamped = Math.max(0, Math.min(frames.value.length - 1, frameIndex.value))
-  return frames.value[clamped]
+  return frames.value[frameIndex.value] ?? null
+})
+const nextFrame = computed(() => {
+  if (!frames.value.length) return null
+  const nxt = Math.min(frames.value.length - 1, frameIndex.value + 1)
+  return frames.value[nxt] ?? null
+})
+
+const selectedAgentInfo = computed(() => {
+  if (!selectedAgentId.value || !currentFrame.value) return null
+  const found = currentFrame.value.agents.find(([id]) => id === selectedAgentId.value)
+  if (!found) return null
+  const stateMap: Record<number, string> = {
+    0: '反应等待',
+    1: '正常疏散',
+    2: '烟气暴露',
+    3: '已撤离',
+    4: '受困/失能',
+    5: '正在破窗',
+  }
+  return {
+    id: found[0],
+    stateLabel: stateMap[found[3]] ?? '行进中',
+    fedPct: found[4] ?? 0,
+    breakPct: found[5] ?? 0,
+  }
 })
 
 const progressRatio = computed(() => {
   if (frames.value.length <= 1) return 0
-  return frameIndex.value / (frames.value.length - 1)
+  return playheadFloat.value / (frames.value.length - 1)
 })
 
 const currentTimeSec = computed(() => currentFrame.value?.t ?? 0)
@@ -183,6 +234,7 @@ async function refreshAutoOccupants() {
       building_id: cloudBuildingId.value,
       plan: plan.value,
       furniture: semantic.value?.furniture ?? [],
+      combustibles: simCombustibles.value,
       total_people: totalAutoPeople.value,
       seed: seed.value,
       slow_ratio: slowRatioPercent.value / 100,
@@ -201,10 +253,12 @@ function initializeFromPlan() {
   if (!p) return
   stopPlayback()
   simResult.value = null
-  frameIndex.value = 0
+  playheadFloat.value = 0
+  selectedAgentId.value = null
   simState.value = 'ready'
   simError.value = ''
   blockedDoorIds.value = []
+  simCombustibles.value = [...(p.combustibles ?? [])]
   escapableWindowIds.value = p.windows
     .filter((w) => w.usableForEscape && evaluateWindowEscape(w, p, p.floorLevel ?? 1).eligible)
     .map((w) => w.id)
@@ -242,30 +296,40 @@ watch([totalAutoPeople, slowRatioPercent, seed], () => {
 })
 
 function stopPlayback() {
-  window.clearInterval(playTimer)
-  playTimer = 0
+  if (playRaf) window.cancelAnimationFrame(playRaf)
+  playRaf = 0
+  lastRafTs = 0
 }
 
 function resetToSetup() {
   stopPlayback()
   simState.value = 'ready'
-  frameIndex.value = 0
+  playheadFloat.value = 0
+  selectedAgentId.value = null
   simResult.value = null
 }
 
 function startPlaybackLoop() {
   stopPlayback()
   simState.value = 'running'
-  const tickMs = Math.max(40, Math.round(250 / speed.value))
-  playTimer = window.setInterval(() => {
+  lastRafTs = 0
+  const tick = (now: number) => {
     if (!frames.value.length) return
-    if (frameIndex.value >= frames.value.length - 1) {
+    if (!lastRafTs) lastRafTs = now
+    const dtSec = Math.min(0.1, (now - lastRafTs) / 1000)
+    lastRafTs = now
+    // Backend records frames every 0.5 sim seconds
+    playheadFloat.value += (dtSec / 0.5) * speed.value
+    const maxIdx = Math.max(0, frames.value.length - 1)
+    if (playheadFloat.value >= maxIdx) {
+      playheadFloat.value = maxIdx
       stopPlayback()
       simState.value = 'done'
       return
     }
-    frameIndex.value += 1
-  }, tickMs)
+    playRaf = window.requestAnimationFrame(tick)
+  }
+  playRaf = window.requestAnimationFrame(tick)
 }
 
 watch(speed, () => {
@@ -279,7 +343,7 @@ async function startOrResumeSimulation() {
     return
   }
   if (simState.value === 'done' && simResult.value) {
-    frameIndex.value = 0
+    playheadFloat.value = 0
     startPlaybackLoop()
     return
   }
@@ -300,6 +364,7 @@ async function startOrResumeSimulation() {
       building_id: cloudBuildingId.value,
       plan: plan.value,
       furniture: semantic.value?.furniture ?? [],
+      combustibles: simCombustibles.value,
       fire_x: fireOrigin.value.x,
       fire_z: fireOrigin.value.z,
       intensity: intensity.value,
@@ -313,7 +378,7 @@ async function startOrResumeSimulation() {
     })
     simResult.value = res
     recordSimulationResult(res, modelTitle.value)
-    frameIndex.value = 0
+    playheadFloat.value = 0
     startPlaybackLoop()
   } catch (err) {
     simState.value = 'ready'
@@ -385,11 +450,36 @@ function rerollPositions() {
   seed.value = Math.floor(Math.random() * 9000) + 100
 }
 
+function onAddCombustible(payload: { x: number; z: number; width: number; depth: number; tag: CombustibleTag }) {
+  resetToSetup()
+  const nextZone = createCombustibleZone(payload.tag, payload.x, payload.z, payload.width, payload.depth, simCombustibles.value, { source: 'sim_quick' })
+  simCombustibles.value = [...simCombustibles.value, nextZone]
+  void refreshAutoOccupants()
+}
+
+function onRemoveCombustible(zoneId: string) {
+  resetToSetup()
+  simCombustibles.value = simCombustibles.value.filter((z) => z.id !== zoneId)
+  void refreshAutoOccupants()
+}
+
+function saveCurrentAsBaseline() {
+  if (!simResult.value) return
+  baselineSnapshot.value = {
+    label: `${intensity.value} · ${simResult.value.totalPeople}人`,
+    durationSeconds: simResult.value.durationSeconds,
+    evacuationRate: simResult.value.evacuationRate,
+    trappedTotal: simResult.value.trappedTotal,
+    maxFedPct: simResult.value.maxFedPct ?? 0,
+    score: simResult.value.score,
+  }
+}
+
 function onScrub(event: Event) {
   if (!frames.value.length) return
   stopPlayback()
   simState.value = 'paused'
-  frameIndex.value = Number((event.target as HTMLInputElement).value)
+  playheadFloat.value = Number((event.target as HTMLInputElement).value)
 }
 
 onBeforeUnmount(() => {
@@ -498,8 +588,9 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="env-badges">
-            <span><DoorClosed :size="13" /> 临时封门：<b>{{ blockedDoorIds.length }}</b></span>
-            <span><Wind :size="13" /> 可破窗：<b>{{ escapableWindowIds.length }}</b></span>
+            <span><DoorClosed :size="13" /> 封门：<b>{{ blockedDoorIds.length }}</b></span>
+            <span><Wind :size="13" /> 破窗：<b>{{ escapableWindowIds.length }}</b></span>
+            <span><PackagePlus :size="13" /> 可燃区：<b>{{ simCombustibles.length }}</b></span>
             <span><Ban :size="13" /> 电梯：<b>禁行</b></span>
           </div>
 
@@ -565,8 +656,11 @@ onBeforeUnmount(() => {
             <button type="button" :class="{ active: toolMode === 'toggle-portal' }" @click="toolMode = 'toggle-portal'">
               <MousePointerClick :size="14" />封门/破窗
             </button>
+            <button type="button" :class="{ active: toolMode === 'draw-combustible' }" @click="toolMode = 'draw-combustible'">
+              <PackagePlus :size="14" />标可燃物
+            </button>
             <button type="button" :class="{ active: toolMode === 'pan' }" @click="toolMode = 'pan'">
-              <Hand :size="14" />平移
+              <Hand :size="14" />平移/追踪
             </button>
           </div>
 
@@ -592,17 +686,40 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
+        <div v-if="toolMode === 'draw-combustible'" class="quick-tag-bar">
+          <span>拖拽框选可燃物（右键删除）：</span>
+          <button
+            v-for="preset in COMBUSTIBLE_TAG_PRESETS"
+            :key="preset.tag"
+            type="button"
+            :class="{ active: drawCombustibleTag === preset.tag }"
+            @click="drawCombustibleTag = preset.tag"
+          >
+            <i :style="{ background: preset.color }" />{{ preset.shortLabel }}
+          </button>
+          <button v-if="simCombustibles.length" type="button" class="clear-zones-btn" @click="simCombustibles = []; resetToSetup(); void refreshAutoOccupants()">
+            <Trash2 :size="11" />清空 ({{ simCombustibles.length }})
+          </button>
+        </div>
+
         <div class="sim-canvas-wrap">
           <SimulationCanvas
             ref="canvasRef"
             :plan="plan"
             :fire-origin="fireOrigin"
             :occupants="combinedOccupants"
+            :combustibles="simCombustibles"
             :tool-mode="toolMode"
+            :draw-combustible-tag="drawCombustibleTag"
             :crowd-render-mode="crowdRenderMode"
             :blocked-door-ids="blockedDoorIds"
             :escapable-window-ids="escapableWindowIds"
             :current-frame="currentFrame"
+            :next-frame="nextFrame"
+            :interp-alpha="interpAlpha"
+            :frames="frames"
+            :current-frame-index="frameIndex"
+            :selected-agent-id="selectedAgentId"
             :flow-vectors="simResult?.flowVectors ?? []"
             :density-hotspots="simResult?.densityHotspots ?? []"
             :cell-size="simResult?.cellSize ?? 0.25"
@@ -615,7 +732,18 @@ onBeforeUnmount(() => {
             @remove-person="onRemovePerson"
             @toggle-door="onToggleDoor"
             @toggle-window="onToggleWindow"
+            @select-agent="selectedAgentId = $event"
+            @add-combustible="onAddCombustible"
+            @remove-combustible="onRemoveCombustible"
           />
+
+          <div v-if="selectedAgentInfo" class="agent-tracker-pill">
+            <b>追踪 {{ selectedAgentInfo.id }}</b>
+            <span>状态：{{ selectedAgentInfo.stateLabel }}</span>
+            <span>FED毒气：{{ selectedAgentInfo.fedPct }}%</span>
+            <span v-if="selectedAgentInfo.breakPct > 0">破窗：{{ selectedAgentInfo.breakPct }}%</span>
+            <button type="button" @click="selectedAgentId = null">×</button>
+          </div>
 
           <div class="canvas-legend">
             <span><i style="background:#10b981" />安全出口</span>
@@ -728,6 +856,39 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
+        <section v-if="simResult" class="panel ab-compare-card">
+          <div class="ab-head">
+            <span><GitCompareArrows :size="14" />方案 A/B 对比</span>
+            <button type="button" class="mini-text-btn" @click="saveCurrentAsBaseline">
+              {{ baselineSnapshot ? '覆盖设为基准' : '设为对比基准' }}
+            </button>
+          </div>
+          <div v-if="baselineSnapshot" class="ab-deltas">
+            <div>
+              <small>疏散耗时</small>
+              <b>{{ simResult.durationSeconds.toFixed(1) }}s</b>
+              <em :class="{ good: simResult.durationSeconds <= baselineSnapshot.durationSeconds }">
+                {{ (simResult.durationSeconds - baselineSnapshot.durationSeconds) >= 0 ? '+' : '' }}{{ (simResult.durationSeconds - baselineSnapshot.durationSeconds).toFixed(1) }}s
+              </em>
+            </div>
+            <div>
+              <small>安全疏散率</small>
+              <b>{{ simResult.evacuationRate }}%</b>
+              <em :class="{ good: simResult.evacuationRate >= baselineSnapshot.evacuationRate }">
+                {{ (simResult.evacuationRate - baselineSnapshot.evacuationRate) >= 0 ? '+' : '' }}{{ (simResult.evacuationRate - baselineSnapshot.evacuationRate).toFixed(1) }}%
+              </em>
+            </div>
+            <div>
+              <small>峰值 FED</small>
+              <b>{{ simResult.maxFedPct ?? 0 }}%</b>
+              <em :class="{ good: (simResult.maxFedPct ?? 0) <= baselineSnapshot.maxFedPct }">
+                {{ ((simResult.maxFedPct ?? 0) - baselineSnapshot.maxFedPct) >= 0 ? '+' : '' }}{{ (simResult.maxFedPct ?? 0) - baselineSnapshot.maxFedPct }}%
+              </em>
+            </div>
+          </div>
+          <p v-else class="ab-hint">点击「设为对比基准」可保留本轮指标，调整破窗/防火门/家具后直接比较效果差值。</p>
+        </section>
+
         <RouterLink v-if="simResult" to="/report" class="primary-button full">
           查看本次真实评估报告 <ShieldCheck :size="16" />
         </RouterLink>
@@ -835,10 +996,30 @@ onBeforeUnmount(() => {
 .event-feed-card { flex: 1; min-height: 120px; display: flex; flex-direction: column; }
 .feed-list { flex: 1; overflow-y: auto; padding: 6px 12px 0; display: flex; flex-direction: column; gap: 7px; }
 .feed-item { display: flex; gap: 8px; padding: 7px 9px; border-radius: 6px; border-left: 3px solid #38bdf8; background: #f8fafc; }
-.feed-item.fire, .feed-item.warn { border-left-color: #ef4444; background: #fef2f2; }
-.feed-item.block { border-left-color: #f59e0b; background: #fffbeb; }
-.feed-item.window { border-left-color: #ea580c; background: #fff7ed; }
+.feed-item.fire, .feed-item.warn, .feed-item.burn_through { border-left-color: #ef4444; background: #fef2f2; }
+.feed-item.block, .feed-item.door_burn { border-left-color: #f59e0b; background: #fffbeb; }
+.feed-item.window, .feed-item.combustible { border-left-color: #ea580c; background: #fff7ed; }
+.feed-item.reroute { border-left-color: #2563eb; background: #eff6ff; }
 .feed-item.done { border-left-color: #10b981; background: #ecfdf5; }
+
+.quick-tag-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 5px 12px; border-bottom: 1px solid var(--color-border); background: #f8fafc; font-size: 11px; color: #475569; }
+.quick-tag-bar button { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border: 1px solid var(--color-border); border-radius: 4px; background: #fff; color: #334155; font-size: 10px; cursor: pointer; }
+.quick-tag-bar button.active { border-color: #ea580c; background: #fff7ed; color: #c2410c; font-weight: 600; }
+.quick-tag-bar i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+.clear-zones-btn { margin-left: auto; color: #b91c1c !important; border-color: #fecaca !important; }
+.agent-tracker-pill { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 9px; padding: 5px 10px; border-radius: 6px; background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(250, 204, 21, 0.5); color: #f8fafc; font-size: 11px; }
+.agent-tracker-pill b { color: #facc15; font-family: var(--font-mono); }
+.agent-tracker-pill button { border: 0; background: transparent; color: #94a3b8; cursor: pointer; font-size: 14px; line-height: 1; }
+.ab-compare-card { padding: 8px 11px; }
+.ab-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: #0f172a; }
+.ab-head span { display: inline-flex; align-items: center; gap: 5px; }
+.ab-deltas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+.ab-deltas > div { padding: 5px 6px; border-radius: 5px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.ab-deltas small { display: block; font-size: 10px; color: #64748b; }
+.ab-deltas b { display: block; font: 700 12px var(--font-mono); color: #0f172a; margin-top: 2px; }
+.ab-deltas em { font: 600 10px var(--font-mono); color: #dc2626; }
+.ab-deltas em.good { color: #059669; }
+.ab-hint { margin: 5px 0 0; font-size: 10px; color: #64748b; line-height: 1.45; }
 .ev-time { color: #475569; font: 600 11px var(--font-mono); white-space: nowrap; }
 .feed-item b { display: block; color: #0f172a; font-size: 11px; }
 .feed-item p { margin: 2px 0 0; color: #475569; font-size: 11px; line-height: 1.4; }

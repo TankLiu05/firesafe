@@ -14,6 +14,9 @@ export interface BuildingPlanRecord {
   exit_count: number
   stair_count: number
   elevator_count: number
+  window_count?: number
+  escapable_window_count?: number
+  combustible_count?: number
   reviewed_door_count: number
   plan: PlanData
   created_at: string
@@ -29,6 +32,8 @@ export interface BuildingExitsPayload {
   exit_count: number
   reviewed_door_count: number
   total_door_count: number
+  escapable_window_count?: number
+  combustible_count?: number
   exits: Array<{
     door_code: string
     door_role: DoorRole
@@ -70,6 +75,33 @@ export interface BuildingExitsPayload {
     centroid_x: number
     centroid_z: number
     door_ids: string[]
+  }>
+  escapable_windows?: Array<{
+    window_code: string
+    x: number
+    z: number
+    width: number
+    height: number
+    sill_height: number
+    rotation_y: number
+    is_exterior: boolean
+    escape_eligible: boolean
+    usable_for_escape: boolean
+    status: string
+  }>
+  combustibles?: Array<{
+    zone_code: string
+    tag: string
+    label: string
+    x: number
+    z: number
+    width: number
+    depth: number
+    is_obstacle: boolean
+    fire_boost: number
+    smoke_boost: number
+    room_code: number | null
+    source: string
   }>
 }
 

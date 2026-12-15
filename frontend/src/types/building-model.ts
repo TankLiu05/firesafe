@@ -152,6 +152,31 @@ export interface PlanWallElement {
   source: 'auto' | 'manual'
 }
 
+export type DoorMaterial = 'wood' | 'fire_door'
+
+export type CombustibleTag =
+  | 'sofa_bed'
+  | 'wood_cabinet'
+  | 'elec_rack'
+  | 'storage_pile'
+  | 'kitchen_hazard'
+  | 'non_combustible'
+
+export interface PlanCombustibleZone {
+  id: string
+  tag: CombustibleTag
+  label: string
+  x: number
+  z: number
+  width: number
+  depth: number
+  isObstacle: boolean
+  fireBoost: number
+  smokeBoost: number
+  roomId?: number | null
+  source?: 'manual_box' | 'sim_quick'
+}
+
 export interface PlanDoorElement {
   id: string
   x: number
@@ -162,6 +187,8 @@ export interface PlanDoorElement {
   isExit: boolean
   doorRole?: DoorRole
   autoRole?: DoorRole
+  doorMaterial?: DoorMaterial
+  fireRatingSeconds?: number
   connectedRoomIds?: number[]
   primaryRoomId?: number | null
   stairId?: string | null
@@ -286,6 +313,8 @@ export interface PlanGraph {
     elevatorDoorCount?: number
     passageDoorCount?: number
     reviewedDoorCount?: number
+    escapableWindowCount?: number
+    combustibleCount?: number
   }
 }
 
@@ -301,6 +330,7 @@ export interface PlanData {
   windows: PlanWindowElement[]
   elevators?: PlanElevatorElement[]
   stairs?: PlanStairElement[]
+  combustibles?: PlanCombustibleZone[]
   rooms: PlanRoomElement[]
   graph: PlanGraph
   warnings: string[]

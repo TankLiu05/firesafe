@@ -12,11 +12,13 @@ import {
   DoorOpen,
   Download,
   FileJson,
+  Flame,
   Layers,
   Lock,
   Maximize2,
   MousePointer2,
   RotateCcw,
+  Trash2,
   Undo2,
   ZoomIn,
   ZoomOut,
@@ -26,11 +28,21 @@ import StepNav from '../components/StepNav.vue'
 import PlanCanvas from '../components/PlanCanvas.vue'
 import { saveBuildingPlan } from '../services/building-api'
 import { cloudBuildingId, importedBuildingModel, importedFileName, persistImportedDrawing } from '../stores/cad-import'
-import type { DoorRole, PlanDoorElement, PlanPoint, PlanRoomElement, PlanWindowElement } from '../types/building-model'
+import type {
+  CombustibleTag,
+  DoorMaterial,
+  DoorRole,
+  PlanCombustibleZone,
+  PlanDoorElement,
+  PlanPoint,
+  PlanRoomElement,
+  PlanWindowElement,
+} from '../types/building-model'
 import { isSemanticModelV2 } from '../types/building-model'
+import { COMBUSTIBLE_TAG_PRESETS, createCombustibleZone, getCombustiblePreset } from '../utils/combustible-tags'
 import { evaluateWindowEscape } from '../utils/window-eligibility'
 
-type SidebarTab = 'doors' | 'windows' | 'rooms' | 'layers'
+type SidebarTab = 'doors' | 'windows' | 'zones' | 'rooms' | 'layers'
 type DoorFilter = 'all' | 'stair_exit' | 'room_door' | 'pending' | 'disabled'
 
 const ROLE_OPTIONS: Array<{ value: DoorRole; label: string; defaultExit: boolean }> = [
@@ -57,10 +69,14 @@ const doorFilter = ref<DoorFilter>('all')
 const selectedDoorId = ref<string | null>(null)
 const selectedWindowId = ref<string | null>(null)
 const selectedRoomId = ref<number | null>(null)
+const selectedZoneId = ref<string | null>(null)
+const drawTagMode = ref<CombustibleTag | null>(null)
 const saveNotice = ref('')
 
 const layers = ref({
   showRaw: true,
+  showFurnitureRef: true,
+  showCombustibles: true,
   showWalls: true,
   showRooms: true,
   showDoors: true,
@@ -103,6 +119,8 @@ const floorLevel = computed({
 
 const doors = computed(() => plan.value?.doors ?? [])
 const windows = computed(() => plan.value?.windows ?? [])
+const zones = computed(() => plan.value?.combustibles ?? [])
+const selectedZone = computed(() => zones.value.find((z) => z.id === selectedZoneId.value) ?? null)
 const rooms = computed(() => plan.value?.rooms ?? [])
 const stairs = computed(() => plan.value?.stairs ?? [])
 const elevators = computed(() => plan.value?.elevators ?? [])
@@ -227,6 +245,8 @@ async function commitPlanChanges(notice = '审核记录已保存到本地模型'
     elevatorDoorCount: roleStats.value.elevator_door,
     passageDoorCount: roleStats.value.passage,
     reviewedDoorCount: roleStats.value.reviewed,
+    escapableWindowCount: escapableWindowCount.value,
+    combustibleCount: zones.value.length,
   }
 
   currentPlan.doors.forEach((door, index) => {
@@ -263,6 +283,7 @@ function selectDoor(doorId: string | null, centerOnCanvas = false) {
   if (doorId) {
     selectedWindowId.value = null
     selectedRoomId.value = null
+    selectedZoneId.value = null
     activeTab.value = 'doors'
     if (centerOnCanvas) {
       const target = doors.value.find((door) => door.id === doorId)
@@ -276,6 +297,7 @@ function selectWindow(windowId: string | null, centerOnCanvas = false) {
   if (windowId) {
     selectedDoorId.value = null
     selectedRoomId.value = null
+    selectedZoneId.value = null
     activeTab.value = 'windows'
     if (centerOnCanvas) {
       const target = windows.value.find((win) => win.id === windowId)
@@ -289,12 +311,72 @@ function selectRoom(roomId: number | null, centerOnCanvas = false) {
   if (roomId !== null) {
     selectedDoorId.value = null
     selectedWindowId.value = null
+    selectedZoneId.value = null
     activeTab.value = 'rooms'
     if (centerOnCanvas) {
       const target = rooms.value.find((room) => room.id === roomId)
       if (target?.centroid) canvasRef.value?.focusPoint(target.centroid.x, target.centroid.z)
     }
   }
+}
+
+function selectZone(zoneId: string | null, centerOnCanvas = false) {
+  selectedZoneId.value = zoneId
+  if (zoneId) {
+    selectedDoorId.value = null
+    selectedWindowId.value = null
+    selectedRoomId.value = null
+    activeTab.value = 'zones'
+    if (centerOnCanvas) {
+      const target = zones.value.find((z) => z.id === zoneId)
+      if (target) canvasRef.value?.focusPoint(target.x, target.z)
+    }
+  }
+}
+
+function toggleDrawTag(tag: CombustibleTag | null) {
+  drawTagMode.value = drawTagMode.value === tag ? null : tag
+}
+
+function addZoneFromCanvas(payload: { x: number; z: number; width: number; depth: number; tag: CombustibleTag }) {
+  const currentPlan = plan.value
+  if (!currentPlan) return
+  if (!currentPlan.combustibles) currentPlan.combustibles = []
+  const newZone = createCombustibleZone(payload.tag, payload.x, payload.z, payload.width, payload.depth, currentPlan.combustibles)
+  currentPlan.combustibles = [...currentPlan.combustibles, newZone]
+  selectZone(newZone.id, false)
+  void commitPlanChanges(`已添加可燃区 ${newZone.id}（${newZone.label}）`)
+}
+
+function setZoneTag(zone: PlanCombustibleZone, tag: CombustibleTag) {
+  const preset = getCombustiblePreset(tag)
+  zone.tag = preset.tag
+  zone.label = preset.shortLabel
+  zone.fireBoost = preset.fireBoost
+  zone.smokeBoost = preset.smokeBoost
+  zone.isObstacle = preset.isObstacle
+  void commitPlanChanges(`已更新 ${zone.id} 为「${preset.shortLabel}」`)
+}
+
+function toggleZoneObstacle(zone: PlanCombustibleZone) {
+  zone.isObstacle = !zone.isObstacle
+  void commitPlanChanges(`${zone.id} 已设为${zone.isObstacle ? '行人障碍物' : '可行走区'}`)
+}
+
+function deleteZone(zoneId: string) {
+  const currentPlan = plan.value
+  if (!currentPlan?.combustibles) return
+  currentPlan.combustibles = currentPlan.combustibles.filter((item) => item.id !== zoneId)
+  if (selectedZoneId.value === zoneId) selectedZoneId.value = null
+  void commitPlanChanges(`已删除标注区域 ${zoneId}`)
+}
+
+function clearAllZones() {
+  const currentPlan = plan.value
+  if (!currentPlan?.combustibles?.length) return
+  currentPlan.combustibles = []
+  selectedZoneId.value = null
+  void commitPlanChanges('已清空全部家具/可燃区标注')
 }
 
 function stepDoor(direction: -1 | 1, pendingOnly = false) {
@@ -317,8 +399,25 @@ function setDoorRole(door: PlanDoorElement, role: DoorRole) {
   door.disabled = false
   door.doorRole = role
   door.isExit = role === 'elevator_door' ? false : (option ? option.defaultExit : door.isExit)
+  if (!door.doorMaterial) {
+    door.doorMaterial = role === 'stair_exit' || role === 'building_exit' ? 'fire_door' : 'wood'
+    door.fireRatingSeconds = door.doorMaterial === 'fire_door' ? 50 : 14
+  }
   door.status = 'modified'
   void commitPlanChanges(`已将 ${door.id} 归类为「${ROLE_LABEL[role]}」`)
+}
+
+function doorMaterialOf(door: PlanDoorElement): DoorMaterial {
+  if (door.doorMaterial === 'fire_door' || door.doorMaterial === 'wood') return door.doorMaterial
+  const r = roleOf(door)
+  return r === 'stair_exit' || r === 'building_exit' ? 'fire_door' : 'wood'
+}
+
+function setDoorMaterial(door: PlanDoorElement, material: DoorMaterial) {
+  door.doorMaterial = material
+  door.fireRatingSeconds = material === 'fire_door' ? 50 : 14
+  if (door.status === 'auto') door.status = 'modified'
+  void commitPlanChanges(`${door.id} 门体材质已设为「${material === 'fire_door' ? '防火门 (50s)' : '普通木门 (14s)'}」`)
 }
 
 function toggleDoorExit(door: PlanDoorElement) {
@@ -447,8 +546,11 @@ function exportAuditJson() {
       connectedRoomIds: door.connectedRoomIds ?? [],
       stairId: door.stairId ?? null,
       elevatorId: door.elevatorId ?? null,
+      doorMaterial: doorMaterialOf(door),
+      fireRatingSeconds: door.fireRatingSeconds ?? (doorMaterialOf(door) === 'fire_door' ? 50 : 14),
       reviewNote: door.reviewNote ?? '',
     })),
+    combustibles: zones.value,
   }
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -465,7 +567,13 @@ const zoomIn = () => canvasRef.value?.zoomIn()
 const zoomOut = () => canvasRef.value?.zoomOut()
 const exportPng = () => canvasRef.value?.exportPng()
 const hoverText = computed(() => {
-  if (!hoverPoint.value) return '点击图上门、窗或房间审核 · 右侧列表滚轮浏览'
+  if (drawTagMode.value) {
+    const preset = getCombustiblePreset(drawTagMode.value)
+    return hoverPoint.value
+      ? `左键拖拽框选「${preset.shortLabel}」· 右键拖拽平移 · (${hoverPoint.value.x.toFixed(1)}, ${hoverPoint.value.z.toFixed(1)}m)`
+      : `框选标注模式：左键在图中拖出「${preset.shortLabel}」范围`
+  }
+  if (!hoverPoint.value) return '点击图上门、窗、家具或房间审核 · 右侧列表滚轮浏览'
   return `X ${hoverPoint.value.x.toFixed(2)} m · Z ${hoverPoint.value.z.toFixed(2)} m`
 })
 </script>
@@ -500,6 +608,29 @@ const hoverText = computed(() => {
             </button>
           </div>
         </SectionTitle>
+        <div class="combustible-toolbar" role="toolbar" aria-label="家具与可燃物框选标注">
+          <button
+            type="button"
+            class="tag-mode-btn"
+            :class="{ active: drawTagMode === null }"
+            @click="drawTagMode = null"
+          >
+            <MousePointer2 :size="12" />浏览选择
+          </button>
+          <span class="toolbar-divider" />
+          <span class="toolbar-hint"><Flame :size="12" />框选可燃物：</span>
+          <button
+            v-for="preset in COMBUSTIBLE_TAG_PRESETS"
+            :key="preset.tag"
+            type="button"
+            class="tag-mode-btn"
+            :class="{ active: drawTagMode === preset.tag }"
+            :title="preset.description"
+            @click="toggleDrawTag(preset.tag)"
+          >
+            <i :style="{ background: preset.color }" />{{ preset.shortLabel }}
+          </button>
+        </div>
         <div class="plan-stage">
           <PlanCanvas
             ref="canvasRef"
@@ -508,11 +639,15 @@ const hoverText = computed(() => {
             :selected-door-id="selectedDoorId"
             :selected-window-id="selectedWindowId"
             :selected-room-id="selectedRoomId"
+            :selected-zone-id="selectedZoneId"
+            :draw-tag-mode="drawTagMode"
             @hover="hoverPoint = $event"
             @zoom-change="zoomPercent = $event"
             @select-door="selectDoor($event, false)"
             @select-window="selectWindow($event, false)"
             @select-room="selectRoom($event, false)"
+            @select-zone="selectZone($event, false)"
+            @add-zone="addZoneFromCanvas"
           />
         </div>
         <div class="plan-statusbar">
@@ -520,8 +655,8 @@ const hoverText = computed(() => {
           <span class="statusbar-metrics">
             <span>缩放 {{ zoomPercent }}%</span>
             <span>出口 {{ roleStats.stair_exit + roleStats.building_exit }}</span>
-            <span>停用门 {{ roleStats.disabled }}</span>
             <span>破窗 {{ escapableWindowCount }}</span>
+            <span>家具标注 {{ zones.length }}</span>
             <span>已核 {{ roleStats.reviewed }}/{{ roleStats.total }}</span>
           </span>
         </div>
@@ -600,6 +735,22 @@ const hoverText = computed(() => {
               <i></i>
             </label>
 
+            <div v-if="!isDoorDisabled(selectedDoor) && roleOf(selectedDoor) !== 'elevator_door'" class="door-material-row">
+              <span>门体材质耐火</span>
+              <div class="material-pills">
+                <button
+                  type="button"
+                  :class="{ active: doorMaterialOf(selectedDoor) === 'wood' }"
+                  @click="setDoorMaterial(selectedDoor, 'wood')"
+                >普通木门 (14s)</button>
+                <button
+                  type="button"
+                  :class="{ active: doorMaterialOf(selectedDoor) === 'fire_door' }"
+                  @click="setDoorMaterial(selectedDoor, 'fire_door')"
+                >防火门 (50s)</button>
+              </div>
+            </div>
+
             <input
               class="note-input"
               type="text"
@@ -671,6 +822,46 @@ const hoverText = computed(() => {
             </label>
           </template>
 
+          <template v-else-if="selectedZone">
+            <div class="inspector-head">
+              <div>
+                <span
+                  class="inspector-id"
+                  :style="{
+                    background: getCombustiblePreset(selectedZone.tag).fillAlpha,
+                    color: getCombustiblePreset(selectedZone.tag).color,
+                  }"
+                >{{ selectedZone.id }}</span>
+                <b>{{ selectedZone.width.toFixed(1) }}×{{ selectedZone.depth.toFixed(1) }}m</b>
+              </div>
+              <span class="status-pill modified">
+                火势 {{ selectedZone.fireBoost.toFixed(2) }}x · 烟毒 {{ selectedZone.smokeBoost.toFixed(2) }}x
+              </span>
+            </div>
+            <div class="role-grid" style="margin-top:6px;">
+              <button
+                v-for="preset in COMBUSTIBLE_TAG_PRESETS"
+                :key="preset.tag"
+                type="button"
+                class="role-btn"
+                :class="{ active: selectedZone.tag === preset.tag }"
+                @click="setZoneTag(selectedZone, preset.tag)"
+              >
+                {{ preset.shortLabel }}
+              </button>
+            </div>
+            <label class="exit-switch">
+              <span>作为物理障碍物（人员绕行该家具区域）</span>
+              <input type="checkbox" :checked="selectedZone.isObstacle" @change="toggleZoneObstacle(selectedZone)" />
+              <i></i>
+            </label>
+            <div class="inspector-actions">
+              <button type="button" class="disable-btn" style="flex:1;justify-content:center;" @click="deleteZone(selectedZone.id)">
+                <Trash2 :size="13" />删除此家具/可燃标注
+              </button>
+            </div>
+          </template>
+
           <template v-else-if="selectedRoom">
             <div class="inspector-head">
               <div>
@@ -716,11 +907,14 @@ const hoverText = computed(() => {
             <button type="button" role="tab" :aria-selected="activeTab === 'windows'" :class="{ active: activeTab === 'windows' }" @click="activeTab = 'windows'">
               窗 ({{ windows.length }})
             </button>
+            <button type="button" role="tab" :aria-selected="activeTab === 'zones'" :class="{ active: activeTab === 'zones' }" @click="activeTab = 'zones'">
+              家具 ({{ zones.length }})
+            </button>
             <button type="button" role="tab" :aria-selected="activeTab === 'rooms'" :class="{ active: activeTab === 'rooms' }" @click="activeTab = 'rooms'">
               房间 ({{ rooms.length }})
             </button>
             <button type="button" role="tab" :aria-selected="activeTab === 'layers'" :class="{ active: activeTab === 'layers' }" @click="activeTab = 'layers'">
-              <Layers :size="13" />图层
+              <Layers :size="12" />图层
             </button>
           </div>
 
@@ -790,6 +984,34 @@ const hoverText = computed(() => {
             </div>
           </div>
 
+          <div v-else-if="activeTab === 'zones'" class="tab-body">
+            <div class="scroll-list" tabindex="0" aria-label="家具可燃区滚轮列表">
+              <div v-if="!zones.length" class="empty-zone-tip">
+                暂未框选家具/可燃区域。可在左侧画布上方选择“沙发床铺 / 木质柜桌 / 厨房灶台”等标签并拖拽框选。
+              </div>
+              <button
+                v-for="zone in zones"
+                :key="zone.id"
+                type="button"
+                class="list-item"
+                :class="{ active: zone.id === selectedZoneId }"
+                @click="selectZone(zone.id, true)"
+              >
+                <span class="role-dot" :style="{ background: getCombustiblePreset(zone.tag).color }" />
+                <div class="item-main">
+                  <b>{{ zone.id }} · {{ zone.label }}</b>
+                  <small>{{ zone.width.toFixed(1) }}×{{ zone.depth.toFixed(1) }}m · 火{{ zone.fireBoost.toFixed(1) }}x · {{ zone.isObstacle ? '阻挡通行' : '可跨越' }}</small>
+                </div>
+                <span class="item-status modified">{{ zone.isObstacle ? '障碍' : '地铺' }}</span>
+              </button>
+            </div>
+            <div v-if="zones.length" class="list-foot-action">
+              <button type="button" class="batch-confirm-btn" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c;" @click="clearAllZones">
+                <Trash2 :size="13" />清空全部家具标注 ({{ zones.length }})
+              </button>
+            </div>
+          </div>
+
           <div v-else-if="activeTab === 'rooms'" class="tab-body">
             <div class="scroll-list" tabindex="0" aria-label="房间清单滚轮列表">
               <button
@@ -812,6 +1034,8 @@ const hoverText = computed(() => {
           <div v-else class="tab-body layers-body">
             <div class="display-setting">
               <label><span>原始图纸线</span><input v-model="layers.showRaw" type="checkbox" /><i></i></label>
+              <label><span>原图家具参考底图</span><input v-model="layers.showFurnitureRef" type="checkbox" /><i></i></label>
+              <label><span>已标注可燃区 ({{ zones.length }})</span><input v-model="layers.showCombustibles" type="checkbox" /><i></i></label>
               <label><span>墙体</span><input v-model="layers.showWalls" type="checkbox" /><i></i></label>
               <label><span>门（含楼梯口/停用门）</span><input v-model="layers.showDoors" type="checkbox" /><i></i></label>
               <label><span>窗（{{ windowCount }} 扇）</span><input v-model="layers.showWindows" type="checkbox" /><i></i></label>
@@ -940,9 +1164,23 @@ const hoverText = computed(() => {
 .inspector-empty svg { color: #2563eb; flex-shrink: 0; }
 
 /* 内部滚轮清单面板：严格限制高度，仅此区域支持滚轮滑动 */
+.combustible-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 6px 12px; border-bottom: 1px solid var(--color-border); background: #f8fafc; flex-shrink: 0; }
+.toolbar-divider { width: 1px; height: 14px; background: #cbd5e1; margin: 0 2px; }
+.toolbar-hint { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #475569; }
+.tag-mode-btn { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: 5px; background: #fff; color: #475569; font-size: 11px; font-weight: 500; cursor: pointer; transition: .12s ease; }
+.tag-mode-btn:hover { border-color: #93c5fd; color: #0f172a; }
+.tag-mode-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+.tag-mode-btn i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+.door-material-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: 11px; color: #475569; }
+.material-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.material-pills button { min-height: 24px; padding: 0 7px; border: 1px solid var(--color-border); border-radius: 5px; background: #fff; color: #475569; font-size: 10px; font-weight: 500; cursor: pointer; }
+.material-pills button.active { border-color: #0284c7; background: #f0f9ff; color: #0369a1; font-weight: 600; }
+.empty-zone-tip { padding: 14px 10px; color: #64748b; font-size: 11px; line-height: 1.6; text-align: center; }
+
 .list-panel { flex: 1 1 0; height: 0; min-height: 110px; display: flex; flex-direction: column; overflow: hidden; }
-.tab-bar { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--color-border); background: #f8fafc; flex-shrink: 0; }
-.tab-bar button { min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748b; font-size: 11px; font-weight: 600; cursor: pointer; }
+.tab-bar { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--color-border); background: #f8fafc; flex-shrink: 0; }
+.tab-bar button { min-height: 32px; padding: 0 2px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748b; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .tab-bar button.active { color: #1d4ed8; border-bottom-color: #2563eb; background: #fff; }
 .tab-body { flex: 1 1 0; height: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .filter-bar { display: flex; gap: 5px; padding: 6px 10px 3px; flex-shrink: 0; flex-wrap: wrap; }

@@ -7,7 +7,15 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from database import Base
-from models import BuildingModel, BuildingPlan, PlanDoor, PlanRoom, PlanVerticalFacility
+from models import (
+    BuildingModel,
+    BuildingPlan,
+    PlanCombustible,
+    PlanDoor,
+    PlanRoom,
+    PlanVerticalFacility,
+    PlanWindow,
+)
 from routers.plans import (
     get_building_exits,
     get_building_plan,
@@ -103,12 +111,16 @@ class PlanPersistenceTest(unittest.TestCase):
             PlanDoorPatch(
                 doorRole="building_exit",
                 isExit=True,
+                doorMaterial="fire_door",
+                fireRatingSeconds=60.0,
                 reviewNote="人工复核：外墙安全疏散出口",
             ),
             floor_index=1,
             db=self.db,
         )
         self.assertEqual(patched.door_role, "building_exit")
+        self.assertEqual(patched.door_material, "fire_door")
+        self.assertEqual(patched.fire_rating_seconds, 60.0)
         self.assertTrue(patched.is_exit)
         self.assertTrue(patched.usable_for_evacuation)
         self.assertEqual(patched.status, "modified")
@@ -198,15 +210,62 @@ class PlanPersistenceTest(unittest.TestCase):
                     "rotationY": 0.0,
                 }
             ],
+            "windows": [
+                {
+                    "id": "W1",
+                    "x": 9.8,
+                    "z": 4.0,
+                    "width": 1.5,
+                    "height": 1.5,
+                    "sillHeight": 0.9,
+                    "rotationY": 1.57,
+                    "isExterior": True,
+                    "usableForEscape": True,
+                },
+                {
+                    "id": "W2",
+                    "x": 5.0,
+                    "z": 7.8,
+                    "width": 0.9,
+                    "height": 1.5,
+                    "sillHeight": 0.9,
+                    "rotationY": 0.0,
+                    "isExterior": True,
+                    "usableForEscape": True,
+                },
+            ],
+            "combustibles": [
+                {
+                    "id": "C1",
+                    "tag": "sofa_bed",
+                    "label": "沙发床铺",
+                    "x": 3.5,
+                    "z": 3.5,
+                    "width": 2.0,
+                    "depth": 1.1,
+                    "isObstacle": True,
+                    "fireBoost": 1.75,
+                    "smokeBoost": 1.85,
+                    "roomId": 1,
+                }
+            ],
             "graph": {"stats": {"wallCount": 1, "nodeCount": 2, "openingCount": 1, "components": 1}},
         }
-        upsert_building_plan(
+        saved_min = upsert_building_plan(
             self.building_id,
             PlanSyncRequest(floor_index=1, floor_name="首层", scale_to_meters=0.001, plan=minimal_plan),
             db=self.db,
         )
+        self.assertEqual(saved_min.window_count, 2)
+        self.assertEqual(saved_min.escapable_window_count, 1)
+        self.assertEqual(saved_min.combustible_count, 1)
+        exits_resp = get_building_exits(self.building_id, floor_index=1, db=self.db)
+        self.assertEqual(exits_resp.escapable_window_count, 1)
+        self.assertEqual([w.window_code for w in exits_resp.escapable_windows], ["W1"])
+        self.assertEqual(exits_resp.combustible_count, 1)
+        self.assertEqual(exits_resp.combustibles[0].tag, "sofa_bed")
 
-        # Deleting parent building removes plan, rooms, doors, vertical_facilities via FK CASCADE
+        # Deleting parent building removes plan, rooms, doors, windows, combustibles, vertical_facilities via FK CASCADE
         building = self.db.get(BuildingModel, self.building_id)
         assert building is not None
         self.db.delete(building)
@@ -215,6 +274,8 @@ class PlanPersistenceTest(unittest.TestCase):
         self.assertEqual(self.db.scalar(select(func.count(BuildingPlan.id))), 0)
         self.assertEqual(self.db.scalar(select(func.count(PlanRoom.id))), 0)
         self.assertEqual(self.db.scalar(select(func.count(PlanDoor.id))), 0)
+        self.assertEqual(self.db.scalar(select(func.count(PlanWindow.id))), 0)
+        self.assertEqual(self.db.scalar(select(func.count(PlanCombustible.id))), 0)
         self.assertEqual(self.db.scalar(select(func.count(PlanVerticalFacility.id))), 0)
 
         with self.assertRaises(HTTPException) as ctx:

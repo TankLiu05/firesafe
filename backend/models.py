@@ -73,6 +73,9 @@ class BuildingPlan(Base):
     exit_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     stair_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     elevator_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    window_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    escapable_window_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    combustible_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     reviewed_door_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     plan_payload_json: Mapped[dict] = mapped_column(JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
@@ -95,6 +98,16 @@ class BuildingPlan(Base):
         passive_deletes=True,
     )
     vertical_facilities: Mapped[list["PlanVerticalFacility"]] = relationship(
+        back_populates="plan",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    windows: Mapped[list["PlanWindow"]] = relationship(
+        back_populates="plan",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    combustibles: Mapped[list["PlanCombustible"]] = relationship(
         back_populates="plan",
         cascade="all, delete-orphan",
         passive_deletes=True,
@@ -155,6 +168,8 @@ class PlanDoor(Base):
     is_exit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     usable_for_evacuation: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     door_motion: Mapped[str] = mapped_column(String(24), nullable=False, default="unknown")
+    door_material: Mapped[str] = mapped_column(String(24), nullable=False, default="wood")
+    fire_rating_seconds: Mapped[float] = mapped_column(Float, nullable=False, default=14.0)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="auto")
     primary_room_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
     connected_room_codes_json: Mapped[list] = mapped_column(JSON, nullable=False)
@@ -196,3 +211,67 @@ class PlanVerticalFacility(Base):
     attributes_json: Mapped[dict] = mapped_column(JSON, nullable=False)
 
     plan: Mapped["BuildingPlan"] = relationship(back_populates="vertical_facilities")
+
+
+class PlanWindow(Base):
+    """Exterior/interior windows with physical breakable-escape eligibility and human confirmation."""
+
+    __tablename__ = "plan_windows"
+    __table_args__ = (
+        UniqueConstraint("plan_id", "window_code", name="uq_plan_windows_plan_code"),
+        Index("ix_plan_windows_plan_escape", "plan_id", "usable_for_escape"),
+    )
+
+    id: Mapped[int] = mapped_column(PKBigInt, primary_key=True, autoincrement=True)
+    plan_id: Mapped[int] = mapped_column(
+        PKBigInt,
+        ForeignKey("building_plans.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    window_code: Mapped[str] = mapped_column(String(32), nullable=False)
+    x: Mapped[float] = mapped_column(Float, nullable=False)
+    z: Mapped[float] = mapped_column(Float, nullable=False)
+    width: Mapped[float] = mapped_column(Float, nullable=False)
+    height: Mapped[float] = mapped_column(Float, nullable=False, default=1.5)
+    sill_height: Mapped[float] = mapped_column(Float, nullable=False, default=0.9)
+    rotation_y: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    is_exterior: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    escape_eligible: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    ineligible_reason: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    usable_for_escape: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="auto")
+
+    plan: Mapped["BuildingPlan"] = relationship(back_populates="windows")
+
+
+class PlanCombustible(Base):
+    """User-annotated furniture & combustible fuel zones on the 2D floorplan."""
+
+    __tablename__ = "plan_combustibles"
+    __table_args__ = (
+        UniqueConstraint("plan_id", "zone_code", name="uq_plan_combustibles_plan_code"),
+        Index("ix_plan_combustibles_plan_tag", "plan_id", "tag"),
+    )
+
+    id: Mapped[int] = mapped_column(PKBigInt, primary_key=True, autoincrement=True)
+    plan_id: Mapped[int] = mapped_column(
+        PKBigInt,
+        ForeignKey("building_plans.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    zone_code: Mapped[str] = mapped_column(String(48), nullable=False)
+    tag: Mapped[str] = mapped_column(String(32), nullable=False, default="sofa_bed")
+    label: Mapped[str] = mapped_column(String(128), nullable=False, default="可燃家具")
+    x: Mapped[float] = mapped_column(Float, nullable=False)
+    z: Mapped[float] = mapped_column(Float, nullable=False)
+    width: Mapped[float] = mapped_column(Float, nullable=False)
+    depth: Mapped[float] = mapped_column(Float, nullable=False)
+    is_obstacle: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    fire_boost: Mapped[float] = mapped_column(Float, nullable=False, default=1.45)
+    smoke_boost: Mapped[float] = mapped_column(Float, nullable=False, default=1.35)
+    room_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    source: Mapped[str] = mapped_column(String(24), nullable=False, default="manual_box")
+
+    plan: Mapped["BuildingPlan"] = relationship(back_populates="combustibles")

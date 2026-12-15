@@ -1,5 +1,5 @@
 import { API_BASE_URL } from './api-base'
-import type { PlanData, SemanticBox } from '../types/building-model'
+import type { PlanCombustibleZone, PlanData, SemanticBox } from '../types/building-model'
 
 export interface SimOccupantItem {
   id: string
@@ -23,6 +23,13 @@ export interface OccupantGenerateResponse {
   recommended_total: number
 }
 
+export interface SimBurningDoor {
+  id: string
+  material: 'wood' | 'fire_door' | string
+  progress: number
+  burnedThrough: boolean
+}
+
 export interface SimFrame {
   t: number
   hrrKw: number
@@ -34,14 +41,17 @@ export interface SimFrame {
   exposedCount: number
   trappedCount: number
   blockedDoors: string[]
+  burningDoors?: SimBurningDoor[]
+  ignitedZones?: string[]
   fireCells: Array<[number, number, number]>
   smokeCells: Array<[number, number, number]>
-  agents: Array<[string, number, number, number]>
+  agents: Array<[string, number, number, number, number?, number?]>
+  flowVectors?: Array<[number, number, number, number]>
 }
 
 export interface SimEventItem {
   t: number
-  kind: 'alarm' | 'fire' | 'block' | 'window' | 'done' | 'warn'
+  kind: 'alarm' | 'fire' | 'block' | 'window' | 'done' | 'warn' | 'combustible' | 'door_burn' | 'burn_through' | 'reroute'
   title: string
   detail: string
 }
@@ -51,10 +61,12 @@ export interface SimExitStat {
   kind: string
   count: number
   blocked: boolean
+  doorMaterial?: string
+  burnedThrough?: boolean
 }
 
 export interface SimulationRunResponse {
-  schema: 'firesafe-sim-2d@1'
+  schema: string
   computeMs: number
   fireOrigin: { x: number; z: number; roomId: number | null; roomLabel: string }
   intensity: '较小' | '中等' | '猛烈'
@@ -67,6 +79,10 @@ export interface SimulationRunResponse {
   durationSeconds: number
   score: number
   peakHrrKw: number
+  maxFedPct?: number
+  reroutedCount?: number
+  ignitedZoneCount?: number
+  burnedThroughDoorCount?: number
   frames: SimFrame[]
   flowVectors: Array<[number, number, number, number]>
   densityHotspots: Array<[number, number, number]>
@@ -88,6 +104,7 @@ export async function generateSimulationOccupants(payload: {
   building_id?: number | null
   plan?: PlanData
   furniture?: SemanticBox[]
+  combustibles?: PlanCombustibleZone[]
   total_people: number
   seed: number
   slow_ratio: number
@@ -108,6 +125,7 @@ export async function runSimulation2D(payload: {
   building_id?: number | null
   plan?: PlanData
   furniture?: SemanticBox[]
+  combustibles?: PlanCombustibleZone[]
   fire_x: number
   fire_z: number
   intensity: '较小' | '中等' | '猛烈'

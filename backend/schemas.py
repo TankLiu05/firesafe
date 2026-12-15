@@ -6,6 +6,15 @@ from pydantic import BaseModel, ConfigDict, Field
 
 DoorRole = Literal["stair_exit", "room_door", "building_exit", "elevator_door", "passage"]
 DoorReviewStatus = Literal["auto", "confirmed", "modified", "disabled"]
+DoorMaterial = Literal["wood", "fire_door"]
+CombustibleTag = Literal[
+    "sofa_bed",
+    "wood_cabinet",
+    "elec_rack",
+    "storage_pile",
+    "kitchen_hazard",
+    "non_combustible",
+]
 
 
 class HealthComponent(BaseModel):
@@ -54,6 +63,8 @@ class PlanDoorPatch(BaseModel):
     isExit: bool | None = None
     status: DoorReviewStatus | None = None
     disabled: bool | None = None
+    doorMaterial: DoorMaterial | None = None
+    fireRatingSeconds: float | None = Field(default=None, ge=1.0, le=300.0)
     reviewNote: str | None = Field(default=None, max_length=255)
 
 
@@ -85,6 +96,8 @@ class PlanDoorRead(BaseModel):
     is_exit: bool
     usable_for_evacuation: bool
     door_motion: str
+    door_material: DoorMaterial = "wood"
+    fire_rating_seconds: float = 14.0
     status: DoorReviewStatus
     primary_room_code: int | None
     connected_room_codes_json: list[int]
@@ -112,6 +125,42 @@ class PlanVerticalRead(BaseModel):
     attributes_json: dict[str, Any]
 
 
+class PlanWindowRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    window_code: str
+    x: float
+    z: float
+    width: float
+    height: float
+    sill_height: float
+    rotation_y: float
+    is_exterior: bool
+    escape_eligible: bool
+    ineligible_reason: str | None = None
+    usable_for_escape: bool
+    status: str
+
+
+class PlanCombustibleRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    zone_code: str
+    tag: CombustibleTag | str
+    label: str
+    x: float
+    z: float
+    width: float
+    depth: float
+    is_obstacle: bool
+    fire_boost: float
+    smoke_boost: float
+    room_code: int | None = None
+    source: str
+
+
 class BuildingPlanRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -128,11 +177,16 @@ class BuildingPlanRead(BaseModel):
     exit_count: int
     stair_count: int
     elevator_count: int
+    window_count: int = 0
+    escapable_window_count: int = 0
+    combustible_count: int = 0
     reviewed_door_count: int
     plan: dict[str, Any]
     rooms: list[PlanRoomRead]
     doors: list[PlanDoorRead]
     vertical_facilities: list[PlanVerticalRead]
+    windows: list[PlanWindowRead] = Field(default_factory=list)
+    combustibles: list[PlanCombustibleRead] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
@@ -184,6 +238,35 @@ class RoomOriginRead(BaseModel):
     door_ids: list[str] = Field(default_factory=list)
 
 
+class EscapableWindowRead(BaseModel):
+    window_code: str
+    x: float
+    z: float
+    width: float
+    height: float
+    sill_height: float
+    rotation_y: float
+    is_exterior: bool
+    escape_eligible: bool
+    usable_for_escape: bool
+    status: str
+
+
+class CombustibleZoneRead(BaseModel):
+    zone_code: str
+    tag: str
+    label: str
+    x: float
+    z: float
+    width: float
+    depth: float
+    is_obstacle: bool
+    fire_boost: float
+    smoke_boost: float
+    room_code: int | None = None
+    source: str
+
+
 class BuildingExitsResponse(BaseModel):
     building_id: int
     floor_index: int
@@ -193,10 +276,14 @@ class BuildingExitsResponse(BaseModel):
     exit_count: int
     reviewed_door_count: int
     total_door_count: int
+    escapable_window_count: int = 0
+    combustible_count: int = 0
     exits: list[ExitTargetRead]
     evacuation_stairs: list[EvacuationStairRead]
     forbidden_elevators: list[ForbiddenElevatorRead]
     rooms: list[RoomOriginRead]
+    escapable_windows: list[EscapableWindowRead] = Field(default_factory=list)
+    combustibles: list[CombustibleZoneRead] = Field(default_factory=list)
 
 
 class OccupantPointInput(BaseModel):
@@ -212,6 +299,7 @@ class OccupantGenerateRequest(BaseModel):
     floor_index: int = Field(default=1, ge=1)
     plan: dict[str, Any] | None = None
     furniture: list[dict[str, Any]] = Field(default_factory=list)
+    combustibles: list[dict[str, Any]] | None = None
     total_people: int = Field(default=24, ge=0, le=500)
     seed: int = 42
     slow_ratio: float = Field(default=0.18, ge=0.0, le=1.0)
@@ -225,6 +313,7 @@ class SimulationRunRequest(BaseModel):
     floor_index: int = Field(default=1, ge=1)
     plan: dict[str, Any] | None = None
     furniture: list[dict[str, Any]] = Field(default_factory=list)
+    combustibles: list[dict[str, Any]] | None = None
     fire_x: float
     fire_z: float
     intensity: Literal["较小", "中等", "猛烈"] = "中等"

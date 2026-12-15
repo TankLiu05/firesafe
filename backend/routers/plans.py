@@ -6,13 +6,23 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from database import get_db
-from models import BuildingPlan, PlanDoor, PlanRoom, PlanVerticalFacility
+from models import (
+    BuildingPlan,
+    PlanCombustible,
+    PlanDoor,
+    PlanRoom,
+    PlanVerticalFacility,
+    PlanWindow,
+)
 from routers.buildings import _get_building_or_404
 from schemas import (
     BuildingExitsResponse,
     BuildingPlanRead,
+    CombustibleZoneRead,
+    DoorMaterial,
     DoorReviewStatus,
     DoorRole,
+    EscapableWindowRead,
     EvacuationStairRead,
     ExitTargetRead,
     ForbiddenElevatorRead,
@@ -32,6 +42,30 @@ VALID_DOOR_ROLES: set[str] = {
     "passage",
 }
 VALID_REVIEW_STATUSES: set[str] = {"auto", "confirmed", "modified", "disabled"}
+VALID_DOOR_MATERIALS: set[str] = {"wood", "fire_door"}
+VALID_COMBUSTIBLE_TAGS: set[str] = {
+    "sofa_bed",
+    "wood_cabinet",
+    "elec_rack",
+    "storage_pile",
+    "kitchen_hazard",
+    "non_combustible",
+}
+
+
+def _default_door_material(door_role: str) -> DoorMaterial:
+    return "fire_door" if door_role in ("stair_exit", "building_exit") else "wood"
+
+
+def _default_fire_rating(material: str) -> float:
+    return 50.0 if material == "fire_door" else 14.0
+
+
+def _normalize_door_material(value: Any, door_role: str) -> DoorMaterial:
+    text = str(value or "").strip()
+    if text in VALID_DOOR_MATERIALS:
+        return text  # type: ignore[return-value]
+    return _default_door_material(door_role)
 
 
 def _safe_float(value: Any, default: float = 0.0) -> float:
@@ -74,6 +108,8 @@ def _get_plan_or_404(db: Session, building_id: int, floor_index: int) -> Buildin
             selectinload(BuildingPlan.rooms),
             selectinload(BuildingPlan.doors),
             selectinload(BuildingPlan.vertical_facilities),
+            selectinload(BuildingPlan.windows),
+            selectinload(BuildingPlan.combustibles),
         )
     )
     plan_row = db.scalars(stmt).first()
@@ -89,6 +125,8 @@ def _to_plan_read(plan_row: BuildingPlan) -> BuildingPlanRead:
     rooms = sorted(plan_row.rooms, key=lambda item: item.room_code)
     doors = sorted(plan_row.doors, key=lambda item: item.door_code)
     verticals = sorted(plan_row.vertical_facilities, key=lambda item: (item.kind, item.facility_code))
+    windows = sorted(plan_row.windows, key=lambda item: item.window_code)
+    combustibles = sorted(plan_row.combustibles, key=lambda item: item.zone_code)
     return BuildingPlanRead(
         id=plan_row.id,
         building_id=plan_row.building_id,
@@ -103,11 +141,16 @@ def _to_plan_read(plan_row: BuildingPlan) -> BuildingPlanRead:
         exit_count=plan_row.exit_count,
         stair_count=plan_row.stair_count,
         elevator_count=plan_row.elevator_count,
+        window_count=plan_row.window_count,
+        escapable_window_count=plan_row.escapable_window_count,
+        combustible_count=plan_row.combustible_count,
         reviewed_door_count=plan_row.reviewed_door_count,
         plan=plan_row.plan_payload_json,
         rooms=rooms,
         doors=doors,
         vertical_facilities=verticals,
+        windows=windows,
+        combustibles=combustibles,
         created_at=plan_row.created_at,
         updated_at=plan_row.updated_at,
     )
@@ -115,9 +158,14 @@ def _to_plan_read(plan_row: BuildingPlan) -> BuildingPlanRead:
 
 def _sync_plan_payload_stats(plan_row: BuildingPlan) -> None:
     doors = plan_row.doors
+    windows = plan_row.windows
+    combustibles = plan_row.combustibles
     plan_row.door_count = len(doors)
     plan_row.exit_count = sum(1 for d in doors if d.is_exit)
     plan_row.reviewed_door_count = sum(1 for d in doors if d.status != "auto")
+    plan_row.window_count = len(windows)
+    plan_row.escapable_window_count = sum(1 for w in windows if w.usable_for_escape)
+    plan_row.combustible_count = len(combustibles)
 
     payload = deepcopy(plan_row.plan_payload_json or {})
     graph = dict(payload.get("graph") or {})
@@ -128,6 +176,8 @@ def _sync_plan_payload_stats(plan_row: BuildingPlan) -> None:
     stats["elevatorDoorCount"] = sum(1 for d in doors if d.door_role == "elevator_door")
     stats["passageDoorCount"] = sum(1 for d in doors if d.door_role == "passage")
     stats["reviewedDoorCount"] = plan_row.reviewed_door_count
+    stats["escapableWindowCount"] = plan_row.escapable_window_count
+    stats["combustibleCount"] = plan_row.combustible_count
     graph["stats"] = stats
     payload["graph"] = graph
     plan_row.plan_payload_json = payload
@@ -147,6 +197,8 @@ def upsert_building_plan(
     doors = list(plan_data.get("doors") or [])
     stairs = list(plan_data.get("stairs") or [])
     elevators = list(plan_data.get("elevators") or [])
+    windows = list(plan_data.get("windows") or [])
+    combustibles = list(plan_data.get("combustibles") or [])
     bounds = dict(plan_data.get("bounds") or {"minX": 0.0, "maxX": 0.0, "minZ": 0.0, "maxZ": 0.0})
     schema_version = str(plan_data.get("schema") or "firesafe-plan@1")[:64]
 
@@ -160,6 +212,8 @@ def upsert_building_plan(
             selectinload(BuildingPlan.rooms),
             selectinload(BuildingPlan.doors),
             selectinload(BuildingPlan.vertical_facilities),
+            selectinload(BuildingPlan.windows),
+            selectinload(BuildingPlan.combustibles),
         )
     )
     plan_row = db.scalars(stmt).first()
@@ -183,6 +237,8 @@ def upsert_building_plan(
         plan_row.rooms.clear()
         plan_row.doors.clear()
         plan_row.vertical_facilities.clear()
+        plan_row.windows.clear()
+        plan_row.combustibles.clear()
         db.flush()
 
     seen_room_codes: set[int] = set()
@@ -215,6 +271,9 @@ def upsert_building_plan(
         door_role = _normalize_role(door.get("doorRole"), "room_door")
         auto_role = _normalize_role(door.get("autoRole"), door_role)
         status_val = _normalize_status(door.get("status"), "auto")
+        door_material = _normalize_door_material(door.get("doorMaterial"), door_role)
+        raw_fire_rating = _safe_float(door.get("fireRatingSeconds"), 0.0)
+        fire_rating = raw_fire_rating if raw_fire_rating >= 1.0 else _default_fire_rating(door_material)
         is_disabled = bool(door.get("disabled", False)) or status_val == "disabled"
         is_exit = False if (is_disabled or door_role == "elevator_door") else bool(
             door.get("isExit", door_role in ("stair_exit", "building_exit"))
@@ -236,6 +295,8 @@ def upsert_building_plan(
                 is_exit=is_exit,
                 usable_for_evacuation=(not is_disabled and door_role != "elevator_door"),
                 door_motion=str(door.get("doorMotion") or "unknown")[:24],
+                door_material=door_material,
+                fire_rating_seconds=fire_rating,
                 status=("disabled" if is_disabled else status_val),
                 primary_room_code=_safe_int(door.get("primaryRoomId")),
                 connected_room_codes_json=connected_rooms,
@@ -299,6 +360,65 @@ def upsert_building_plan(
             )
         )
 
+    seen_window_codes: set[str] = set()
+    for index, win in enumerate(windows, start=1):
+        code = str(win.get("id") or f"WIN{index}")[:32]
+        if code in seen_window_codes:
+            code = f"{code}_{index}"[:32]
+        seen_window_codes.add(code)
+        w_width = max(0.2, _safe_float(win.get("width"), 1.2))
+        w_height = max(0.3, _safe_float(win.get("height"), 1.5))
+        sill_h = max(0.0, _safe_float(win.get("sillHeight"), 0.9))
+        requested_escape = bool(win.get("usableForEscape", win.get("escapable", False)))
+        is_exterior = bool(win["isExterior"]) if "isExterior" in win else requested_escape
+        if "escapeEligible" in win:
+            escape_eligible = bool(win["escapeEligible"])
+        else:
+            escape_eligible = bool(is_exterior and w_width >= 1.1 and sill_h <= 1.25 and payload.floor_index <= 2)
+        usable_for_escape = bool(requested_escape and escape_eligible)
+        ineligible_reason = win.get("ineligibleReason")
+        plan_row.windows.append(
+            PlanWindow(
+                window_code=code,
+                x=_safe_float(win.get("x"), 0.0),
+                z=_safe_float(win.get("z"), 0.0),
+                width=w_width,
+                height=w_height,
+                sill_height=sill_h,
+                rotation_y=_safe_float(win.get("rotationY"), 0.0),
+                is_exterior=is_exterior,
+                escape_eligible=escape_eligible,
+                ineligible_reason=(str(ineligible_reason)[:160] if ineligible_reason else None),
+                usable_for_escape=usable_for_escape,
+                status=str(win.get("status") or ("confirmed" if usable_for_escape else "auto"))[:24],
+            )
+        )
+
+    seen_zone_codes: set[str] = set()
+    for index, zone in enumerate(combustibles, start=1):
+        code = str(zone.get("id") or f"C{index}")[:48]
+        if code in seen_zone_codes:
+            code = f"{code}_{index}"[:48]
+        seen_zone_codes.add(code)
+        raw_tag = str(zone.get("tag") or "sofa_bed").strip()
+        tag = raw_tag if raw_tag in VALID_COMBUSTIBLE_TAGS else "sofa_bed"
+        plan_row.combustibles.append(
+            PlanCombustible(
+                zone_code=code,
+                tag=tag,
+                label=str(zone.get("label") or tag)[:128],
+                x=_safe_float(zone.get("x"), 0.0),
+                z=_safe_float(zone.get("z"), 0.0),
+                width=max(0.2, _safe_float(zone.get("width"), 1.0)),
+                depth=max(0.2, _safe_float(zone.get("depth"), 1.0)),
+                is_obstacle=bool(zone.get("isObstacle", tag != "non_combustible")),
+                fire_boost=max(0.1, _safe_float(zone.get("fireBoost"), 1.45)),
+                smoke_boost=max(0.1, _safe_float(zone.get("smokeBoost"), 1.35)),
+                room_code=_safe_int(zone.get("roomId")),
+                source=str(zone.get("source") or "manual_box")[:24],
+            )
+        )
+
     plan_row.wall_count = len(walls)
     plan_row.room_count = len(plan_row.rooms)
     plan_row.stair_count = len(stairs)
@@ -345,6 +465,12 @@ def patch_plan_door(
             door_row.is_exit = False
     if payload.isExit is not None and door_row.door_role != "elevator_door":
         door_row.is_exit = payload.isExit
+    if payload.doorMaterial is not None:
+        door_row.door_material = payload.doorMaterial
+        if payload.fireRatingSeconds is None:
+            door_row.fire_rating_seconds = _default_fire_rating(payload.doorMaterial)
+    if payload.fireRatingSeconds is not None:
+        door_row.fire_rating_seconds = float(payload.fireRatingSeconds)
     if payload.reviewNote is not None:
         cleaned_note = payload.reviewNote.strip()
         door_row.review_note = cleaned_note[:255] if cleaned_note else None
@@ -359,7 +485,7 @@ def patch_plan_door(
     elif payload.status is not None:
         door_row.status = payload.status
         door_row.usable_for_evacuation = door_row.door_role != "elevator_door"
-    elif payload.doorRole is not None or payload.isExit is not None or payload.reviewNote is not None:
+    elif payload.doorRole is not None or payload.isExit is not None or payload.reviewNote is not None or payload.doorMaterial is not None or payload.fireRatingSeconds is not None:
         door_row.status = "modified" if door_row.door_role != door_row.auto_role else "confirmed"
 
     # Keep serialized JSON snapshot in sync with relational door row
@@ -370,6 +496,8 @@ def patch_plan_door(
             item = dict(item)
             item["doorRole"] = door_row.door_role
             item["isExit"] = door_row.is_exit
+            item["doorMaterial"] = door_row.door_material
+            item["fireRatingSeconds"] = door_row.fire_rating_seconds
             item["status"] = door_row.status
             item["disabled"] = door_row.status == "disabled"
             if door_row.review_note is not None:
@@ -456,6 +584,42 @@ def get_building_exits(
         for r in sorted(plan_row.rooms, key=lambda item: item.room_code)
     ]
 
+    escapable_windows = [
+        EscapableWindowRead(
+            window_code=w.window_code,
+            x=w.x,
+            z=w.z,
+            width=w.width,
+            height=w.height,
+            sill_height=w.sill_height,
+            rotation_y=w.rotation_y,
+            is_exterior=w.is_exterior,
+            escape_eligible=w.escape_eligible,
+            usable_for_escape=w.usable_for_escape,
+            status=w.status,
+        )
+        for w in sorted(plan_row.windows, key=lambda item: item.window_code)
+        if w.usable_for_escape
+    ]
+
+    combustibles = [
+        CombustibleZoneRead(
+            zone_code=c.zone_code,
+            tag=c.tag,
+            label=c.label,
+            x=c.x,
+            z=c.z,
+            width=c.width,
+            depth=c.depth,
+            is_obstacle=c.is_obstacle,
+            fire_boost=c.fire_boost,
+            smoke_boost=c.smoke_boost,
+            room_code=c.room_code,
+            source=c.source,
+        )
+        for c in sorted(plan_row.combustibles, key=lambda item: item.zone_code)
+    ]
+
     return BuildingExitsResponse(
         building_id=plan_row.building_id,
         floor_index=plan_row.floor_index,
@@ -465,8 +629,12 @@ def get_building_exits(
         exit_count=len(exit_doors),
         reviewed_door_count=plan_row.reviewed_door_count,
         total_door_count=plan_row.door_count,
+        escapable_window_count=len(escapable_windows),
+        combustible_count=len(combustibles),
         exits=exit_doors,
         evacuation_stairs=evacuation_stairs,
         forbidden_elevators=forbidden_elevators,
         rooms=rooms,
+        escapable_windows=escapable_windows,
+        combustibles=combustibles,
     )

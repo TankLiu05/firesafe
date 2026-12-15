@@ -1,11 +1,24 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { BuildingModel, DoorRole, PlanData, PlanDoorElement, PlanPoint, PlanRoomElement, PlanWindowElement } from '../types/building-model'
+import type {
+  BuildingModel,
+  CombustibleTag,
+  DoorRole,
+  PlanCombustibleZone,
+  PlanData,
+  PlanDoorElement,
+  PlanPoint,
+  PlanRoomElement,
+  PlanWindowElement,
+} from '../types/building-model'
 import { isSemanticModelV2 } from '../types/building-model'
+import { getCombustiblePreset } from '../utils/combustible-tags'
 
 const props = withDefaults(defineProps<{
   model?: BuildingModel | null
   showRaw?: boolean
+  showFurnitureRef?: boolean
+  showCombustibles?: boolean
   showWalls?: boolean
   showRooms?: boolean
   showDoors?: boolean
@@ -16,9 +29,13 @@ const props = withDefaults(defineProps<{
   selectedDoorId?: string | null
   selectedWindowId?: string | null
   selectedRoomId?: number | null
+  selectedZoneId?: string | null
+  drawTagMode?: CombustibleTag | null
 }>(), {
   model: null,
   showRaw: true,
+  showFurnitureRef: true,
+  showCombustibles: true,
   showWalls: true,
   showRooms: true,
   showDoors: true,
@@ -29,6 +46,8 @@ const props = withDefaults(defineProps<{
   selectedDoorId: null,
   selectedWindowId: null,
   selectedRoomId: null,
+  selectedZoneId: null,
+  drawTagMode: null,
 })
 
 const emit = defineEmits<{
@@ -36,6 +55,8 @@ const emit = defineEmits<{
   (event: 'select-door', doorId: string | null): void
   (event: 'select-window', windowId: string | null): void
   (event: 'select-room', roomId: number | null): void
+  (event: 'select-zone', zoneId: string | null): void
+  (event: 'add-zone', payload: { x: number; z: number; width: number; depth: number; tag: CombustibleTag }): void
   (event: 'zoom-change', percent: number): void
 }>()
 
@@ -338,6 +359,18 @@ const draw = (): void => {
       ctx?.lineTo(x2, y2)
       ctx?.stroke()
     })
+  }
+
+  // Faint CAD furniture reference underlay so users can drag combustible boxes accurately over sofas/beds/cabinets
+  if (props.showFurnitureRef && semantic.value?.furniture?.length) {
+    ctx.save()
+    ctx.globalAlpha = 0.28
+    semantic.value.furniture.forEach((item) => {
+      const w = Math.min(3.5, Math.max(0.15, item.dimensions?.width ?? 0.5))
+      const d = Math.min(3.5, Math.max(0.15, item.dimensions?.depth ?? 0.5))
+      drawBox(item.position.x, item.position.z, w, d, item.rotationY ?? 0, 'rgba(148, 163, 184, 0.25)', '#94a3b8', 0.8)
+    })
+    ctx.restore()
   }
 
   if (props.showWalls) {
@@ -669,6 +702,73 @@ const draw = (): void => {
     })
   }
 
+  // User-annotated combustible / furniture boxes
+  if (props.showCombustibles && currentPlan.combustibles?.length) {
+    currentPlan.combustibles.forEach((zone: PlanCombustibleZone) => {
+      const preset = getCombustiblePreset(zone.tag)
+      const isSelected = zone.id === props.selectedZoneId
+      drawBox(
+        zone.x,
+        zone.z,
+        zone.width,
+        zone.depth,
+        0,
+        preset.fillAlpha,
+        isSelected ? '#1d4ed8' : preset.color,
+        isSelected ? 2.4 : 1.4,
+      )
+      if (!zone.isObstacle) {
+        const [zx, zy] = toScreen({ x: zone.x, z: zone.z })
+        ctx!.save()
+        ctx!.strokeStyle = preset.color
+        ctx!.setLineDash([4, 3])
+        ctx!.strokeRect(zx - (zone.width * scale) / 2 + 2, zy - (zone.depth * scale) / 2 + 2, Math.max(4, zone.width * scale - 4), Math.max(4, zone.depth * scale - 4))
+        ctx!.restore()
+      }
+      if (scale >= 12 || isSelected) {
+        const [zx, zy] = toScreen({ x: zone.x, z: zone.z })
+        const label = `${zone.id} ${zone.label}`
+        ctx!.font = '600 10px system-ui, sans-serif'
+        const tw = ctx!.measureText(label).width
+        ctx!.fillStyle = 'rgba(255, 255, 255, 0.92)'
+        ctx!.strokeStyle = isSelected ? '#1d4ed8' : preset.color
+        ctx!.lineWidth = 1
+        ctx!.beginPath()
+        ctx!.roundRect(zx - tw / 2 - 4, zy - 8, tw + 8, 15, 3)
+        ctx!.fill()
+        ctx!.stroke()
+        ctx!.fillStyle = isSelected ? '#1d4ed8' : preset.color
+        ctx!.fillText(label, zx - tw / 2, zy + 2.5)
+      }
+    })
+  }
+
+  // Live rubber-band box preview while dragging a combustible zone
+  if (drawingBox && drawStartWorld && drawCurrentWorld && props.drawTagMode) {
+    const preset = getCombustiblePreset(props.drawTagMode)
+    const cx = (drawStartWorld.x + drawCurrentWorld.x) / 2
+    const cz = (drawStartWorld.z + drawCurrentWorld.z) / 2
+    const bw = Math.abs(drawCurrentWorld.x - drawStartWorld.x)
+    const bd = Math.abs(drawCurrentWorld.z - drawStartWorld.z)
+    if (bw > 0.05 && bd > 0.05) {
+      ctx.save()
+      ctx.setLineDash([5, 4])
+      drawBox(cx, cz, bw, bd, 0, preset.fillAlpha, preset.color, 2)
+      ctx.setLineDash([])
+      const [sx, sy] = toScreen({ x: cx, z: cz })
+      const text = `${preset.shortLabel} ${bw.toFixed(1)}×${bd.toFixed(1)}m`
+      ctx.font = '600 11px system-ui, sans-serif'
+      const tw = ctx.measureText(text).width
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)'
+      ctx.beginPath()
+      ctx.roundRect(sx - tw / 2 - 6, sy - 11, tw + 12, 20, 4)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.fillText(text, sx - tw / 2, sy + 2.5)
+      ctx.restore()
+    }
+  }
+
   drawScaleBar()
 }
 
@@ -720,6 +820,18 @@ const hitTest = (world: PlanPoint): void => {
       return
     }
   }
+  if (props.showCombustibles && currentPlan.combustibles?.length) {
+    for (let i = currentPlan.combustibles.length - 1; i >= 0; i--) {
+      const zone = currentPlan.combustibles[i]!
+      if (
+        Math.abs(world.x - zone.x) <= zone.width / 2 + 0.12 &&
+        Math.abs(world.z - zone.z) <= zone.depth / 2 + 0.12
+      ) {
+        emit('select-zone', zone.id)
+        return
+      }
+    }
+  }
   if (props.showRooms) {
     const hitRoom: PlanRoomElement | undefined = currentPlan.rooms.find((room) => room.polygon.length >= 3 && pointInPolygon(world, room.polygon))
     if (hitRoom && hitRoom.id !== undefined) {
@@ -729,8 +841,23 @@ const hitTest = (world: PlanPoint): void => {
   }
 }
 
+let drawingBox = false
+let drawStartWorld: PlanPoint | null = null
+let drawCurrentWorld: PlanPoint | null = null
+
 const onPointerDown = (event: PointerEvent): void => {
-  if (event.button !== 0) return
+  if (props.drawTagMode && event.button === 0 && canvas.value) {
+    const rect = canvas.value.getBoundingClientRect()
+    const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
+    if (world) {
+      drawingBox = true
+      drawStartWorld = world
+      drawCurrentWorld = world
+      canvas.value.setPointerCapture(event.pointerId)
+      return
+    }
+  }
+  if (event.button !== 0 && event.button !== 1 && event.button !== 2) return
   dragging = true
   dragMoved = false
   dragStart = { x: event.clientX, y: event.clientY, offsetX, offsetY }
@@ -741,6 +868,14 @@ const onPointerMove = (event: PointerEvent): void => {
   const element = canvas.value
   if (!element) return
   const rect = element.getBoundingClientRect()
+  const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
+  if (drawingBox && world) {
+    drawCurrentWorld = world
+    hover.value = world
+    emit('hover', world)
+    draw()
+    return
+  }
   if (dragging) {
     const dx = event.clientX - dragStart.x
     const dy = event.clientY - dragStart.y
@@ -750,13 +885,30 @@ const onPointerMove = (event: PointerEvent): void => {
     draw()
     return
   }
-  const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
   hover.value = world
   emit('hover', world)
 }
 
 const onPointerUp = (event: PointerEvent): void => {
-  if (dragging && !dragMoved && canvas.value) {
+  if (drawingBox && drawStartWorld && drawCurrentWorld && props.drawTagMode) {
+    const bw = Math.abs(drawCurrentWorld.x - drawStartWorld.x)
+    const bd = Math.abs(drawCurrentWorld.z - drawStartWorld.z)
+    const cx = (drawStartWorld.x + drawCurrentWorld.x) / 2
+    const cz = (drawStartWorld.z + drawCurrentWorld.z) / 2
+    const tag = props.drawTagMode
+    drawingBox = false
+    drawStartWorld = null
+    drawCurrentWorld = null
+    canvas.value?.releasePointerCapture(event.pointerId)
+    if (bw >= 0.35 && bd >= 0.35) {
+      emit('add-zone', { x: cx, z: cz, width: bw, depth: bd, tag })
+    } else if (bw < 0.2 && bd < 0.2) {
+      hitTest({ x: cx, z: cz })
+    }
+    draw()
+    return
+  }
+  if (dragging && !dragMoved && event.button === 0 && canvas.value) {
     const rect = canvas.value.getBoundingClientRect()
     const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
     if (world) hitTest(world)
@@ -792,7 +944,12 @@ const onKeydown = (event: KeyboardEvent): void => {
   else if (event.key === '+' || event.key === '=') { event.preventDefault(); zoomIn() }
   else if (event.key === '-' || event.key === '_') { event.preventDefault(); zoomOut() }
   else if (event.key === '0') { event.preventDefault(); fitView() }
-  else if (event.key === 'Escape') { emit('select-door', null); emit('select-window', null); emit('select-room', null) }
+  else if (event.key === 'Escape') {
+    emit('select-door', null)
+    emit('select-window', null)
+    emit('select-room', null)
+    emit('select-zone', null)
+  }
 }
 
 const exportPng = (): void => {
@@ -807,8 +964,10 @@ const exportPng = (): void => {
 watch(plan, () => fitView())
 watch(
   () => [
-    props.showRaw, props.showWalls, props.showRooms, props.showDoors, props.showOpenings,
-    props.showWindows, props.showElevators, props.showStairs, props.selectedDoorId, props.selectedWindowId, props.selectedRoomId,
+    props.showRaw, props.showFurnitureRef, props.showCombustibles, props.showWalls, props.showRooms,
+    props.showDoors, props.showOpenings, props.showWindows, props.showElevators, props.showStairs,
+    props.selectedDoorId, props.selectedWindowId, props.selectedRoomId, props.selectedZoneId,
+    props.drawTagMode, plan.value?.combustibles, plan.value?.doors, plan.value?.windows,
   ],
   () => draw(),
   { deep: true },
@@ -833,12 +992,14 @@ defineExpose({ fitView, zoomIn, zoomOut, focusPoint, exportPng })
     <canvas
       ref="canvas"
       class="plan-canvas"
+      :class="{ drawing: Boolean(props.drawTagMode) }"
       tabindex="0"
       aria-label="二维平面图交互画布：点击门或房间核对类型，方向键平移，加减键缩放"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
+      @contextmenu.prevent
       @pointerleave="emit('hover', null)"
       @wheel="onWheel"
       @keydown="onKeydown"
@@ -850,6 +1011,8 @@ defineExpose({ fitView, zoomIn, zoomOut, focusPoint, exportPng })
 <style scoped>
 .plan-canvas-host { position: relative; width: 100%; height: 100%; min-height: 320px; overflow: hidden; background: #fff; }
 .plan-canvas { display: block; cursor: grab; touch-action: none; }
+.plan-canvas.drawing { cursor: crosshair; }
+.plan-canvas.drawing:active { cursor: crosshair; }
 .plan-canvas:active { cursor: grabbing; }
 .plan-canvas:focus-visible { outline: 2px solid #2563eb; outline-offset: -3px; }
 </style>

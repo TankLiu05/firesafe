@@ -202,7 +202,8 @@ class EvacuationSimTest(unittest.TestCase):
         )
         self.assertEqual(res["evacuatedTotal"], 1)
         for frame in res["frames"]:
-            for _aid, ax, az, state in frame["agents"]:
+            for agent_tuple in frame["agents"]:
+                _aid, ax, az, state = agent_tuple[:4]
                 if state == 3:
                     continue
                 gx, gz = env.world_to_grid(ax, az)
@@ -241,6 +242,140 @@ class EvacuationSimTest(unittest.TestCase):
             ineligible_cnt = sum(1 for w in wins if not w["escapeEligible"])
             self.assertGreater(eligible_cnt, 0)
             self.assertGreater(ineligible_cnt, 0)
+
+    def test_strict_wall_barrier_and_door_burn_through(self) -> None:
+        # Two adjacent 4m x 6m rooms separated by an interior wall at x=4.0..4.3 with a closed wooden door D_MID
+        two_room_plan = {
+            "schema": "firesafe-plan@1",
+            "unit": "m",
+            "bounds": {"minX": 0.0, "maxX": 8.0, "minZ": 0.0, "maxZ": 6.0},
+            "wallPolygons": [
+                [{"x": 0.0, "z": 0.0}, {"x": 8.0, "z": 0.0}, {"x": 8.0, "z": 0.3}, {"x": 0.0, "z": 0.3}],
+                [{"x": 0.0, "z": 5.7}, {"x": 8.0, "z": 5.7}, {"x": 8.0, "z": 6.0}, {"x": 0.0, "z": 6.0}],
+                [{"x": 0.0, "z": 0.0}, {"x": 0.3, "z": 0.0}, {"x": 0.3, "z": 6.0}, {"x": 0.0, "z": 6.0}],
+                [{"x": 7.7, "z": 0.0}, {"x": 8.0, "z": 0.0}, {"x": 8.0, "z": 6.0}, {"x": 7.7, "z": 6.0}],
+                [{"x": 3.85, "z": 0.0}, {"x": 4.15, "z": 0.0}, {"x": 4.15, "z": 6.0}, {"x": 3.85, "z": 6.0}],
+            ],
+            "walls": [],
+            "rooms": [
+                {
+                    "id": 1,
+                    "label": "起火西室",
+                    "area": 18.0,
+                    "centroid": {"x": 2.0, "z": 3.0},
+                    "polygon": [{"x": 0.3, "z": 0.3}, {"x": 3.85, "z": 0.3}, {"x": 3.85, "z": 5.7}, {"x": 0.3, "z": 5.7}],
+                    "doorIds": ["D_MID"],
+                },
+                {
+                    "id": 2,
+                    "label": "安全东室",
+                    "area": 18.0,
+                    "centroid": {"x": 6.0, "z": 3.0},
+                    "polygon": [{"x": 4.15, "z": 0.3}, {"x": 7.7, "z": 0.3}, {"x": 7.7, "z": 5.7}, {"x": 4.15, "z": 5.7}],
+                    "doorIds": ["D_MID", "D_EXIT"],
+                },
+            ],
+            "doors": [
+                {
+                    "id": "D_MID",
+                    "x": 4.0,
+                    "z": 3.0,
+                    "width": 1.0,
+                    "height": 2.1,
+                    "rotationY": 1.5707963,
+                    "doorRole": "room_door",
+                    "doorMaterial": "wood",
+                    "fireRatingSeconds": 3.0,
+                    "isExit": False,
+                    "disabled": True,
+                    "status": "disabled",
+                },
+                {
+                    "id": "D_EXIT",
+                    "x": 6.0,
+                    "z": 0.15,
+                    "width": 1.2,
+                    "height": 2.1,
+                    "rotationY": 0.0,
+                    "doorRole": "building_exit",
+                    "doorMaterial": "fire_door",
+                    "fireRatingSeconds": 50.0,
+                    "isExit": True,
+                    "status": "confirmed",
+                },
+            ],
+            "windows": [],
+            "stairs": [],
+            "elevators": [],
+        }
+
+        res = run_evacuation_simulation(
+            two_room_plan,
+            fire_x=3.3,
+            fire_z=3.0,
+            intensity="猛烈",
+            total_people=0,
+            manual_occupants=[{"id": "P_EAST", "x": 7.4, "z": 5.4, "profile": "slow"}],
+            max_seconds=30.0,
+        )
+        # Before door burns through (~t <= 2.5s), zero fire/smoke may bleed across solid wall into east room (x >= 4.25)
+        early_frames = [f for f in res["frames"] if f["t"] <= 2.5]
+        self.assertGreater(len(early_frames), 0)
+        for frame in early_frames:
+            self.assertFalse(
+                any(fx >= 4.25 for fx, _fz, _lv in frame["fireCells"]),
+                f"Fire bled through wall/closed door at t={frame['t']}!",
+            )
+            self.assertFalse(
+                any(sx >= 4.25 for sx, _sz, _lv in frame["smokeCells"]),
+                f"Smoke bled through wall/closed door at t={frame['t']}!",
+            )
+
+        # Verify wooden door burns through and spills smoke/fire into east room
+        self.assertGreaterEqual(res["burnedThroughDoorCount"], 1)
+        self.assertTrue(any(ev["kind"] == "burn_through" for ev in res["events"]))
+        self.assertGreater(len(res["frames"][0].get("flowVectors") or []), 0)
+        last_frame = res["frames"][-1]
+        self.assertTrue(
+            any(fx >= 4.25 for fx, _fz, _lv in last_frame["fireCells"])
+            or any(sx >= 4.25 for sx, _sz, _lv in last_frame["smokeCells"])
+        )
+
+    def test_combustible_zone_obstacle_ignition_and_fed_telemetry(self) -> None:
+        plan = _make_single_room_with_door_and_window()
+        combustibles = [
+            {
+                "id": "C1",
+                "tag": "sofa_bed",
+                "label": "布艺沙发",
+                "x": 2.5,
+                "z": 3.0,
+                "width": 1.6,
+                "depth": 1.0,
+                "isObstacle": True,
+                "fireBoost": 1.8,
+                "smokeBoost": 1.9,
+            }
+        ]
+        env = PlanSimulationEnvironment(plan, combustibles=combustibles)
+        cx, cz = env.world_to_grid(2.5, 3.0)
+        self.assertFalse(env.passable_mask[cz, cx], "Obstacle combustible should block walking cells")
+        self.assertTrue(env.fluid_passable_mask[cz, cx], "Fire fluid should burn through combustible cells")
+
+        res = run_evacuation_simulation(
+            plan,
+            combustibles=combustibles,
+            fire_x=2.2,
+            fire_z=3.0,
+            intensity="中等",
+            total_people=0,
+            manual_occupants=[{"id": "P_SMOKE", "x": 5.8, "z": 3.8, "profile": "slow"}],
+            max_seconds=45.0,
+        )
+        self.assertGreaterEqual(res["ignitedZoneCount"], 1)
+        self.assertTrue(any(ev["kind"] == "combustible" for ev in res["events"]))
+        self.assertIn("maxFedPct", res)
+        self.assertEqual(len(res["frames"][0]["agents"][0]), 6)
 
 
 if __name__ == "__main__":

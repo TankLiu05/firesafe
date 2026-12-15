@@ -1,31 +1,53 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { PlanData, PlanDoorElement, PlanPoint, PlanWindowElement } from '../types/building-model'
+import type {
+  CombustibleTag,
+  PlanCombustibleZone,
+  PlanData,
+  PlanDoorElement,
+  PlanPoint,
+  PlanWindowElement,
+} from '../types/building-model'
 import type { SimFrame, SimOccupantItem } from '../services/simulation-api'
+import { getCombustiblePreset } from '../utils/combustible-tags'
 
-export type SimToolMode = 'fire' | 'add-person' | 'toggle-portal' | 'pan'
+export type SimToolMode = 'fire' | 'add-person' | 'toggle-portal' | 'draw-combustible' | 'pan'
 export type CrowdRenderMode = 'agents' | 'flow-density' | 'hybrid'
 
 const props = withDefaults(defineProps<{
   plan: PlanData | null
   fireOrigin: PlanPoint | null
   occupants: SimOccupantItem[]
+  combustibles?: PlanCombustibleZone[]
   toolMode?: SimToolMode
+  drawCombustibleTag?: CombustibleTag
   crowdRenderMode?: CrowdRenderMode
   blockedDoorIds?: string[]
   escapableWindowIds?: string[]
   currentFrame?: SimFrame | null
+  nextFrame?: SimFrame | null
+  interpAlpha?: number
+  frames?: SimFrame[]
+  currentFrameIndex?: number
+  selectedAgentId?: string | null
   flowVectors?: Array<[number, number, number, number]>
   densityHotspots?: Array<[number, number, number]>
   cellSize?: number
   showSmoke?: boolean
   isRunning?: boolean
 }>(), {
+  combustibles: () => [],
   toolMode: 'fire',
+  drawCombustibleTag: 'sofa_bed',
   crowdRenderMode: 'hybrid',
   blockedDoorIds: () => [],
   escapableWindowIds: () => [],
   currentFrame: null,
+  nextFrame: null,
+  interpAlpha: 0,
+  frames: () => [],
+  currentFrameIndex: 0,
+  selectedAgentId: null,
   flowVectors: () => [],
   densityHotspots: () => [],
   cellSize: 0.25,
@@ -39,6 +61,9 @@ const emit = defineEmits<{
   (event: 'remove-person', occupantId: string): void
   (event: 'toggle-door', doorId: string): void
   (event: 'toggle-window', windowId: string): void
+  (event: 'select-agent', agentId: string | null): void
+  (event: 'add-combustible', payload: { x: number; z: number; width: number; depth: number; tag: CombustibleTag }): void
+  (event: 'remove-combustible', zoneId: string): void
   (event: 'hover', point: PlanPoint | null): void
   (event: 'zoom-change', percent: number): void
 }>()
@@ -245,16 +270,43 @@ const draw = (): void => {
     })
   }
 
-  if ((props.crowdRenderMode === 'flow-density' || props.crowdRenderMode === 'hybrid') && props.flowVectors.length) {
+  const frame = props.currentFrame
+  const activeFlowVectors = frame?.flowVectors?.length ? frame.flowVectors : props.flowVectors
+  if ((props.crowdRenderMode === 'flow-density' || props.crowdRenderMode === 'hybrid') && activeFlowVectors.length) {
     const arrowColor = props.crowdRenderMode === 'flow-density' ? 'rgba(52, 211, 153, 0.85)' : 'rgba(52, 211, 153, 0.42)'
-    props.flowVectors.forEach(([wx, wz, vx, vz]) => {
+    activeFlowVectors.forEach(([wx, wz, vx, vz]) => {
       const [sx, sy] = toScreen({ x: wx, z: wz })
       drawArrow(sx, sy, vx, vz, arrowColor, Math.min(18, Math.max(10, scale * 0.55)))
     })
   }
 
-  // 3. Smoke & Flame expansion layers (geodesic constrained by walls)
-  const frame = props.currentFrame
+  // 2b. Furniture / Combustible Zones
+  const ignitedSet = new Set(frame?.ignitedZones ?? [])
+  const zoneList = props.combustibles.length ? props.combustibles : (p.combustibles ?? [])
+  zoneList.forEach((zone) => {
+    const preset = getCombustiblePreset(zone.tag)
+    const isIgnited = ignitedSet.has(zone.id)
+    drawBox(
+      zone.x,
+      zone.z,
+      zone.width,
+      zone.depth,
+      0,
+      isIgnited ? 'rgba(239, 68, 68, 0.42)' : preset.fillAlpha,
+      isIgnited ? '#fca5a5' : preset.color,
+      isIgnited ? 2.0 : 1.1,
+    )
+    if (scale >= 12 || isIgnited) {
+      const [zx, zy] = toScreen({ x: zone.x, z: zone.z })
+      ctx!.font = '600 9px system-ui, sans-serif'
+      ctx!.textAlign = 'center'
+      ctx!.fillStyle = isIgnited ? '#fecaca' : '#e2e8f0'
+      ctx!.fillText(isIgnited ? `${zone.id} 燃` : zone.label, zx, zy + 3)
+      ctx!.textAlign = 'left'
+    }
+  })
+
+  // 3. Smoke & Flame expansion layers (strictly constrained by walls)
   if (frame) {
     const radiusPx = Math.max(6, props.cellSize * scale * 1.45)
     if (props.showSmoke && frame.smokeCells.length) {
@@ -405,22 +457,58 @@ const draw = (): void => {
     }
   })
 
-  // 7. Doors (with exit highlight & blocked indicator)
+  // 7. Doors (with exit highlight, burning status, burn-through & congestion halo)
+  const burningMap = new Map((frame?.burningDoors ?? []).map((b) => [b.id, b]))
   p.doors.forEach((door) => {
     const role = door.doorRole ?? (door.isExit ? 'building_exit' : 'room_door')
+    const burnInfo = burningMap.get(door.id)
     const isBlocked = blockedDoorSet.value.has(door.id) || role === 'elevator_door' || Boolean(door.disabled) || door.status === 'disabled'
+    const isBurning = Boolean(burnInfo)
     let fill = '#60a5fa'
     let stroke = '#bfdbfe'
-    if (isBlocked) {
+    if (burnInfo?.burnedThrough) {
+      fill = '#991b1b'
+      stroke = '#fca5a5'
+    } else if (isBurning) {
+      fill = '#f97316'
+      stroke = '#fef08a'
+    } else if (isBlocked) {
       fill = '#dc2626'
       stroke = '#fecaca'
     } else if (door.isExit) {
       fill = '#10b981'
       stroke = '#a7f3d0'
     }
-    drawBox(door.x, door.z, door.width, 0.24, door.rotationY, fill, stroke, 1.2)
+    drawBox(door.x, door.z, door.width, 0.24, door.rotationY, fill, stroke, isBurning ? 1.8 : 1.2)
     const [sx, sy] = toScreen({ x: door.x, z: door.z })
-    if (isBlocked) {
+
+    // Queue congestion halo around active exit doors when >= 3 agents crowd nearby
+    if (door.isExit && !isBlocked && !isBurning && frame) {
+      const queuedNear = frame.agents.filter(
+        ([, ax, az, st]) => st !== 3 && st !== 4 && Math.hypot(ax - door.x, az - door.z) <= 1.45,
+      ).length
+      if (queuedNear >= 3) {
+        ctx!.save()
+        ctx!.strokeStyle = 'rgba(251, 191, 36, 0.72)'
+        ctx!.fillStyle = 'rgba(251, 191, 36, 0.14)'
+        ctx!.lineWidth = 1.6
+        ctx!.beginPath()
+        ctx!.arc(sx, sy, Math.max(14, scale * 0.8), 0, Math.PI * 2)
+        ctx!.fill()
+        ctx!.stroke()
+        ctx!.restore()
+      }
+    }
+
+    if (isBurning && burnInfo) {
+      ctx!.save()
+      ctx!.strokeStyle = burnInfo.burnedThrough ? '#ef4444' : '#fde047'
+      ctx!.lineWidth = 2.2
+      ctx!.beginPath()
+      ctx!.arc(sx, sy, 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, burnInfo.progress))
+      ctx!.stroke()
+      ctx!.restore()
+    } else if (isBlocked) {
       ctx!.strokeStyle = '#fef2f2'
       ctx!.lineWidth = 1.6
       ctx!.beginPath()
@@ -428,11 +516,18 @@ const draw = (): void => {
       ctx!.moveTo(sx + 5, sy - 5); ctx!.lineTo(sx - 5, sy + 5)
       ctx!.stroke()
     }
-    if (scale >= 14 && (door.isExit || isBlocked)) {
-      ctx!.fillStyle = isBlocked ? '#fecaca' : '#6ee7b7'
+    if (scale >= 14 && (door.isExit || isBlocked || isBurning)) {
+      ctx!.fillStyle = burnInfo?.burnedThrough ? '#fca5a5' : isBurning ? '#fde047' : isBlocked ? '#fecaca' : '#6ee7b7'
       ctx!.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace'
       ctx!.textAlign = 'center'
-      ctx!.fillText(isBlocked ? `${door.id} 封` : `${door.id} 出口`, sx, sy - 8)
+      const tag = burnInfo?.burnedThrough
+        ? `${door.id} 烧穿`
+        : isBurning
+          ? `${door.id} 燃${Math.round((burnInfo?.progress ?? 0) * 100)}%`
+          : isBlocked
+            ? `${door.id} 封`
+            : `${door.id} 出口`
+      ctx!.fillText(tag, sx, sy - 10)
       ctx!.textAlign = 'left'
     }
   })
@@ -450,19 +545,76 @@ const draw = (): void => {
     ctx.textAlign = 'left'
   }
 
-  // 9. Occupants (live frame agents OR initial pre-run setup)
+  // 8b. Selected agent breadcrumb trail across previous frames
+  if (props.selectedAgentId && props.frames.length) {
+    const endIdx = Math.min(props.frames.length - 1, Math.max(0, props.currentFrameIndex))
+    const trailPts: Array<[number, number]> = []
+    for (let i = 0; i <= endIdx; i++) {
+      const found = props.frames[i]?.agents.find(([aid]) => aid === props.selectedAgentId)
+      if (found) {
+        trailPts.push(toScreen({ x: found[1], z: found[2] }))
+      }
+    }
+    if (trailPts.length >= 2) {
+      ctx!.save()
+      ctx!.strokeStyle = '#38bdf8'
+      ctx!.lineWidth = 2
+      ctx!.setLineDash([4, 3])
+      ctx!.beginPath()
+      trailPts.forEach(([tx, ty], i) => {
+        if (i === 0) ctx!.moveTo(tx, ty)
+        else ctx!.lineTo(tx, ty)
+      })
+      ctx!.stroke()
+      ctx!.restore()
+    }
+  }
+
+  // 9. Occupants (60fps interpolated live frame agents OR initial pre-run setup)
   if (props.crowdRenderMode !== 'flow-density') {
     const r = Math.max(3.5, Math.min(6.5, scale * 0.19))
     if (frame) {
-      frame.agents.forEach(([, wx, wz, state]) => {
+      const nextMap = new Map((props.nextFrame?.agents ?? []).map((a) => [a[0], a]))
+      const alpha = Math.max(0, Math.min(1, props.interpAlpha))
+      frame.agents.forEach(([aid, wx, wz, state, fedPct = 0, breakPct = 0]) => {
         if (state === 3) return // evacuated
-        const [sx, sy] = toScreen({ x: wx, z: wz })
+        const nextTuple = nextMap.get(aid)
+        let drawX = wx
+        let drawZ = wz
+        let dirX = 0
+        let dirZ = 0
+        if (nextTuple && nextTuple[3] !== 3 && alpha > 0) {
+          drawX = wx + (nextTuple[1] - wx) * alpha
+          drawZ = wz + (nextTuple[2] - wz) * alpha
+        }
+        if (nextTuple) {
+          const ddx = nextTuple[1] - wx
+          const ddz = nextTuple[2] - wz
+          const norm = Math.hypot(ddx, ddz)
+          if (norm > 0.04) {
+            dirX = ddx / norm
+            dirZ = ddz / norm
+          }
+        }
+
+        const [sx, sy] = toScreen({ x: drawX, z: drawZ })
+        const isSelected = aid === props.selectedAgentId
         let fill = '#38bdf8' // waiting
         let ring = '#e0f2fe'
         if (state === 1) { fill = '#2dd4bf'; ring = '#ccfbf1' }
         else if (state === 2) { fill = '#fbbf24'; ring = '#fef3c7' }
         else if (state === 5) { fill = '#fb923c'; ring = '#ffedd5' }
         else if (state === 4) { fill = '#ef4444'; ring = '#fee2e2' }
+        if (fedPct >= 45 && state !== 4) ring = '#f87171'
+
+        if (isSelected) {
+          ctx!.strokeStyle = '#facc15'
+          ctx!.lineWidth = 2
+          ctx!.beginPath()
+          ctx!.arc(sx, sy, r + 4.5, 0, Math.PI * 2)
+          ctx!.stroke()
+        }
+
         ctx!.fillStyle = fill
         ctx!.strokeStyle = ring
         ctx!.lineWidth = 1.2
@@ -470,6 +622,25 @@ const draw = (): void => {
         ctx!.arc(sx, sy, r, 0, Math.PI * 2)
         ctx!.fill()
         ctx!.stroke()
+
+        // Break-window circular progress ring
+        if (state === 5 && breakPct > 0) {
+          ctx!.strokeStyle = '#fff7ed'
+          ctx!.lineWidth = 2.2
+          ctx!.beginPath()
+          ctx!.arc(sx, sy, r + 3.2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (breakPct / 100))
+          ctx!.stroke()
+        }
+
+        // Direction chevron for moving occupants
+        if ((state === 1 || state === 2) && (Math.abs(dirX) + Math.abs(dirZ) > 0.1) && r >= 4) {
+          const tipX = sx + dirX * (r + 3.5)
+          const tipY = sy + dirZ * (r + 3.5)
+          ctx!.fillStyle = ring
+          ctx!.beginPath()
+          ctx!.arc(tipX, tipY, 1.5, 0, Math.PI * 2)
+          ctx!.fill()
+        }
       })
     } else {
       props.occupants.forEach((occ) => {
@@ -521,11 +692,53 @@ const draw = (): void => {
     ctx.fillStyle = '#fef2f2'
     ctx.fillText(tag, fx - tw / 2, fy - 15.5)
   }
+
+  // 11. Live rubber-band box preview when drawing quick combustible zone
+  if (drawingBox && drawStartWorld && drawCurrentWorld && props.toolMode === 'draw-combustible') {
+    const preset = getCombustiblePreset(props.drawCombustibleTag)
+    const cx = (drawStartWorld.x + drawCurrentWorld.x) / 2
+    const cz = (drawStartWorld.z + drawCurrentWorld.z) / 2
+    const bw = Math.abs(drawCurrentWorld.x - drawStartWorld.x)
+    const bd = Math.abs(drawCurrentWorld.z - drawStartWorld.z)
+    if (bw > 0.05 && bd > 0.05) {
+      ctx.save()
+      ctx.setLineDash([5, 4])
+      drawBox(cx, cz, bw, bd, 0, preset.fillAlpha, preset.color, 2)
+      ctx.restore()
+    }
+  }
 }
+
+let drawingBox = false
+let drawStartWorld: PlanPoint | null = null
+let drawCurrentWorld: PlanPoint | null = null
 
 const handleCanvasClick = (world: PlanPoint, isRightClick = false): void => {
   const p = props.plan
   if (!p) return
+
+  if (props.toolMode === 'draw-combustible' && isRightClick) {
+    const list = props.combustibles.length ? props.combustibles : (p.combustibles ?? [])
+    const hit = list.find((z) => Math.abs(world.x - z.x) <= z.width / 2 + 0.15 && Math.abs(world.z - z.z) <= z.depth / 2 + 0.15)
+    if (hit) emit('remove-combustible', hit.id)
+    return
+  }
+
+  if (props.toolMode === 'pan' && !isRightClick && props.currentFrame) {
+    const hitRadius = Math.max(0.55, 14 / Math.max(scale, 1))
+    let bestId: string | null = null
+    let bestD = Infinity
+    for (const [aid, ax, az, state] of props.currentFrame.agents) {
+      if (state === 3) continue
+      const d = Math.hypot(ax - world.x, az - world.z)
+      if (d <= hitRadius && d < bestD) {
+        bestD = d
+        bestId = aid
+      }
+    }
+    emit('select-agent', bestId)
+    return
+  }
 
   if (isRightClick || props.toolMode === 'add-person') {
     // Click near an existing person to remove, otherwise add (when left click in add-person mode)
@@ -586,6 +799,17 @@ const handleCanvasClick = (world: PlanPoint, isRightClick = false): void => {
 }
 
 const onPointerDown = (event: PointerEvent): void => {
+  if (props.toolMode === 'draw-combustible' && event.button === 0 && canvas.value) {
+    const rect = canvas.value.getBoundingClientRect()
+    const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
+    if (world) {
+      drawingBox = true
+      drawStartWorld = world
+      drawCurrentWorld = world
+      canvas.value.setPointerCapture(event.pointerId)
+      return
+    }
+  }
   if (event.button !== 0) return
   dragging = true
   dragMoved = false
@@ -597,6 +821,13 @@ const onPointerMove = (event: PointerEvent): void => {
   const el = canvas.value
   if (!el) return
   const rect = el.getBoundingClientRect()
+  const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
+  if (drawingBox && world) {
+    drawCurrentWorld = world
+    emit('hover', world)
+    draw()
+    return
+  }
   if (dragging) {
     const dx = event.clientX - dragStart.x
     const dy = event.clientY - dragStart.y
@@ -608,11 +839,25 @@ const onPointerMove = (event: PointerEvent): void => {
     }
     return
   }
-  const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
   emit('hover', world)
 }
 
 const onPointerUp = (event: PointerEvent): void => {
+  if (drawingBox && drawStartWorld && drawCurrentWorld) {
+    const bw = Math.abs(drawCurrentWorld.x - drawStartWorld.x)
+    const bd = Math.abs(drawCurrentWorld.z - drawStartWorld.z)
+    const cx = (drawStartWorld.x + drawCurrentWorld.x) / 2
+    const cz = (drawStartWorld.z + drawCurrentWorld.z) / 2
+    drawingBox = false
+    drawStartWorld = null
+    drawCurrentWorld = null
+    canvas.value?.releasePointerCapture(event.pointerId)
+    if (bw >= 0.35 && bd >= 0.35) {
+      emit('add-combustible', { x: cx, z: cz, width: bw, depth: bd, tag: props.drawCombustibleTag })
+    }
+    draw()
+    return
+  }
   if (dragging && !dragMoved && canvas.value) {
     const rect = canvas.value.getBoundingClientRect()
     const world = screenToWorld(event.clientX - rect.left, event.clientY - rect.top)
@@ -665,7 +910,11 @@ watch(
   () => [
     props.fireOrigin,
     props.occupants,
+    props.combustibles,
     props.currentFrame,
+    props.nextFrame,
+    props.interpAlpha,
+    props.selectedAgentId,
     props.crowdRenderMode,
     props.blockedDoorIds,
     props.escapableWindowIds,
@@ -707,6 +956,7 @@ onBeforeUnmount(() => {
 .sim-canvas-host { width: 100%; height: 100%; position: relative; overflow: hidden; }
 .sim-canvas-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .sim-canvas-host.cursor-fire canvas { cursor: crosshair; }
+.sim-canvas-host.cursor-draw-combustible canvas { cursor: crosshair; }
 .sim-canvas-host.cursor-add-person canvas { cursor: cell; }
 .sim-canvas-host.cursor-toggle-portal canvas { cursor: pointer; }
 .sim-canvas-host.cursor-pan canvas { cursor: grab; }

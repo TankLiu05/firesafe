@@ -48,7 +48,11 @@ def create_occupant_layout(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     plan_data = _resolve_plan(db, payload.plan, payload.building_id, payload.floor_index)
-    env = PlanSimulationEnvironment(plan_data, furniture=payload.furniture)
+    env = PlanSimulationEnvironment(
+        plan_data,
+        furniture=payload.furniture,
+        combustibles=payload.combustibles,
+    )
     fire_origin = (
         (payload.fire_x, payload.fire_z)
         if payload.fire_x is not None and payload.fire_z is not None
@@ -82,6 +86,7 @@ def run_simulation(
         seed=payload.seed,
         slow_ratio=payload.slow_ratio,
         furniture=payload.furniture,
+        combustibles=payload.combustibles,
         occupants_override=override,
         manual_occupants=manual,
         blocked_door_ids=payload.blocked_door_ids,
