@@ -31,7 +31,7 @@ VALID_DOOR_ROLES: set[str] = {
     "elevator_door",
     "passage",
 }
-VALID_REVIEW_STATUSES: set[str] = {"auto", "confirmed", "modified"}
+VALID_REVIEW_STATUSES: set[str] = {"auto", "confirmed", "modified", "disabled"}
 
 
 def _safe_float(value: Any, default: float = 0.0) -> float:
@@ -214,7 +214,11 @@ def upsert_building_plan(
 
         door_role = _normalize_role(door.get("doorRole"), "room_door")
         auto_role = _normalize_role(door.get("autoRole"), door_role)
-        is_exit = bool(door.get("isExit", door_role in ("stair_exit", "building_exit")))
+        status_val = _normalize_status(door.get("status"), "auto")
+        is_disabled = bool(door.get("disabled", False)) or status_val == "disabled"
+        is_exit = False if (is_disabled or door_role == "elevator_door") else bool(
+            door.get("isExit", door_role in ("stair_exit", "building_exit"))
+        )
         connected_rooms = [
             int(rid) for rid in (door.get("connectedRoomIds") or []) if _safe_int(rid) is not None
         ]
@@ -230,9 +234,9 @@ def upsert_building_plan(
                 door_role=door_role,
                 auto_role=auto_role,
                 is_exit=is_exit,
-                usable_for_evacuation=(door_role != "elevator_door"),
+                usable_for_evacuation=(not is_disabled and door_role != "elevator_door"),
                 door_motion=str(door.get("doorMotion") or "unknown")[:24],
-                status=_normalize_status(door.get("status"), "auto"),
+                status=("disabled" if is_disabled else status_val),
                 primary_room_code=_safe_int(door.get("primaryRoomId")),
                 connected_room_codes_json=connected_rooms,
                 stair_code=(str(door.get("stairId"))[:32] if door.get("stairId") else None),
@@ -337,13 +341,24 @@ def patch_plan_door(
         door_row.usable_for_evacuation = payload.doorRole != "elevator_door"
         if payload.isExit is None:
             door_row.is_exit = payload.doorRole in ("stair_exit", "building_exit")
-    if payload.isExit is not None:
+        if payload.doorRole == "elevator_door":
+            door_row.is_exit = False
+    if payload.isExit is not None and door_row.door_role != "elevator_door":
         door_row.is_exit = payload.isExit
     if payload.reviewNote is not None:
         cleaned_note = payload.reviewNote.strip()
         door_row.review_note = cleaned_note[:255] if cleaned_note else None
-    if payload.status is not None:
+
+    if payload.disabled is True or payload.status == "disabled":
+        door_row.status = "disabled"
+        door_row.is_exit = False
+        door_row.usable_for_evacuation = False
+    elif payload.disabled is False:
+        door_row.usable_for_evacuation = door_row.door_role != "elevator_door"
+        door_row.status = payload.status or ("modified" if door_row.door_role != door_row.auto_role else "confirmed")
+    elif payload.status is not None:
         door_row.status = payload.status
+        door_row.usable_for_evacuation = door_row.door_role != "elevator_door"
     elif payload.doorRole is not None or payload.isExit is not None or payload.reviewNote is not None:
         door_row.status = "modified" if door_row.door_role != door_row.auto_role else "confirmed"
 
@@ -356,6 +371,7 @@ def patch_plan_door(
             item["doorRole"] = door_row.door_role
             item["isExit"] = door_row.is_exit
             item["status"] = door_row.status
+            item["disabled"] = door_row.status == "disabled"
             if door_row.review_note is not None:
                 item["reviewNote"] = door_row.review_note
             else:

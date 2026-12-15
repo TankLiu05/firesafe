@@ -173,7 +173,8 @@ export interface PlanDoorElement {
   sourceHandle?: string | null
   wallHandle?: string | null
   wallMatch?: string | null
-  status: 'auto' | 'confirmed' | 'modified'
+  disabled?: boolean
+  status: 'auto' | 'confirmed' | 'modified' | 'disabled'
 }
 
 export interface PlanWindowElement {
@@ -184,6 +185,10 @@ export interface PlanWindowElement {
   height?: number
   sillHeight?: number
   rotationY: number
+  isExterior?: boolean
+  escapeEligible?: boolean
+  ineligibleReason?: string | null
+  usableForEscape?: boolean
   sourceHandle?: string | null
   wallHandle?: string | null
   wallMatch?: string | null
@@ -287,6 +292,7 @@ export interface PlanGraph {
 export interface PlanData {
   schema: 'firesafe-plan@1'
   unit: string
+  floorLevel?: number
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number }
   tolerance?: number
   walls: PlanWallElement[]

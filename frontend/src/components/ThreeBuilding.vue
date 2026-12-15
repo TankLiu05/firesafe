@@ -770,7 +770,10 @@ const rebuildContent = (): void => {
 
   if (props.model?.semantic) buildSemanticModel(props.model.semantic)
   else if (props.model) buildFlatModel(props.model)
-  else buildDemoScene()
+  else {
+    contentRoot = new THREE.Group()
+    scene.add(contentRoot)
+  }
   applyFloorState()
 }
 

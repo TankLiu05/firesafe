@@ -5,7 +5,6 @@ import {
   FileText, LoaderCircle, UploadCloud,
 } from 'lucide-vue-next'
 import 'dxf-vuer/style.css'
-import CadPlan from '../components/CadPlan.vue'
 import SectionTitle from '../components/SectionTitle.vue'
 import StepNav from '../components/StepNav.vue'
 import {
@@ -93,8 +92,8 @@ const savedTimeText = computed(() => {
 const resultItems = computed(() => {
   const stats = model.value?.stats
   if (!stats) return [
-    ['空间区域', '6', '个房间'], ['墙体线段', '24', '段'], ['门构件', '12', '樘'],
-    ['窗构件', '6', '扇'], ['消防设备', '60', '个节点'], ['安全出口', '4', '个'],
+    ['语义墙体', '0', '组'], ['门构件', '0', '樘'], ['窗构件', '0', '扇'],
+    ['封闭房间', '0', '个'], ['矢量线段', '0', '段'], ['文字标注', '0', '项'],
   ]
   const parsed = semantic.value
   const slidingCount = parsed?.doors.filter((door) => 'doorMotion' in door && door.doorMotion === 'sliding').length ?? 0
@@ -326,7 +325,7 @@ async function loadSample() {
 
       <div class="cad-column">
         <section class="panel cad-workbench">
-        <SectionTitle title="图纸解析工作台" :subtitle="model ? `${model.source.fileType.toUpperCase()} 图纸 · ${model.stats.segments} 条矢量线段` : '上传图纸后将在此处显示真实解析结果'" :tag="model ? '真实数据' : '演示图纸'">
+        <SectionTitle title="图纸解析工作台" :subtitle="model ? `${model.source.fileType.toUpperCase()} 图纸 · ${model.stats.segments} 条矢量线段` : '上传图纸后将在此处显示真实解析结果'" :tag="model ? '已解析' : '待导入'">
         </SectionTitle>
         <div ref="cadHost" class="cad-large" :class="{ 'dxf-preview-host': dxfData }">
           <DXFViewer
@@ -341,14 +340,18 @@ async function loadSample() {
           <svg v-else-if="model" class="pdf-vector-preview" :viewBox="`0 0 ${model.canvas.width} ${model.canvas.height}`" role="img" aria-label="已保存建筑矢量图纸预览">
             <path :d="previewPath" fill="none" />
           </svg>
-          <CadPlan v-else active-room="R103" />
+          <div v-else class="cad-empty-hint">
+            <UploadCloud :size="36" />
+            <b>等待上传建筑图纸</b>
+            <span>支持拖入 DXF 或矢量 PDF 文件到左侧上传区，解析后在此显示完整图层与结构视图</span>
+          </div>
           <div v-if="status === 'loading'" class="scan-beam" :style="{ top: `${Math.max(5, progress * .9)}%` }"></div>
         </div>
-        <div class="cad-statusbar"><span>{{ model ? `${model.canvas.width.toFixed(0)} × ${model.canvas.height.toFixed(0)} drawing-unit` : '示例坐标系' }}</span><span>{{ dxfData ? 'DXF WebGL' : model ? `${model.source.fileType.toUpperCase()} Vector` : '内置示例' }}</span><span><i></i>{{ model ? '解析数据已同步' : '等待上传图纸' }}</span></div>
+        <div class="cad-statusbar"><span>{{ model ? `${model.canvas.width.toFixed(0)} × ${model.canvas.height.toFixed(0)} drawing-unit` : '--' }}</span><span>{{ dxfData ? 'DXF WebGL' : model ? `${model.source.fileType.toUpperCase()} Vector` : '待导入' }}</span><span><i></i>{{ model ? '解析数据已同步' : '等待上传图纸' }}</span></div>
         </section>
 
         <section class="panel recognition-results">
-      <SectionTitle title="结构化识别结果" :subtitle="model ? '解析完成，可直接进入二维核对或三维模型生成' : '上传图纸后自动更新统计信息'" :tag="model ? '解析完成' : '演示数据'" />
+      <SectionTitle title="结构化识别结果" :subtitle="model ? '解析完成，可直接进入二维核对或三维模型生成' : '上传图纸后自动更新统计信息'" :tag="model ? '解析完成' : '待解析'" />
       <div class="result-stats">
         <div v-for="item in resultItems" :key="item[0]" :class="{ 'is-empty': item[1] === '0' }">
           <span class="result-check" aria-hidden="true"><Check :size="12" /></span>
@@ -389,6 +392,10 @@ async function loadSample() {
 
 <style scoped>
 .pdf-vector-preview path { stroke: #74d8f7; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.cad-empty-hint { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #94a3b8; text-align: center; padding: 24px; }
+.cad-empty-hint svg { color: #38bdf8; }
+.cad-empty-hint b { color: #e2e8f0; font-size: 14px; }
+.cad-empty-hint span { max-width: 360px; font-size: 12px; line-height: 1.6; }
 .calibration-card { margin: 0 14px 8px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 6px; background: #f8fafc; }
 .calibration-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .calibration-head span { color: #1e293b; font-size: 12px; font-weight: 600; }

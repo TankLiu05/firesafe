@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { BuildingModel, DoorRole, PlanData, PlanDoorElement, PlanPoint, PlanRoomElement } from '../types/building-model'
+import type { BuildingModel, DoorRole, PlanData, PlanDoorElement, PlanPoint, PlanRoomElement, PlanWindowElement } from '../types/building-model'
 import { isSemanticModelV2 } from '../types/building-model'
 
 const props = withDefaults(defineProps<{
@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
   showElevators?: boolean
   showStairs?: boolean
   selectedDoorId?: string | null
+  selectedWindowId?: string | null
   selectedRoomId?: number | null
 }>(), {
   model: null,
@@ -26,12 +27,14 @@ const props = withDefaults(defineProps<{
   showElevators: true,
   showStairs: true,
   selectedDoorId: null,
+  selectedWindowId: null,
   selectedRoomId: null,
 })
 
 const emit = defineEmits<{
   (event: 'hover', payload: PlanPoint | null): void
   (event: 'select-door', doorId: string | null): void
+  (event: 'select-window', windowId: string | null): void
   (event: 'select-room', roomId: number | null): void
   (event: 'zoom-change', percent: number): void
 }>()
@@ -235,6 +238,9 @@ const drawBox = (
 }
 
 const doorPalette = (door: PlanDoorElement): { fill: string; stroke: string; badge: string } => {
+  if (door.disabled || door.status === 'disabled') {
+    return { fill: '#cbd5e1', stroke: '#64748b', badge: '已停用' }
+  }
   const role: DoorRole = door.doorRole ?? (door.isExit ? 'building_exit' : 'room_door')
   if (role === 'stair_exit') return { fill: COLORS.stairExitFill, stroke: COLORS.stairExitStroke, badge: '楼梯出口' }
   if (role === 'building_exit') return { fill: COLORS.buildingExitFill, stroke: COLORS.buildingExitStroke, badge: '安全出口' }
@@ -363,9 +369,37 @@ const draw = (): void => {
   }
 
   if (props.showWindows) {
-    currentPlan.windows.forEach((window) => {
-      drawBox(window.x, window.z, window.width, 0.22, window.rotationY, 'rgba(125, 211, 252, 0.55)', '#0284c7')
-      drawBox(window.x, window.z, Math.max(0.1, window.width - 0.08), 0.04, window.rotationY, '#0284c7')
+    currentPlan.windows.forEach((win) => {
+      const isSelected = win.id === props.selectedWindowId
+      const escapable = Boolean(win.usableForEscape)
+      const [sx, sy] = toScreen({ x: win.x, z: win.z })
+      if (isSelected) {
+        ctx!.fillStyle = 'rgba(234, 88, 12, 0.16)'
+        ctx!.strokeStyle = '#ea580c'
+        ctx!.lineWidth = 2
+        ctx!.beginPath()
+        ctx!.arc(sx, sy, Math.max(15, (win.width * scale) * 0.68), 0, Math.PI * 2)
+        ctx!.fill()
+        ctx!.stroke()
+      }
+      const fill = escapable ? 'rgba(251, 146, 60, 0.72)' : 'rgba(125, 211, 252, 0.55)'
+      const stroke = isSelected ? '#c2410c' : escapable ? '#ea580c' : '#0284c7'
+      drawBox(win.x, win.z, win.width, escapable ? 0.28 : 0.22, win.rotationY, fill, stroke, isSelected ? 2 : 1.1)
+      drawBox(win.x, win.z, Math.max(0.1, win.width - 0.08), 0.05, win.rotationY, stroke)
+      if ((escapable || isSelected) && scale >= 12) {
+        ctx!.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace'
+        const label = escapable ? `${win.id} 破窗` : win.id
+        const textWidth = ctx!.measureText(label).width
+        ctx!.fillStyle = escapable ? 'rgba(255, 247, 237, 0.94)' : 'rgba(255, 255, 255, 0.9)'
+        ctx!.strokeStyle = escapable ? '#ea580c' : '#0284c7'
+        ctx!.lineWidth = 1
+        ctx!.beginPath()
+        ctx!.roundRect(sx - textWidth / 2 - 4, sy - 20, textWidth + 8, 14, 3)
+        ctx!.fill()
+        ctx!.stroke()
+        ctx!.fillStyle = escapable ? '#c2410c' : '#0369a1'
+        ctx!.fillText(label, sx - textWidth / 2, sy - 9.5)
+      }
     })
   }
 
@@ -539,19 +573,36 @@ const draw = (): void => {
   if (props.showDoors) {
     currentPlan.doors.forEach((door) => {
       const isSelected = door.id === props.selectedDoorId
+      const isDisabled = Boolean(door.disabled || door.status === 'disabled')
       const palette = doorPalette(door)
       const stroke = isSelected ? '#1d4ed8' : palette.stroke
       const lineW = isSelected ? 2.4 : 1.2
 
       if (isSelected) {
         const [sx, sy] = toScreen({ x: door.x, z: door.z })
-        ctx!.fillStyle = 'rgba(37, 99, 235, 0.16)'
-        ctx!.strokeStyle = '#2563eb'
+        ctx!.fillStyle = isDisabled ? 'rgba(100, 116, 139, 0.16)' : 'rgba(37, 99, 235, 0.16)'
+        ctx!.strokeStyle = isDisabled ? '#475569' : '#2563eb'
         ctx!.lineWidth = 2
         ctx!.beginPath()
         ctx!.arc(sx, sy, Math.max(16, (door.width * scale) * 0.72), 0, Math.PI * 2)
         ctx!.fill()
         ctx!.stroke()
+
+        if (door.stairId && !isDisabled) {
+          const targetStair = currentPlan.stairs?.find((s) => s.id === door.stairId)
+          if (targetStair) {
+            const [tx, ty] = toScreen({ x: targetStair.x, z: targetStair.z })
+            ctx!.save()
+            ctx!.setLineDash([4, 4])
+            ctx!.strokeStyle = '#059669'
+            ctx!.lineWidth = 1.6
+            ctx!.beginPath()
+            ctx!.moveTo(sx, sy)
+            ctx!.lineTo(tx, ty)
+            ctx!.stroke()
+            ctx!.restore()
+          }
+        }
       }
 
       if (door.doorMotion === 'sliding') {
@@ -561,12 +612,18 @@ const draw = (): void => {
         drawBox(door.x + nx, door.z + nz, door.width, 0.06, door.rotationY, palette.fill, stroke, lineW)
         drawBox(door.x - nx, door.z - nz, door.width, 0.06, door.rotationY, palette.fill, stroke, lineW)
       } else {
-        drawBox(door.x, door.z, door.width, 0.36, door.rotationY, palette.fill, stroke, lineW)
+        drawBox(door.x, door.z, door.width, 0.3, door.rotationY, palette.fill, stroke, lineW)
       }
 
-      // Reviewed status dot
       const [sx, sy] = toScreen({ x: door.x, z: door.z })
-      if (door.status === 'confirmed' || door.status === 'modified') {
+      if (isDisabled) {
+        ctx!.strokeStyle = '#475569'
+        ctx!.lineWidth = 1.7
+        ctx!.beginPath()
+        ctx!.moveTo(sx - 5, sy - 5); ctx!.lineTo(sx + 5, sy + 5)
+        ctx!.moveTo(sx + 5, sy - 5); ctx!.lineTo(sx - 5, sy + 5)
+        ctx!.stroke()
+      } else if (door.status === 'confirmed' || door.status === 'modified') {
         ctx!.fillStyle = door.status === 'modified' ? '#2563eb' : '#059669'
         ctx!.strokeStyle = '#ffffff'
         ctx!.lineWidth = 1.5
@@ -576,21 +633,21 @@ const draw = (): void => {
         ctx!.stroke()
       }
 
-      const showImportantTag = door.doorRole === 'stair_exit' || door.doorRole === 'building_exit' || isSelected
+      const showImportantTag = door.doorRole === 'stair_exit' || door.doorRole === 'building_exit' || isDisabled || isSelected
       if ((showImportantTag && scale >= 12) || scale >= 22) {
         const tag = showImportantTag ? `${door.id} ${palette.badge}` : `${door.id}`
         ctx!.font = showImportantTag ? '600 10px system-ui, sans-serif' : '500 10px ui-monospace, monospace'
         const textW = ctx!.measureText(tag).width
         const padX = 5
         const pillY = sy - 22
-        ctx!.fillStyle = isSelected ? '#eff6ff' : door.isExit ? '#ecfdf5' : 'rgba(255,255,255,0.9)'
-        ctx!.strokeStyle = isSelected ? '#2563eb' : palette.stroke
+        ctx!.fillStyle = isDisabled ? '#f1f5f9' : isSelected ? '#eff6ff' : door.isExit ? '#ecfdf5' : 'rgba(255,255,255,0.9)'
+        ctx!.strokeStyle = isDisabled ? '#64748b' : isSelected ? '#2563eb' : palette.stroke
         ctx!.lineWidth = 1
         ctx!.beginPath()
         ctx!.roundRect(sx - textW / 2 - padX, pillY, textW + padX * 2, 16, 4)
         ctx!.fill()
         ctx!.stroke()
-        ctx!.fillStyle = isSelected ? '#1d4ed8' : palette.stroke
+        ctx!.fillStyle = isDisabled ? '#475569' : isSelected ? '#1d4ed8' : palette.stroke
         ctx!.fillText(tag, sx - textW / 2, pillY + 11.5)
       }
     })
@@ -643,6 +700,23 @@ const hitTest = (world: PlanPoint): void => {
     }
     if (bestDoor) {
       emit('select-door', bestDoor.id)
+      return
+    }
+  }
+  if (props.showWindows) {
+    const threshold = Math.max(0.55, 16 / Math.max(scale, 1))
+    let bestWindow: PlanWindowElement | null = null
+    let bestDist = Infinity
+    for (const win of currentPlan.windows) {
+      const d = Math.hypot(win.x - world.x, win.z - world.z)
+      const reach = Math.max(win.width * 0.65, threshold)
+      if (d <= reach && d < bestDist) {
+        bestDist = d
+        bestWindow = win
+      }
+    }
+    if (bestWindow) {
+      emit('select-window', bestWindow.id)
       return
     }
   }
@@ -718,7 +792,7 @@ const onKeydown = (event: KeyboardEvent): void => {
   else if (event.key === '+' || event.key === '=') { event.preventDefault(); zoomIn() }
   else if (event.key === '-' || event.key === '_') { event.preventDefault(); zoomOut() }
   else if (event.key === '0') { event.preventDefault(); fitView() }
-  else if (event.key === 'Escape') { emit('select-door', null); emit('select-room', null) }
+  else if (event.key === 'Escape') { emit('select-door', null); emit('select-window', null); emit('select-room', null) }
 }
 
 const exportPng = (): void => {
@@ -734,7 +808,7 @@ watch(plan, () => fitView())
 watch(
   () => [
     props.showRaw, props.showWalls, props.showRooms, props.showDoors, props.showOpenings,
-    props.showWindows, props.showElevators, props.showStairs, props.selectedDoorId, props.selectedRoomId,
+    props.showWindows, props.showElevators, props.showStairs, props.selectedDoorId, props.selectedWindowId, props.selectedRoomId,
   ],
   () => draw(),
   { deep: true },

@@ -62,7 +62,7 @@ const nav = [
         <div class="topbar-actions">
           <div class="ai-status"><Sparkles :size="15" /><span>AI Engine</span><b>ONLINE</b></div>
           <button class="icon-button" aria-label="查看系统通知"><Bell :size="18" /><i></i></button>
-          <div class="operator"><div class="avatar"><UserRound :size="17" /></div><div><b>演示管理员</b><span>超级管理员</span></div></div>
+          <div class="operator"><div class="avatar"><UserRound :size="17" /></div><div><b>安全评估端</b><span>在线控制台</span></div></div>
         </div>
       </header>
       <div class="page-wrap">
@@ -70,7 +70,7 @@ const nav = [
           <Transition name="page" mode="out-in"><component :is="Component" /></Transition>
         </RouterView>
       </div>
-      <footer><span>FireSafe Digital Twin Platform v1.0.0</span><span>教学演示环境 · 数据均为模拟生成</span></footer>
+      <footer><span>FireSafe Digital Twin Platform v1.0.0</span><span>建筑消防二维解析与疏散仿真系统</span></footer>
     </main>
   </div>
 </template>

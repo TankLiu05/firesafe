@@ -474,13 +474,16 @@ body:has(.building-view) .main-area>footer { border-top-color: rgba(2,132,199,.1
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
 
 @media (min-width: 1025px) {
+  .main-area:has(.plan-view),
+  .main-area:has(.simulation-view) { height:100dvh; max-height:100dvh; overflow:hidden; }
   .page-wrap:has(> .blueprint-view),
   .page-wrap:has(> .plan-view),
-  .page-wrap:has(> .building-view) { height:calc(100dvh - 116px); min-height:0; overflow:hidden; display:flex; flex-direction:column; }
-  .blueprint-view,.plan-view,.building-view { flex:1; min-height:0; height:100%; padding:10px clamp(14px, 1.5vw, 24px) 12px; }
-  .blueprint-view .page-heading,.plan-view .page-heading,.building-view .page-heading { margin:0 0 10px; }
-  .blueprint-view .page-heading h2,.plan-view .page-heading h2,.building-view .page-heading h2 { margin:2px 0 2px; font-size:clamp(18px, 1.35vw, 22px); }
-  .blueprint-view .section-title,.plan-view .section-title,.building-view .section-title { min-height:48px; padding:10px 16px; }
+  .page-wrap:has(> .building-view),
+  .page-wrap:has(> .simulation-view) { flex:1 1 0; height:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+  .blueprint-view,.plan-view,.building-view,.simulation-view { flex:1 1 0; min-height:0; height:100%; overflow:hidden; padding:8px clamp(14px, 1.5vw, 24px) 10px; }
+  .blueprint-view .page-heading,.plan-view .page-heading,.building-view .page-heading,.simulation-view .page-heading { margin:0 0 8px; flex-shrink:0; }
+  .blueprint-view .page-heading h2,.plan-view .page-heading h2,.building-view .page-heading h2,.simulation-view .page-heading h2 { margin:2px 0 2px; font-size:clamp(18px, 1.35vw, 22px); }
+  .blueprint-view .section-title,.plan-view .section-title,.building-view .section-title,.simulation-view .section-title { min-height:44px; padding:8px 14px; }
   .upload-panel,.building-sidebar { height:100%; min-height:0; overflow-y:auto; }
   .cad-large { height:0; }
 }
@@ -502,7 +505,7 @@ body:has(.building-view) .main-area>footer { border-top-color: rgba(2,132,199,.1
   .cad-large { height:540px; }
 }
 @media (min-width: 1025px) and (max-height: 800px) {
-  .plan-stage { min-height:330px; }.cad-large { height:430px; }.model-stage { height:470px; }.sim-map { height:440px; }
+  .cad-large { height:430px; }.model-stage { height:470px; }.sim-map { height:440px; }
 }
 @media (max-width: 1180px) {
   .building-info { display:grid; grid-template-columns:minmax(260px,.9fr) minmax(0,2fr) minmax(210px,.8fr); align-items:center; gap:20px; }

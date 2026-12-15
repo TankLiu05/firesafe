@@ -17,7 +17,7 @@ import math
 from collections import defaultdict
 
 from shapely.geometry import LineString, Point, Polygon
-from shapely.ops import unary_union
+from shapely.ops import split, unary_union
 from shapely.strtree import STRtree
 
 
@@ -343,11 +343,33 @@ def build_plan(semantic: dict) -> dict:
         )
     try:
         merged_shape = unary_union(footprint_shapes)
-        polygons = [merged_shape] if isinstance(merged_shape, Polygon) else list(merged_shape.geoms)
+        pending = [merged_shape] if isinstance(merged_shape, Polygon) else list(merged_shape.geoms)
+        hole_free_polygons: list[Polygon] = []
+        guard = 0
+        while pending and guard < 512:
+            guard += 1
+            poly = pending.pop(0)
+            if not isinstance(poly, Polygon) or poly.is_empty:
+                continue
+            if not poly.interiors:
+                hole_free_polygons.append(poly)
+                continue
+            minx, minz, maxx, maxz = poly.bounds
+            hole_cx, hole_cz = Polygon(poly.interiors[0]).centroid.coords[0]
+            # Split across the hole centroid so every resulting polygon has no unrepresented interior holes.
+            cutter = LineString([(minx - 1.0, hole_cz), (maxx + 1.0, hole_cz)])
+            pieces = [g for g in split(poly, cutter).geoms if isinstance(g, Polygon)]
+            if len(pieces) <= 1:
+                cutter = LineString([(hole_cx, minz - 1.0), (hole_cx, maxz + 1.0)])
+                pieces = [g for g in split(poly, cutter).geoms if isinstance(g, Polygon)]
+            if len(pieces) > 1:
+                pending.extend(pieces)
+            else:
+                hole_free_polygons.append(poly)
+
         wall_polygons = [
             [{"x": _round(x), "z": _round(z)} for x, z in polygon.exterior.coords[:-1]]
-            for polygon in polygons
-            if isinstance(polygon, Polygon)
+            for polygon in hole_free_polygons
         ]
     except Exception as exc:  # pragma: no cover - defensive
         warnings.append(f"墙体轮廓合并失败：{exc}")
@@ -428,23 +450,63 @@ def build_plan(semantic: dict) -> dict:
         }
         for index, door in enumerate(doors)
     ]
-    window_elements = [
-        {
-            "id": f"WIN{index + 1}",
-            "x": _round(float(window["position"]["x"])),
-            "z": _round(float(window["position"]["z"])),
-            "width": _round(float(window["dimensions"]["width"])),
-            "height": _round(float(window["dimensions"]["height"])),
-            "sillHeight": _round(float(window.get("sillHeight", 0.9))),
-            "rotationY": _round(float(window["rotationY"])),
-            "sourceHandle": window.get("sourceHandle"),
-            "wallHandle": window.get("wallHandle"),
-            "wallMatch": window.get("wallMatch"),
-            "source": "auto",
-            "status": "auto",
-        }
-        for index, window in enumerate(windows)
-    ]
+    span_reach = max(
+        20.0,
+        float(bounds.get("maxX", 10.0)) - float(bounds.get("minX", 0.0)),
+        float(bounds.get("maxZ", 10.0)) - float(bounds.get("minZ", 0.0)),
+    ) + 2.0
+
+    def _window_escape_meta(window: dict) -> tuple[bool, bool, str | None]:
+        wx = float(window["position"]["x"])
+        wz = float(window["position"]["z"])
+        rot = float(window["rotationY"])
+        nx, nz = math.sin(rot), math.cos(rot)
+        width = float(window["dimensions"]["width"])
+        sill = float(window.get("sillHeight", 0.9))
+
+        # Cast rays outward along both normals; an exterior facade window has unobstructed view on >=1 side
+        def _side_clear(sign: float) -> bool:
+            ray = LineString([
+                (wx + sign * nx * 0.45, wz + sign * nz * 0.45),
+                (wx + sign * nx * span_reach, wz + sign * nz * span_reach),
+            ])
+            return not any(
+                wall_interiors[idx].intersects(ray)
+                for idx in footprint_index.query(ray, predicate="intersects")
+            )
+
+        is_exterior = _side_clear(1.0) or _side_clear(-1.0)
+        if not is_exterior:
+            return False, False, "室内隔断/采光窗，无法直通室外"
+        if width < 1.1:
+            return True, False, f"净宽不足 1.10m（当前 {width:.2f}m）"
+        if sill > 1.25:
+            return True, False, f"窗台过高（{sill:.2f}m > 1.25m）"
+        return True, True, None
+
+    window_elements = []
+    for index, window in enumerate(windows):
+        is_ext, eligible, reason = _window_escape_meta(window)
+        window_elements.append(
+            {
+                "id": f"WIN{index + 1}",
+                "x": _round(float(window["position"]["x"])),
+                "z": _round(float(window["position"]["z"])),
+                "width": _round(float(window["dimensions"]["width"])),
+                "height": _round(float(window["dimensions"]["height"])),
+                "sillHeight": _round(float(window.get("sillHeight", 0.9))),
+                "rotationY": _round(float(window["rotationY"])),
+                "isExterior": is_ext,
+                "escapeEligible": eligible,
+                "ineligibleReason": reason,
+                "usableForEscape": False,
+                "sourceHandle": window.get("sourceHandle"),
+                "wallHandle": window.get("wallHandle"),
+                "wallMatch": window.get("wallMatch"),
+                "source": "auto",
+                "status": "auto",
+            }
+        )
 
     elevator_elements = [
         {

@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 DoorRole = Literal["stair_exit", "room_door", "building_exit", "elevator_door", "passage"]
-DoorReviewStatus = Literal["auto", "confirmed", "modified"]
+DoorReviewStatus = Literal["auto", "confirmed", "modified", "disabled"]
 
 
 class HealthComponent(BaseModel):
@@ -53,6 +53,7 @@ class PlanDoorPatch(BaseModel):
     doorRole: DoorRole | None = None
     isExit: bool | None = None
     status: DoorReviewStatus | None = None
+    disabled: bool | None = None
     reviewNote: str | None = Field(default=None, max_length=255)
 
 
@@ -196,4 +197,44 @@ class BuildingExitsResponse(BaseModel):
     evacuation_stairs: list[EvacuationStairRead]
     forbidden_elevators: list[ForbiddenElevatorRead]
     rooms: list[RoomOriginRead]
+
+
+class OccupantPointInput(BaseModel):
+    id: str | None = None
+    x: float
+    z: float
+    profile: Literal["adult", "slow"] = "adult"
+    source: Literal["auto", "manual"] = "manual"
+
+
+class OccupantGenerateRequest(BaseModel):
+    building_id: int | None = None
+    floor_index: int = Field(default=1, ge=1)
+    plan: dict[str, Any] | None = None
+    furniture: list[dict[str, Any]] = Field(default_factory=list)
+    total_people: int = Field(default=24, ge=0, le=500)
+    seed: int = 42
+    slow_ratio: float = Field(default=0.18, ge=0.0, le=1.0)
+    fire_x: float | None = None
+    fire_z: float | None = None
+    manual_occupants: list[OccupantPointInput] = Field(default_factory=list)
+
+
+class SimulationRunRequest(BaseModel):
+    building_id: int | None = None
+    floor_index: int = Field(default=1, ge=1)
+    plan: dict[str, Any] | None = None
+    furniture: list[dict[str, Any]] = Field(default_factory=list)
+    fire_x: float
+    fire_z: float
+    intensity: Literal["较小", "中等", "猛烈"] = "中等"
+    total_people: int = Field(default=24, ge=0, le=500)
+    seed: int = 42
+    slow_ratio: float = Field(default=0.18, ge=0.0, le=1.0)
+    occupants_override: list[OccupantPointInput] | None = None
+    manual_occupants: list[OccupantPointInput] = Field(default_factory=list)
+    blocked_door_ids: list[str] = Field(default_factory=list)
+    escapable_window_ids: list[str] | None = None
+    max_seconds: float = Field(default=150.0, ge=15.0, le=360.0)
+
 
