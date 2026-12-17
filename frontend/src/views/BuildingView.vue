@@ -86,7 +86,7 @@ onBeforeUnmount(() => window.clearInterval(genTimer))
 
     <div v-else class="building-layout">
       <section class="panel model-panel">
-        <SectionTitle :title="modelTitle" tag="3D MODEL">
+        <SectionTitle :title="modelTitle" tag="三维模型">
           <div class="viewer-tools">
             <button aria-label="重置视角" title="重置视角" @click="resetView"><Rotate3D :size="16" /></button>
             <button aria-label="全屏查看" title="全屏查看" @click="toggleFullscreen"><Maximize2 :size="16" /></button>
@@ -134,10 +134,10 @@ onBeforeUnmount(() => window.clearInterval(genTimer))
             <span><Box :size="20" /></span>
             <div>
               <b>上传图纸模型构建完成</b>
-              <p>{{ model?.semantic ? `已按真实米制构建 ${semanticWallCount} 组墙体、${semanticDoorCount} 樘门、${semanticWindowCount} 扇窗${semanticElevatorCount ? `、${semanticElevatorCount} 部电梯井` : ''}${semanticStairCount ? `、${semanticStairCount} 部疏散楼梯` : ''}与 ${semanticRoomCount} 个房间，可直接进入 2D 推演。` : `已将 ${vectorCount} 条图纸矢量线转换为 Three.js 空间构件，可继续配置火灾场景。` }}</p>
+              <p>{{ model?.semantic ? `已按真实米制构建 ${semanticWallCount} 组墙体、${semanticDoorCount} 樘门、${semanticWindowCount} 扇窗${semanticElevatorCount ? `、${semanticElevatorCount} 部电梯井` : ''}${semanticStairCount ? `、${semanticStairCount} 部疏散楼梯` : ''}与 ${semanticRoomCount} 个房间，可直接进入三维模拟演练。` : `已将 ${vectorCount} 条图纸矢量线转换为三维空间构件，可继续配置火灾演练场景。` }}</p>
             </div>
           </div>
-          <RouterLink to="/simulation" class="primary-button">配置火灾推演 <ArrowRight :size="17" /></RouterLink>
+          <RouterLink to="/simulation-3d" class="primary-button">进入三维模拟演练 <ArrowRight :size="17" /></RouterLink>
         </section>
       </aside>
     </div>

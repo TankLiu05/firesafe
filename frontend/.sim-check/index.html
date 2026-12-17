@@ -1,0 +1,14 @@
+<style>body{margin:0;display:grid;grid-template-columns:1fr 1fr;background:#081825}section{height:580px;min-width:0}</style>
+<section id="a"></section><section id="b"></section>
+<script type="module">
+import { createApp,h,shallowRef } from 'vue'
+import Two from '../src/components/SimulationCanvas.vue'
+import Three from '../src/components/Simulation3DCanvas.vue'
+import sample from './sample.json'; const {semantic,frames}=sample
+const index=shallowRef(0)
+for(const [id,component] of [['a',Two],['b',Three]]) {
+ const props=id==='a'?{plan:semantic.plan,occupants:[]}:{model:{semantic},toolMode:'inspect'}
+ createApp({render(){let i=index.value;return h(component,{...props,currentFrame:frames[i],nextFrame:frames[i+1],interpAlpha:0.5,frames,currentFrameIndex:i,fireOrigin:{x:47,z:-27}})}}).mount('#'+id)
+}
+setTimeout(()=>{index.value=23},150)
+</script>

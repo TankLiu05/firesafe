@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ArrowDownToLine, ArrowRight, Award, CheckCircle2, Clock3, Flame, Gauge, Printer, ShieldCheck, Users } from 'lucide-vue-next'
 import SectionTitle from '../components/SectionTitle.vue'
 import StepNav from '../components/StepNav.vue'
-import { latestSimulationBuildingName, latestSimulationResult, latestSimulationTimestamp } from '../stores/simulation-result'
+import { latestSimulationBuildingName, latestSimulationMode, latestSimulationResult, latestSimulationTimestamp } from '../stores/simulation-result'
 
 const sim = computed(() => latestSimulationResult.value)
 const totalPeople = computed(() => sim.value?.totalPeople ?? 0)
@@ -129,7 +129,7 @@ const printReport = () => window.print()
         <StepNav />
         <h2>消防演练评估报告</h2>
         <p>
-          {{ sim ? `建筑「${latestSimulationBuildingName}」2D 实景推演结论（生成于 ${latestSimulationTimestamp}）` : '尚未完成实时 2D 推演，请先运行一次疏散模拟生成真实评估数据。' }}
+          {{ sim ? `建筑「${latestSimulationBuildingName}」${latestSimulationMode === '3d' ? '三维' : '二维'}实景推演结论（生成于 ${latestSimulationTimestamp}）` : '尚未完成火灾疏散推演，请先运行三维模拟演练或二维推演生成真实评估数据。' }}
         </p>
       </div>
       <div v-if="sim" class="report-actions">

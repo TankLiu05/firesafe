@@ -37,6 +37,7 @@ import {
   type SimRoomBreakdown,
   type SimulationRunResponse,
 } from '../services/simulation-api'
+import { advancePlayback, flowAt } from '../services/simulation-playback'
 import { cloudBuildingId, importedBuildingModel, importedFileName } from '../stores/cad-import'
 import { recordSimulationResult } from '../stores/simulation-result'
 import {
@@ -114,6 +115,7 @@ const frameIndex = computed(() => {
   if (!frames.value.length) return 0
   return Math.max(0, Math.min(frames.value.length - 1, Math.floor(playheadFloat.value)))
 })
+const currentFlow = computed(() => flowAt(frames.value, frameIndex.value, simResult.value?.flowVectors ?? []))
 const interpAlpha = computed(() => Math.max(0, Math.min(1, playheadFloat.value - frameIndex.value)))
 const currentFrame = computed(() => {
   if (!frames.value.length) return null
@@ -318,8 +320,7 @@ function startPlaybackLoop() {
     if (!lastRafTs) lastRafTs = now
     const dtSec = Math.min(0.1, (now - lastRafTs) / 1000)
     lastRafTs = now
-    // Backend records frames every 0.5 sim seconds
-    playheadFloat.value += (dtSec / 0.5) * speed.value
+    playheadFloat.value = advancePlayback(frames.value, playheadFloat.value, dtSec * speed.value)
     const maxIdx = Math.max(0, frames.value.length - 1)
     if (playheadFloat.value >= maxIdx) {
       playheadFloat.value = maxIdx
@@ -720,7 +721,7 @@ onBeforeUnmount(() => {
             :frames="frames"
             :current-frame-index="frameIndex"
             :selected-agent-id="selectedAgentId"
-            :flow-vectors="simResult?.flowVectors ?? []"
+            :flow-vectors="currentFlow"
             :density-hotspots="simResult?.densityHotspots ?? []"
             :cell-size="simResult?.cellSize ?? 0.25"
             :show-smoke="showSmoke"

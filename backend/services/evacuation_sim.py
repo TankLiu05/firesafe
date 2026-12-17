@@ -9,6 +9,20 @@ import time
 from typing import Any
 
 import numpy as np
+import shapely as geo
+from shapely.affinity import rotate
+
+from .evacuation_routing import Route, forecast, plan_route, routing_snapshot, shortest_distances
+
+BODY_RADIUS = 0.22
+SPACING = 2 * BODY_RADIUS + 0.001  # Leave room for coordinate rounding.
+CLEARANCE = BODY_RADIUS + 0.03  # Body radius and margin, in metres.
+
+
+def _box(x: float, z: float, width: float, depth: float, yaw: float):
+    rect = geo.box(x - width / 2, z - depth / 2, x + width / 2, z + depth / 2)
+    return rotate(rect, -yaw, origin=(x, z), use_radians=True)
+
 
 
 INTENSITY_PRESETS: dict[str, dict[str, float | str]] = {
@@ -93,6 +107,8 @@ class DoorPortal:
     width: float
     is_exit: bool
     blocked_by_user: bool
+    yaw: float = 0.0
+    portal_cells: set[tuple[int, int]] = field(default_factory=set)
     door_material: str = "wood"
     fire_rating_seconds: float = 14.0
     blocked_by_hazard: bool = False
@@ -148,14 +164,52 @@ class SimAgent:
     room_id: int | None
     state: int = AGENT_STATE_WAIT
     break_progress: float = 0.0
+    breaking_id: str | None = None
     exposure: float = 0.0
     fed: float = 0.0
-    aware_hazard: bool = False
     rerouted: bool = False
     evacuated_at: float | None = None
     exit_id: str | None = None
+    last_progress: float = 0
+    best_cost: float = math.inf
     vx: float = 0.0
     vz: float = 0.0
+
+
+class CrowdStep:
+    """Index starting positions. Earlier walkers reserve their whole linear movement."""
+    # Two maximum steps (0.345 m each) plus the required body separation.
+    bucket_size = 1.2
+
+    def __init__(self, agents: list[SimAgent]):
+        self.buckets: dict[tuple[int, int], list[tuple[SimAgent, float, float]]] = {}
+        for a in agents:
+            if a.state != AGENT_STATE_EVACUATED:
+                self.buckets.setdefault(self.key(a), []).append((a, a.x, a.z))
+
+    def key(self, a: SimAgent) -> tuple[int, int]:
+        return math.floor(a.x / self.bucket_size), math.floor(a.z / self.bucket_size)
+
+    def neighbors(self, a: SimAgent):
+        col, row = self.key(a)
+        for i in range(col - 1, col + 2):
+            for j in range(row - 1, row + 2):
+                for other, x, z in self.buckets.get((i, j), ()):
+                    if other is not a and math.hypot(a.x - x, a.z - z) <= self.bucket_size:
+                        yield a.x - x, a.z - z, other.x - x, other.z - z
+
+
+def _keeps_distance(neighbors, dx: float, dz: float, spacing: float) -> bool:
+    # Minimum separation over the entire interpolated step, including overtaking.
+    for x, z, ox, oz in neighbors:
+        vx, vz = dx - ox, dz - oz
+        approach = x * vx + z * vz
+        if approach >= 0:
+            continue
+        t = min(1.0, -approach / (vx * vx + vz * vz))
+        if (x + t * vx) ** 2 + (z + t * vz) ** 2 < spacing ** 2:
+            return False
+    return True
 
 
 class PlanSimulationEnvironment:
@@ -187,7 +241,7 @@ class PlanSimulationEnvironment:
 
         span_x = max(2.0, self.max_x - self.min_x)
         span_z = max(2.0, self.max_z - self.min_z)
-        self.cell_size = max(0.24, max(span_x, span_z) / 220.0)
+        self.cell_size = max(0.15, max(span_x, span_z) / 320.0)
         self.nx = max(12, int(math.ceil(span_x / self.cell_size)) + 1)
         self.ny = max(12, int(math.ceil(span_z / self.cell_size)) + 1)
 
@@ -276,55 +330,77 @@ class PlanSimulationEnvironment:
             self._rasterize_polygon(self.room_grid, poly, rid)
             self._rasterize_polygon(self.interior_mask, poly, True)
 
-        # 2. Walls (prefer per-edge wall polygons in "walls" and skip disabled walls)
+        walls, solids, openings = [], [], []
+        self.door_shapes = {}
+        self.closed_ids: set[str] = set()
+        self.grid_x = self.min_x + np.arange(self.nx)[None, :] * self.cell_size
+        self.grid_z = self.min_z + np.arange(self.ny)[:, None] * self.cell_size
+
+        # Reconstruct missing footprints per wall. Edited/disabled walls take
+        # precedence over the original graph, which may still contain old edges.
+        edges = {edge["id"]: edge for edge in (self.plan.get("graph") or {}).get("edges") or []
+                 if edge.get("id")}
         raw_walls = self.plan.get("walls") or []
-        has_wall_polygons = any(w.get("polygon") for w in raw_walls)
-        wall_items = [
-            w for w in raw_walls
-            if w.get("polygon") and not bool(w.get("disabled", False)) and w.get("status") != "disabled"
-        ]
-        if has_wall_polygons:
-            for wall in wall_items:
-                self._rasterize_polygon(self.wall_mask, list(wall["polygon"]), True)
-        else:
-            wall_polys = list(self.plan.get("wallPolygons") or [])
-            if wall_polys:
-                for poly in wall_polys:
-                    self._rasterize_polygon(self.wall_mask, list(poly or []), True)
-            else:
-                for edge in (self.plan.get("graph") or {}).get("edges") or []:
-                    s = edge.get("start") or {}
-                    e = edge.get("end") or {}
-                    sx, sz = _safe_float(s.get("x")), _safe_float(s.get("z"))
-                    ex, ez = _safe_float(e.get("x")), _safe_float(e.get("z"))
-                    length = math.hypot(ex - sx, ez - sz)
-                    if length > 0.05:
-                        rot = -math.atan2(ez - sz, ex - sx)
-                        for gx, gz in self._rasterize_box((sx + ex) / 2, (sz + ez) / 2, length, _safe_float(edge.get("thickness"), 0.24), rot):
-                            self.wall_mask[gz, gx] = True
+        disabled = False
+        for wall in raw_walls:
+            edge = edges.pop(wall.get("edgeId") or wall.get("id"), None)
+            if wall.get("disabled") or wall.get("status") == "disabled":
+                disabled = True
+                continue
+            polygon = wall.get("polygon") or []
+            if len(polygon) >= 3:
+                footprint = geo.Polygon([(pt["x"], pt["z"]) for pt in polygon]).buffer(0)
+                if not footprint.is_empty:
+                    walls.append(footprint)
+                    continue
+            axis = wall if wall.get("start") and wall.get("end") else edge
+            if axis:
+                edges[wall.get("id")] = {**axis, "thickness": wall.get("thickness", axis.get("thickness", 0.24))}
+
+        if not walls and not disabled:
+            for poly in self.plan.get("wallPolygons") or []:
+                if poly and len(poly) >= 3:
+                    walls.append(geo.Polygon([(pt["x"], pt["z"]) for pt in poly]).buffer(0))
+        for edge in edges.values():
+            if edge.get("disabled") or edge.get("status") == "disabled":
+                continue
+            start, end = edge.get("start"), edge.get("end")
+            if not start or not end:
+                continue
+            axis = geo.LineString([(start["x"], start["z"]), (end["x"], end["z"])])
+            if axis.length > 0.05:
+                thickness = max(0.02, _safe_float(edge.get("thickness"), 0.24))
+                walls.append(axis.buffer(thickness / 2, cap_style="flat"))
+
+        wall_geometry = geo.union_all(walls)
+        self.wall_mask |= self._geometry_mask(wall_geometry.buffer(self.cell_size / 2))
 
         # 2b. Windows form part of the solid exterior wall envelope during flood-fill
         # so outdoor space cannot leak inside through window openings in the wall graph.
         for win in self.plan.get("windows") or []:
-            cells = self._rasterize_box(
+            box_args = (
                 _safe_float(win.get("x")),
                 _safe_float(win.get("z")),
                 max(0.6, _safe_float(win.get("width"), 1.2) + 0.35),
                 max(0.45, self.cell_size * 2.0),
                 _safe_float(win.get("rotationY"), 0.0),
             )
+            solids.append(_box(*box_args))
+            cells = self._rasterize_box(*box_args)
             for gx, gz in cells:
                 self.wall_mask[gz, gx] = True
 
         # 3. Elevators (hard forbidden) & Stairs (usable fire escape targets)
         for elev in self.plan.get("elevators") or []:
-            cells = self._rasterize_box(
+            box_args = (
                 _safe_float(elev.get("x")),
                 _safe_float(elev.get("z")),
                 _safe_float(elev.get("width"), 1.6),
                 _safe_float(elev.get("depth"), 1.6),
                 _safe_float(elev.get("rotationY"), 0.0),
             )
+            solids.append(_box(*box_args))
+            cells = self._rasterize_box(*box_args)
             for gx, gz in cells:
                 self.elevator_mask[gz, gx] = True
                 self.wall_mask[gz, gx] = True
@@ -363,12 +439,18 @@ class PlanSimulationEnvironment:
             is_disabled = bool(door.get("disabled", False)) or door.get("status") == "disabled"
             is_exit = False if is_disabled else bool(door.get("isExit", role in ("stair_exit", "building_exit")))
             blocked_by_user = did in self.blocked_door_ids or role == "elevator_door" or is_disabled
-            width = max(0.65, _safe_float(door.get("width"), 0.9))
+            width = max(0.01, _safe_float(door.get("width"), 0.9))
+            x, z = _safe_float(door.get("x")), _safe_float(door.get("z"))
+            yaw = _safe_float(door.get("rotationY"))
+            aperture = _box(x, z, width, 0.6, yaw)
+            self.door_shapes[did] = aperture
+            if not blocked_by_user:
+                openings.append(aperture)
             cells = self._rasterize_box(
                 _safe_float(door.get("x")),
                 _safe_float(door.get("z")),
-                max(0.55, width * 0.88),
-                max(0.7, self.cell_size * 2.8),
+                width,
+                0.6,
                 _safe_float(door.get("rotationY"), 0.0),
             )
             for gx, gz in cells:
@@ -399,7 +481,18 @@ class PlanSimulationEnvironment:
                 capacity_per_sec=max(1.0, width * 1.45),
                 cells=cells,
             )
+            portal.yaw = yaw
+            portal.portal_cells = set(self._rasterize_box(x, z, width, max(0.24, self.cell_size), yaw))
             self.doors[did] = portal
+
+        # Seal existing CAD gaps after all openings, independent of input order.
+        for door in self.doors.values():
+            if door.blocked_by_user:
+                for gx, gz in door.cells:
+                    self.wall_mask[gz, gx] = True
+        self.allow_stair_fallback = not any(
+            d.role in ("building_exit", "stair_exit") or d.is_exit for d in self.doors.values()
+        )
 
         # Flood-fill from outer grid boundary to isolate outdoor space outside the building perimeter
         seal = self.wall_mask | self.elevator_mask | door_seal_mask
@@ -444,6 +537,8 @@ class PlanSimulationEnvironment:
             f_boost = max(0.2, min(3.0, _safe_float(zitem.get("fireBoost"), 1.45)))
             s_boost = max(0.2, min(3.0, _safe_float(zitem.get("smokeBoost"), 1.35)))
             cells = self._rasterize_box(zx, zz, zw, zd, 0.0)
+            if is_obs:
+                solids.append(_box(zx, zz, zw, zd, 0))
             kept_cells: list[tuple[int, int]] = []
             for gx, gz in cells:
                 if self.wall_mask[gz, gx] or self.elevator_mask[gz, gx] or self.exterior_mask[gz, gx]:
@@ -471,14 +566,11 @@ class PlanSimulationEnvironment:
         self.fluid_passable_mask = ~self.wall_mask & ~self.elevator_mask & ~self.exterior_mask
         self.passable_mask = self.fluid_passable_mask & ~self.combustible_obstacle_mask
 
-        # Guarantee at least one fallback exit sink if user hasn't marked any exits yet
-        if not any(d.is_exit and not d.blocked_by_user for d in self.doors.values()):
-            for stair in self.plan.get("stairs") or []:
-                sx, sz = _safe_float(stair.get("x")), _safe_float(stair.get("z"))
-                gx, gz = self.world_to_grid(sx, sz)
-                self.wall_mask[gz, gx] = False
-                self.exterior_mask[gz, gx] = False
-                self.passable_mask[gz, gx] = True
+        # Only cut the wall layer, never a window or elevator shaft.
+        solids.append(wall_geometry.difference(geo.union_all(openings)))
+        self.barrier = geo.union_all(solids).buffer(CLEARANCE)
+        self.passable_mask &= ~self._geometry_mask(self.barrier)
+        self.sync_closed_doors()
 
         # 6. Windows stay SOLID in wall_mask (people NEVER step outside the wall);
         # escapable windows bind to nearby INTERIOR passable cells as emergency sinks.
@@ -522,11 +614,49 @@ class PlanSimulationEnvironment:
                 cell_set=set(approach_cells),
             )
 
-    def can_move_segment(self, x0: float, z0: float, x1: float, z1: float) -> bool:
-        """Verifies no thin-wall tunneling occurs along a single step segment."""
-        for frac in (0.25, 0.5, 0.75, 1.0):
-            gx, gz = self.world_to_grid(x0 + (x1 - x0) * frac, z0 + (z1 - z0) * frac)
-            if not self.passable_mask[gz, gx]:
+    def _geometry_mask(self, shape) -> np.ndarray:
+        geo.prepare(shape)
+        return geo.intersects_xy(shape, self.grid_x, self.grid_z)
+
+    def sync_closed_doors(self) -> bool:
+        """Closures persist for this run. Burn-through only affects smoke and fire."""
+        closed = {d.door_id for d in self.doors.values()
+                  if d.blocked_by_user or d.blocked_by_hazard or d.burning}
+        added = closed - self.closed_ids
+        if not added:
+            return False
+        self.closed_ids = closed
+        seal = geo.union_all([self.door_shapes[k] for k in added]).buffer(CLEARANCE)
+        self.passable_mask &= ~self._geometry_mask(seal)
+        self.barrier = self.barrier.union(seal)
+        geo.prepare(self.barrier)
+        return True
+
+    def can_move_segment(self, x0: float, z0: float, x1: float, z1: float, *, allowed=None) -> bool:
+        """Sweep a disk against CAD polygons and visit all grid cells along the segment."""
+        gx, gz = self.world_to_grid(x0, z0)
+        ex, ez = self.world_to_grid(x1, z1)
+        mask = self.passable_mask if allowed is None else allowed
+        if not mask[gz, gx] or not mask[ez, ex]:
+            return False
+        if geo.intersects(self.barrier, geo.LineString([(x0, z0), (x1, z1)])):
+            return False
+        dx, dz = x1 - x0, z1 - z0
+        sx, sz = (1 if dx > 0 else -1), (1 if dz > 0 else -1)
+        cs = self.cell_size
+        while (gx, gz) != (ex, ez):
+            tx = (self.min_x + (gx + 0.5 * sx) * cs - x0) / dx if gx != ex else math.inf
+            tz = (self.min_z + (gz + 0.5 * sz) * cs - z0) / dz if gz != ez else math.inf
+            if abs(tx - tz) < 1e-9:
+                if not mask[gz, gx + sx] or not mask[gz + sz, gx]:
+                    return False
+                gx += sx
+                gz += sz
+            elif tx < tz:
+                gx += sx
+            else:
+                gz += sz
+            if not mask[gz, gx]:
                 return False
         return True
 
@@ -540,7 +670,7 @@ class PlanSimulationEnvironment:
     def snap_to_passable(self, x: float, z: float, *, max_radius_cells: int = 8) -> tuple[float, float] | None:
         gx, gz = self.world_to_grid(x, z)
         if self.passable_mask[gz, gx]:
-            return x, z
+            return self.grid_to_world(gx, gz) if geo.intersects_xy(self.barrier, x, z) else (x, z)
         for radius in range(1, max_radius_cells + 1):
             best: tuple[float, float, float] | None = None
             for dz in range(-radius, radius + 1):
@@ -558,6 +688,31 @@ class PlanSimulationEnvironment:
                             best = (wx, wz, d)
             if best is not None:
                 return best[0], best[1]
+        return None
+
+    def spawn_position(self, x: float, z: float, agents: list[SimAgent]) -> tuple[float, float] | None:
+        """Resolve duplicate manual placements locally, without crossing a partition."""
+        origin = self.snap_to_passable(x, z)
+        if origin is None:
+            return None
+        gx, gz = self.world_to_grid(*origin)
+        radius = math.ceil(2 / self.cell_size)
+        nearby = [a for a in agents if math.hypot(a.x - origin[0], a.z - origin[1]) < 2.5]
+
+        def free(px: float, pz: float) -> bool:
+            return all(math.hypot(px - a.x, pz - a.z) >= SPACING for a in nearby)
+
+        if free(*origin):
+            return origin
+        choices = []
+        for row in range(max(0, gz - radius), min(self.ny, gz + radius + 1)):
+            for col in range(max(0, gx - radius), min(self.nx, gx + radius + 1)):
+                if self.passable_mask[row, col]:
+                    point = self.grid_to_world(col, row)
+                    choices.append((math.dist(origin, point), point))
+        for distance, point in sorted(choices):
+            if distance <= 2 and free(*point) and self.can_move_segment(*origin, *point):
+                return point
         return None
 
     def snap_to_fluid(self, x: float, z: float, *, max_radius_cells: int = 14) -> tuple[float, float] | None:
@@ -614,7 +769,9 @@ def generate_occupants(
         if not env.blocked_door_ids
         else PlanSimulationEnvironment(env.plan, furniture=env.furniture)
     )
-    baseline_pot = _compute_potential_field(baseline_env, zero_field, zero_field)
+    never = np.full_like(zero_field, np.inf)
+    _, sinks = routing_snapshot(baseline_env, never, never, zero_field, zero_field, 0.)
+    baseline_pot = shortest_distances(baseline_env.passable_mask, sinks, baseline_env.cell_size)
     reachable_spawn_mask = np.isfinite(baseline_pot)
 
     # Dilate elevator_mask by 1 cell so agents never spawn in narrow elevator-shaft gaps
@@ -646,7 +803,7 @@ def generate_occupants(
             remainder -= 1
 
         placed_coords: list[tuple[float, float]] = []
-        min_sep = 0.42
+        min_sep = SPACING
         fx, fz = fire_origin if fire_origin else (float("inf"), float("inf"))
 
         for rid, count in allocations.items():
@@ -670,52 +827,54 @@ def generate_occupants(
             rng.shuffle(candidate_indices)
 
             room_placed = 0
-            for sep in (min_sep, 0.28, 0.0):
+            for idx in candidate_indices:
                 if room_placed >= count:
                     break
-                for idx in candidate_indices:
-                    if room_placed >= count:
-                        break
-                    gx, gz = int(xs[idx]), int(ys[idx])
-                    wx = env.min_x + gx * env.cell_size + rng.uniform(-0.08, 0.08)
-                    wz = env.min_z + gz * env.cell_size + rng.uniform(-0.08, 0.08)
-                    if fire_origin and math.hypot(wx - fx, wz - fz) < 0.85:
-                        continue
-                    if sep > 0 and any(math.hypot(wx - px, wz - pz) < sep for px, pz in placed_coords):
-                        continue
-
-                    placed_coords.append((wx, wz))
-                    room_placed += 1
-                    room_counts[rid] = room_counts.get(rid, 0) + 1
-                    is_slow = rng.random() < slow_ratio
-                    profile = "slow" if is_slow else "adult"
-                    speed = rng.uniform(0.84, 0.98) if is_slow else rng.uniform(1.26, 1.48)
-                    fire_dist = math.hypot(wx - fx, wz - fz) if fire_origin else 8.0
-                    reaction = max(1.0, min(5.5, 1.1 + fire_dist * 0.24 + rng.uniform(0.0, 1.2)))
-                    agents.append(
-                        SimAgent(
-                            agent_id=f"P{len(agents) + 1}",
-                            x=round(wx, 3),
-                            z=round(wz, 3),
-                            profile=profile,
-                            source="auto",
-                            speed=round(speed, 2),
-                            reaction_time=round(reaction, 2),
-                            room_id=rid,
-                        )
+                gx, gz = int(xs[idx]), int(ys[idx])
+                wx = env.min_x + gx * env.cell_size
+                wz = env.min_z + gz * env.cell_size
+                if fire_origin and math.hypot(wx - fx, wz - fz) < 0.85:
+                    continue
+                if any(math.hypot(wx - px, wz - pz) < min_sep for px, pz in placed_coords):
+                    continue
+                placed_coords.append((wx, wz))
+                room_placed += 1
+                room_counts[rid] = room_counts.get(rid, 0) + 1
+                is_slow = rng.random() < slow_ratio
+                profile = "slow" if is_slow else "adult"
+                speed = rng.uniform(0.84, 0.98) if is_slow else rng.uniform(1.26, 1.48)
+                fire_dist = math.hypot(wx - fx, wz - fz) if fire_origin else 8.0
+                reaction = max(1.0, min(5.5, 1.1 + fire_dist * 0.24 + rng.uniform(0.0, 1.2)))
+                agents.append(
+                    SimAgent(
+                        agent_id=f"P{len(agents) + 1}",
+                        x=round(wx, 3),
+                        z=round(wz, 3),
+                        profile=profile,
+                        source="auto",
+                        speed=round(speed, 2),
+                        reaction_time=round(reaction, 2),
+                        room_id=rid,
                     )
-
-    # Mode 1 fallback if drawing has no enclosed rooms
-    if total_people > 0 and not agents:
+                )
+    # Reallocate unfilled quotas without stacking agents in small rooms.
+    if len(agents) < total_people:
         ys, xs = np.where(env.passable_mask & reachable_spawn_mask & ~env.stair_mask & ~elev_pad)
         indices = list(range(len(xs)))
         rng.shuffle(indices)
         fx, fz = fire_origin if fire_origin else (float("inf"), float("inf"))
-        for idx in indices[:total_people]:
+        for idx in indices:
+            if len(agents) >= total_people:
+                break
             gx, gz = int(xs[idx]), int(ys[idx])
             wx, wz = env.grid_to_world(gx, gz)
             if fire_origin and math.hypot(wx - fx, wz - fz) < 0.85:
                 continue
+            if any(math.hypot(wx - a.x, wz - a.z) < SPACING for a in agents):
+                continue
+            rid, _ = env.find_room_at(wx, wz)
+            if rid is not None:
+                room_counts[rid] = room_counts.get(rid, 0) + 1
             is_slow = rng.random() < slow_ratio
             agents.append(
                 SimAgent(
@@ -726,7 +885,7 @@ def generate_occupants(
                     source="auto",
                     speed=round(rng.uniform(0.85, 0.98) if is_slow else rng.uniform(1.28, 1.46), 2),
                     reaction_time=round(rng.uniform(1.2, 4.2), 2),
-                    room_id=None,
+                    room_id=rid,
                 )
             )
 
@@ -734,7 +893,7 @@ def generate_occupants(
     for idx, manual in enumerate(manual_occupants or [], start=1):
         raw_x = _safe_float(manual.get("x"))
         raw_z = _safe_float(manual.get("z"))
-        snapped = env.snap_to_passable(raw_x, raw_z)
+        snapped = env.spawn_position(raw_x, raw_z, agents)
         if snapped is None:
             continue
         sx, sz = snapped
@@ -795,7 +954,7 @@ def _compute_hazard_geodesic(
 ) -> np.ndarray:
     """Computes strict wall-respecting geodesic distance from fire sources across open corridors & fuel zones."""
     open_mask = env.fluid_passable_mask if fire_open_mask is None else fire_open_mask
-    dist = np.full((env.ny, env.nx), np.inf, dtype=np.float32)
+    dist = np.full((env.ny, env.nx), np.inf, dtype=np.float64)
     heap: list[tuple[float, int, int]] = []
     if seed_cells:
         for sgx, sgz, base_d in seed_cells:
@@ -835,85 +994,6 @@ def _compute_hazard_geodesic(
             local_boost = max(0.35, float(env.fire_boost_grid[nz, nx]))
             step_cost = (cs * step_scale) / local_boost
             nd = cur_d + step_cost
-            if nd < dist[nz, nx]:
-                dist[nz, nx] = nd
-                heapq.heappush(heap, (nd, nx, nz))
-    return dist
-
-
-def _compute_potential_field(
-    env: PlanSimulationEnvironment,
-    fire_field: np.ndarray,
-    smoke_field: np.ndarray,
-    *,
-    ignore_smoke_fallback: bool = False,
-) -> np.ndarray:
-    """Multi-source Dijkstra potential field from all active exits (primary doors + breakable windows)."""
-    dist = np.full((env.ny, env.nx), np.inf, dtype=np.float32)
-    heap: list[tuple[float, int, int]] = []
-
-    has_active_sink = False
-    for door in env.doors.values():
-        if not door.is_exit or door.blocked_by_user or door.blocked_by_hazard:
-            continue
-        # Load balancing bias keeps huge crowds splitting between available exits
-        load_bias = min(4.0, len(door.recent_pass_times) * 0.45)
-        for gx, gz in door.cells:
-            if env.passable_mask[gz, gx] and fire_field[gz, gx] < 0.55:
-                if load_bias < dist[gz, gx]:
-                    dist[gz, gx] = load_bias
-                    heapq.heappush(heap, (load_bias, gx, gz))
-                    has_active_sink = True
-
-    # Secondary emergency sinks: breakable windows carry an extra penalty so normal doors win whenever safe
-    for win in env.windows.values():
-        if not win.usable_for_escape or win.blocked_by_hazard:
-            continue
-        window_penalty = 20.0
-        for gx, gz in win.cells:
-            if env.passable_mask[gz, gx] and fire_field[gz, gx] < 0.55:
-                if window_penalty < dist[gz, gx]:
-                    dist[gz, gx] = window_penalty
-                    heapq.heappush(heap, (window_penalty, gx, gz))
-                    has_active_sink = True
-
-    # Fallback: usable stair polygon entries if building lacks tagged exit doors
-    if not has_active_sink and np.any(env.stair_mask):
-        ys, xs = np.where(env.stair_mask & ~env.wall_mask)
-        for gx, gz in zip(xs.tolist(), ys.tolist()):
-            dist[gz, gx] = 0.0
-            heapq.heappush(heap, (0.0, gx, gz))
-
-    neighbors = (
-        (1, 0, 1.0),
-        (-1, 0, 1.0),
-        (0, 1, 1.0),
-        (0, -1, 1.0),
-        (1, 1, 1.414),
-        (1, -1, 1.414),
-        (-1, 1, 1.414),
-        (-1, -1, 1.414),
-    )
-    cs = env.cell_size
-    while heap:
-        cur_d, gx, gz = heapq.heappop(heap)
-        if cur_d > dist[gz, gx]:
-            continue
-        for dx, dz, step_scale in neighbors:
-            nx, nz = gx + dx, gz + dz
-            if not (0 <= nx < env.nx and 0 <= nz < env.ny):
-                continue
-            if not env.passable_mask[nz, nx]:
-                continue
-            if dx != 0 and dz != 0:
-                if not (env.passable_mask[gz, nx] and env.passable_mask[nz, gx]):
-                    continue
-            fire_val = float(fire_field[nz, nx])
-            if not ignore_smoke_fallback and fire_val >= 0.45:
-                continue
-            smoke_val = float(smoke_field[nz, nx])
-            hazard_cost = (fire_val * 40.0 if ignore_smoke_fallback else fire_val * 24.0 + smoke_val * 11.0)
-            nd = cur_d + (cs * step_scale) * (1.0 + hazard_cost)
             if nd < dist[nz, nx]:
                 dist[nz, nx] = nd
                 heapq.heappush(heap, (nd, nx, nz))
@@ -963,7 +1043,7 @@ def run_evacuation_simulation(
     if occupants_override:
         agents: list[SimAgent] = []
         for idx, item in enumerate(occupants_override, start=1):
-            snapped = env.snap_to_passable(_safe_float(item.get("x")), _safe_float(item.get("z")))
+            snapped = env.spawn_position(_safe_float(item.get("x")), _safe_float(item.get("z")), agents)
             if snapped is None:
                 continue
             sx, sz = snapped
@@ -1013,8 +1093,6 @@ def run_evacuation_simulation(
     fire_open_mask = env.fluid_passable_mask.copy()
     hazard_dist = _compute_hazard_geodesic(env, fire_gx, fire_gz, fire_open_mask=fire_open_mask)
     dt = 0.25
-    frame_interval = 0.5
-    steps_per_frame = max(1, int(round(frame_interval / dt)))
     max_steps = int(math.ceil(max_seconds / dt))
 
     alpha = float(preset["alpha"])
@@ -1041,9 +1119,11 @@ def run_evacuation_simulation(
     logged_window_escape = False
     logged_flashover = False
 
-    clean_potential = _compute_potential_field(env, fire_field, smoke_field)
+    predicted, door_times = forecast(hazard_dist, preset, max_seconds)
+    deadlines, goals = routing_snapshot(env, predicted, door_times, fire_field, smoke_field, 0.)
+    clean_potential = shortest_distances(env.passable_mask, goals, env.cell_size)
     potential = clean_potential
-    fallback_potential = clean_potential
+    routes = {}
     frames: list[dict[str, Any]] = []
 
     neighbors_8 = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
@@ -1063,6 +1143,9 @@ def run_evacuation_simulation(
                 vx_v, vz_v = 0.0, 0.0
                 best_drop_v = 0.0
                 for dx_c, dz_c in neighbors_8:
+                    if dx_c and dz_c and not (env.passable_mask[gz_v, gx_v + dx_c]
+                                              and env.passable_mask[gz_v + dz_c, gx_v]):
+                        continue
                     nval_v = float(pot[gz_v + dz_c, gx_v + dx_c])
                     if not math.isfinite(nval_v):
                         continue
@@ -1079,8 +1162,8 @@ def run_evacuation_simulation(
     def record_frame(cur_t: float, hrr_kw: float, fire_r: float, smoke_r: float, include_flow: bool = False) -> None:
         f_ys, f_xs = np.where(fire_field >= 0.12)
         s_ys, s_xs = np.where((smoke_field >= 0.12) & (fire_field < 0.2))
-        stride_f = 1 if len(f_xs) <= 350 else 2
-        stride_s = 1 if len(s_xs) <= 450 else 2
+        stride_f = max(1, math.ceil(len(f_xs) / 350))
+        stride_s = max(1, math.ceil(len(s_xs) / 450))
 
         fire_cells = [
             [
@@ -1115,7 +1198,7 @@ def run_evacuation_simulation(
             "evacuatedCount": evac_n,
             "exposedCount": exposed_n,
             "trappedCount": trapped_n,
-            "blockedDoors": [d.door_id for d in env.doors.values() if d.blocked_by_hazard or d.burning],
+            "blockedDoors": sorted(env.closed_ids),
             "burningDoors": [
                 {
                     "id": d.door_id,
@@ -1132,8 +1215,8 @@ def run_evacuation_simulation(
             "agents": [
                 [
                     a.agent_id,
-                    round(a.x, 2),
-                    round(a.z, 2),
+                    round(a.x, 4),
+                    round(a.z, 4),
                     a.state,
                     min(100, int(round(a.fed * 100))),
                     min(100, int(round((a.break_progress / 2.5) * 100))),
@@ -1145,6 +1228,7 @@ def run_evacuation_simulation(
             frame_dict["flowVectors"] = sample_flow_vectors(potential)
         frames.append(frame_dict)
 
+    flow_vectors = sample_flow_vectors(clean_potential, stride_m=1.2)
     for step in range(max_steps + 1):
         t = step * dt
         # 1. t-squared Fire Growth + Strict Wall-Respecting Geodesic Expansion + Combustible Ignition Boost
@@ -1293,6 +1377,8 @@ def run_evacuation_simulation(
             )
             hazard_dist = np.minimum(hazard_dist, new_dist)
 
+            predicted, door_times = forecast(hazard_dist, preset, max_seconds)
+
         for win in env.windows.values():
             if not win.usable_for_escape or not win.cells:
                 continue
@@ -1302,28 +1388,30 @@ def run_evacuation_simulation(
                 replan_needed = True
                 topology_changed_since_frame = True
 
+        if env.sync_closed_doors():
+            replan_needed = True
+            topology_changed_since_frame = True
         if replan_needed:
-            potential = _compute_potential_field(env, fire_field, smoke_field, ignore_smoke_fallback=False)
-            fallback_potential = _compute_potential_field(env, fire_field, smoke_field, ignore_smoke_fallback=True)
+            deadlines, goals = routing_snapshot(env, predicted, door_times, fire_field, smoke_field, t)
+            potential = shortest_distances(deadlines > t, goals, env.cell_size)
+            travel = {v: 1. / (v * np.maximum(.45, 1. - .52 * smoke_field))
+                      for v in {a.speed for a in agents}}
+            routes.clear()
             last_replan_t = t
 
-        if step % steps_per_frame == 0:
-            record_frame(t, hrr_kw, fire_r, smoke_r, include_flow=(step == 0 or topology_changed_since_frame))
-            topology_changed_since_frame = False
-
+        # Keep every movement vertex so replay cannot cut across a wall at turns.
+        record_frame(t, hrr_kw, fire_r, smoke_r, include_flow=(step == 0 or topology_changed_since_frame))
+        topology_changed_since_frame = False
         active_agents = [a for a in agents if a.state not in (AGENT_STATE_EVACUATED, AGENT_STATE_TRAPPED)]
-        if not active_agents and step >= 2:
-            if step % steps_per_frame != 0:
-                record_frame(t, hrr_kw, fire_r, smoke_r, include_flow=False)
+        if (not active_agents and step >= 2) or step == max_steps:
             break
 
-        # 3. Advance active agents: non-omniscient hazard perception -> turnaround -> exit/window egress
-        blocked_or_burning_doors = [
-            d for d in env.doors.values() if d.blocked_by_hazard or d.burning
-        ]
-        aware_positions = [(a.x, a.z) for a in active_agents if a.aware_hazard]
-
-        for idx_a, agent in enumerate(active_agents):
+        # 3. Follow a time-feasible path, retaining local collision and queue handling.
+        safe_step = env.passable_mask & (deadlines > t + dt) & (fire_field < .45) & (smoke_field < .90)
+        crowd = CrowdStep(agents)
+        # Let the front of a queue vacate space first.
+        active_agents.sort(key=lambda a: potential[env.world_to_grid(a.x, a.z)[::-1]])
+        for agent in active_agents:
             gx, gz = env.world_to_grid(agent.x, agent.z)
             density_acc[gz, gx] += 1.0
 
@@ -1344,85 +1432,89 @@ def run_evacuation_simulation(
                 agent.state = AGENT_STATE_WAIT
                 continue
 
-            # Update hazard awareness (smoke, fire sight, nearby blocked/burning door, or social alert)
-            if not agent.aware_hazard:
-                if (
-                    cur_smoke >= 0.16
-                    or cur_fire >= 0.06
-                    or math.hypot(agent.x - fx, agent.z - fz) <= 5.5
-                    or any(math.hypot(agent.x - d.x, agent.z - d.z) <= 5.5 for d in blocked_or_burning_doors)
-                    or any(math.hypot(agent.x - ax, agent.z - az) <= 2.8 for ax, az in aware_positions)
-                ):
-                    agent.aware_hazard = True
-                    c_val = float(clean_potential[gz, gx])
-                    live_val = float(potential[gz, gx])
-                    if (
-                        not agent.rerouted
-                        and math.isfinite(c_val)
-                        and (not math.isfinite(live_val) or abs(live_val - c_val) >= 3.5)
-                    ):
-                        agent.rerouted = True
-                        if logged_reroute_count < 3:
-                            logged_reroute_count += 1
-                            events.append(
-                                {
-                                    "t": round(t, 1),
-                                    "kind": "reroute",
-                                    "title": f"{agent.agent_id} 感知火烟折返改道",
-                                    "detail": "原常规路线前方受阻，现场人员就近重规划至备用出口或可破逃生窗",
-                                }
-                            )
-
-            # Entering a usable fire-escape staircase safely counts as evacuated
-            if env.stair_mask[gz, gx]:
-                nearest_door = min(
-                    (d for d in env.doors.values() if d.is_exit),
-                    key=lambda d: math.hypot(agent.x - d.x, agent.z - d.z),
-                    default=None,
-                )
-                if nearest_door is not None:
-                    nearest_door.passed_count += 1
-                    agent.exit_id = nearest_door.door_id
-                else:
-                    agent.exit_id = "ST1"
+            if not safe_step[gz, gx]:
+                agent.state = AGENT_STATE_EXPOSED
+                agent.vx = agent.vz = 0.
+                continue
+            if not env.passable_mask[gz, gx]:
+                agent.state = AGENT_STATE_WAIT
+                agent.vx = agent.vz = 0.0
+                continue
+            if env.allow_stair_fallback and env.stair_mask[gz, gx]:
+                agent.exit_id = "ST1"
                 agent.state = AGENT_STATE_EVACUATED
                 agent.evacuated_at = t
                 continue
 
             # Check arrival at active exit door
-            evacuated_now = False
+            at_exit = False
             for door in env.doors.values():
                 if not door.is_exit or door.blocked_by_user or door.blocked_by_hazard or door.burning:
                     continue
-                if math.hypot(agent.x - door.x, agent.z - door.z) <= max(0.55, door.width * 0.65):
+                # The leading edge reaches the opening before the centre does.
+                # Validate against the jambs and line of sight, also for two opposing queues.
+                dx, dz = agent.x - door.x, agent.z - door.z
+                if abs(dx) + abs(dz) > door.width + 0.6:
+                    continue
+                u = abs(dx * math.cos(door.yaw) - dz * math.sin(door.yaw))
+                v = abs(dx * math.sin(door.yaw) + dz * math.cos(door.yaw))
+                if (u <= door.width / 2 - BODY_RADIUS and v <= BODY_RADIUS + 0.12
+                        and not geo.intersects(env.barrier,
+                                               geo.LineString([(agent.x, agent.z), (door.x, door.z)]))):
                     if len(door.recent_pass_times) < max(2, int(round(door.capacity_per_sec * 1.5))):
                         door.recent_pass_times.append(t)
                         door.passed_count += 1
                         agent.state = AGENT_STATE_EVACUATED
                         agent.evacuated_at = t
                         agent.exit_id = door.door_id
-                        evacuated_now = True
+                        at_exit = True
                     else:
-                        agent.vx *= 0.3
-                        agent.vz *= 0.3
+                        agent.vx = agent.vz = 0.0
+                        agent.state = AGENT_STATE_WAIT
+                        at_exit = True  # Queue until capacity is available.
                     break
-            if evacuated_now:
+            if at_exit:
                 continue
 
-            # Select active field according to occupant perception state
-            if agent.aware_hazard:
-                field = potential if math.isfinite(float(potential[gz, gx])) else fallback_potential
-            else:
-                field = clean_potential if math.isfinite(float(clean_potential[gz, gx])) else potential
+            # Reuse the path while on it. Replan after deviations, closures or delays.
+            key = id(agent)
+            if agent.breaking_id is not None:
+                window = env.windows[agent.breaking_id]
+                if (not window.blocked_by_hazard and (gx, gz) in window.cell_set
+                        and t + 2.5 - agent.break_progress < deadlines[gz, gx]):
+                    if key not in routes:
+                        routes[key] = Route(((gx, gz),), window.window_id, t + 2.5 - agent.break_progress)
+                else:
+                    agent.break_progress = 0.
+                    agent.breaking_id = None
+                    routes.pop(key, None)
+            if key not in routes or (routes[key] and (gx, gz) not in routes[key].cells):
+                routes[key] = plan_route((gx, gz), goals, potential, deadlines,
+                                         travel[agent.speed], env.cell_size, agent.speed,
+                                         t, agent.reaction_time)
+            route = routes[key]
+            if route is None:
+                agent.state = AGENT_STATE_EXPOSED if cur_smoke >= .35 else AGENT_STATE_WAIT
+                agent.vx = agent.vz = 0.
+                continue
 
-            cur_val = float(field[gz, gx])
+            index = route.cells.index((gx, gz))
+            cur_val = (len(route.cells) - index - 1) * env.cell_size
+            if not agent.rerouted and cur_val > clean_potential[gz, gx] + 1.:
+                agent.rerouted = True
+                if logged_reroute_count < 3:
+                    logged_reroute_count += 1
+                    events.append({"t": round(t, 1), "kind": "reroute",
+                                   "title": f"{agent.agent_id} 调整疏散路线",
+                                   "detail": f"考虑烟火和排队时间，改道前往 {route.target}"})
             breaking_now = False
             for win in env.windows.values():
                 if not win.usable_for_escape or win.blocked_by_hazard:
                     continue
-                if (gx, gz) in win.cell_set or math.hypot(agent.x - win.x, agent.z - win.z) <= max(0.92, win.width * 0.62):
-                    if agent.break_progress > 0 or (math.isfinite(cur_val) and cur_val >= 14.0):
+                if (gx, gz) in win.cell_set:
+                    if route.target == win.window_id:
                         agent.state = AGENT_STATE_BREAKING_WINDOW
+                        agent.breaking_id = win.window_id
                         agent.break_progress += dt
                         if agent.break_progress >= 2.5:
                             win.broken = True
@@ -1440,45 +1532,37 @@ def run_evacuation_simulation(
                                         "detail": "常规通道受阻，受困人员完成破窗并经外窗直接安全撤离",
                                     }
                                 )
-                            evacuated_now = True
+                            at_exit = True
                         else:
                             breaking_now = True
                         break
-            if evacuated_now or breaking_now:
+            if at_exit or breaking_now:
                 continue
 
-            if not math.isfinite(cur_val):
-                agent.state = AGENT_STATE_EXPOSED if cur_smoke >= 0.35 else AGENT_STATE_WAIT
-                continue
-
-            best_dx, best_dz = 0.0, 0.0
-            best_drop = 0.0
-            for dx_c, dz_c in neighbors_8:
-                nx_c, nz_c = gx + dx_c, gz + dz_c
-                if not (0 <= nx_c < env.nx and 0 <= nz_c < env.ny):
+            agent.break_progress = 0.
+            agent.breaking_id = None
+            if index + 1 < len(route.cells):
+                waypoint = env.grid_to_world(*route.cells[index + 1])
+            else:
+                target = env.doors.get(route.target)
+                if target is None:
                     continue
-                n_val = float(field[nz_c, nx_c])
-                if not math.isfinite(n_val):
-                    continue
-                step_dist = math.hypot(dx_c, dz_c)
-                drop = (cur_val - n_val) / step_dist
-                if drop > best_drop:
-                    best_drop = drop
-                    best_dx, best_dz = dx_c / step_dist, dz_c / step_dist
+                waypoint = target.x, target.z
+            best_dx, best_dz = waypoint[0] - agent.x, waypoint[1] - agent.z
+            length = math.hypot(best_dx, best_dz)
+            if length:
+                best_dx, best_dz = best_dx / length, best_dz / length
 
-            # Personal separation push to avoid stacking on the same pixel
+            if cur_val + 0.1 < agent.best_cost:
+                agent.best_cost, agent.last_progress = cur_val, t
+            neighbors = list(crowd.neighbors(agent))
             rep_x, rep_z = 0.0, 0.0
-            for idx_b, other in enumerate(active_agents):
-                if idx_b == idx_a:
-                    continue
-                ox = agent.x - other.x
-                oz = agent.z - other.z
-                d2 = ox * ox + oz * oz
-                if 1e-4 < d2 < 0.25:
-                    d = math.sqrt(d2)
-                    push = (0.5 - d) / 0.5
-                    rep_x += (ox / d) * push * 0.55
-                    rep_z += (oz / d) * push * 0.55
+            for ox, oz, _, _ in neighbors:
+                d = math.hypot(ox, oz)
+                if 0 < d < 0.65:
+                    push = (0.65 - d) / d
+                    rep_x += ox * push
+                    rep_z += oz * push
 
             dir_x = best_dx + rep_x
             dir_z = best_dz + rep_z
@@ -1493,18 +1577,67 @@ def run_evacuation_simulation(
 
                 next_x = agent.x + agent.vx * dt
                 next_z = agent.z + agent.vz * dt
-                if env.can_move_segment(agent.x, agent.z, next_x, next_z):
-                    agent.x, agent.z = next_x, next_z
+                # On contact, prefer the actual next grid centre, then slide along an axis.
+                candidates = []
+                # Funnel towards the centre of a visible exit instead of its nearest jamb.
+                if cur_val < 5:
+                    for door in env.doors.values():
+                        if door.door_id != route.target or door.door_id in env.closed_ids:
+                            continue
+                        dx, dz = door.x - agent.x, door.z - agent.z
+                        dist = math.hypot(dx, dz)
+                        if 0 < dist < 1.25 and env.can_move_segment(agent.x, agent.z, door.x, door.z):
+                            stride = min(1.0, eff_speed * dt / dist)
+                            candidates.append((agent.x + stride * dx, agent.z + stride * dz))
+                            break
+                candidates.append((next_x, next_z))
+                if waypoint is not None and math.dist((agent.x, agent.z), waypoint) <= eff_speed * dt:
+                    candidates.append(waypoint)
+                candidates.extend([(next_x, agent.z), (agent.x, next_z)])
+                # Offer shorter strides and two side steps before waiting in line.
+                if neighbors:
+                    dx, dz = next_x - agent.x, next_z - agent.z
+                    for scale in (0.5, 0.2):
+                        for side in (0, 1, -1):
+                            candidates.append((agent.x + scale * (dx - side * dz),
+                                               agent.z + scale * (dz + side * dx)))
+                    # Tight groups at a jamb may need to yield by a few centimetres.
+                    for offset in (0, 1, -1, 2, -2):
+                        heading = math.atan2(best_dz, best_dx) + offset * math.pi / 4
+                        candidates.append((agent.x + 0.04 * math.cos(heading),
+                                           agent.z + 0.04 * math.sin(heading)))
+                spacing = SPACING
+                if neighbors and t - agent.last_progress > 2.0:
+                    # If the queue has stopped advancing, periodically let side arrivals
+                    # back away from the jamb so the centre lane can move.
+                    for door in env.doors.values():
+                        if door.door_id != route.target or door.door_id in env.closed_ids:
+                            continue
+                        dx, dz = agent.x - door.x, agent.z - door.z
+                        across = dx * math.cos(door.yaw) - dz * math.sin(door.yaw)
+                        if math.hypot(dx, dz) < 2.0 and abs(across) > door.width / 2 - BODY_RADIUS:
+                            if (t - agent.last_progress) % 3 < 1.5:
+                                angle = math.atan2(dz, dx)
+                                candidates = [(agent.x + length * math.cos(angle + offset),
+                                               agent.z + length * math.sin(angle + offset))
+                                              for length in (0.12, 0.05, 0.02)
+                                              for offset in (0, 0.6, -0.6, 1.2, -1.2, 1.6, -1.6)]
+                            break
+                for tx, tz in candidates:
+                    if math.hypot(tx - agent.x, tz - agent.z) < 1e-6:
+                        continue
+                    if not _keeps_distance(neighbors, tx - agent.x, tz - agent.z, spacing):
+                        continue
+                    if env.can_move_segment(agent.x, agent.z, tx, tz, allowed=safe_step):
+                        agent.vx, agent.vz = (tx - agent.x) / dt, (tz - agent.z) / dt
+                        agent.x, agent.z = tx, tz
+                        break
                 else:
-                    if env.can_move_segment(agent.x, agent.z, next_x, agent.z):
-                        agent.x = next_x
-                    elif env.can_move_segment(agent.x, agent.z, agent.x, next_z):
-                        agent.z = next_z
+                    agent.vx = agent.vz = 0.0
+                    agent.state = AGENT_STATE_WAIT
+                    continue
 
             agent.state = AGENT_STATE_EXPOSED if cur_smoke >= 0.35 else AGENT_STATE_MOVING
-
-    # Flow vectors sampled from initial clean potential field for "流线模式"
-    flow_vectors = sample_flow_vectors(clean_potential, stride_m=1.2)
 
     # Crowd density hotspots for "密度热力模式"
     max_dens = float(np.max(density_acc)) if density_acc.size else 1.0
@@ -1546,7 +1679,7 @@ def run_evacuation_simulation(
             "id": d.door_id,
             "kind": d.role,
             "count": d.passed_count,
-            "blocked": d.blocked_by_hazard or d.blocked_by_user,
+            "blocked": d.door_id in env.closed_ids,
             "doorMaterial": d.door_material,
             "burnedThrough": d.burned_through,
         }

@@ -13,6 +13,7 @@ import {
   DoorOpen,
   Eye,
   Flame,
+  GitCompareArrows,
   Layers,
   Lock,
   MousePointerClick,
@@ -38,6 +39,7 @@ import {
   type SimRoomBreakdown,
   type SimulationRunResponse,
 } from '../services/simulation-api'
+import { advancePlayback, flowAt } from '../services/simulation-playback'
 import { cloudBuildingId, importedBuildingModel, importedFileName, persistImportedDrawing } from '../stores/cad-import'
 import { recordSimulationResult } from '../stores/simulation-result'
 import { isSemanticModelV2, type PlanCombustibleZone, type PlanPoint, type PlanWindowElement } from '../types/building-model'
@@ -46,8 +48,17 @@ import { evaluateWindowEscape } from '../utils/window-eligibility'
 
 type WorkbenchMode = 'drill' | 'inspect'
 type RunState = 'ready' | 'computing' | 'running' | 'paused' | 'done'
-type DrillTab = 'events' | 'exits' | 'rooms'
+type DrillTab = 'events' | 'analysis' | 'exits' | 'rooms'
 type InspectTab = 'windows' | 'furniture' | 'doors'
+
+interface BaselineSnapshot {
+  label: string
+  durationSeconds: number
+  evacuationRate: number
+  trappedTotal: number
+  maxFedPct: number
+  score: number
+}
 
 const canvas3DRef = ref<InstanceType<typeof Simulation3DCanvas>>()
 const workbenchMode = ref<WorkbenchMode>('drill')
@@ -93,6 +104,7 @@ const blockedDoorIds = ref<string[]>([])
 const escapableWindowIds = ref<string[]>([])
 
 const simResult = ref<SimulationRunResponse | null>(null)
+const baselineSnapshot = ref<BaselineSnapshot | null>(null)
 const playheadFloat = ref(0)
 let playRaf = 0
 let lastRafTs = 0
@@ -132,6 +144,7 @@ const frameIndex = computed(() => {
   if (!frames.value.length) return 0
   return Math.max(0, Math.min(frames.value.length - 1, Math.floor(playheadFloat.value)))
 })
+const currentFlow = computed(() => flowAt(frames.value, frameIndex.value, simResult.value?.flowVectors ?? []))
 const interpAlpha = computed(() => Math.max(0, Math.min(1, playheadFloat.value - frameIndex.value)))
 const currentFrame = computed(() => (frames.value.length ? frames.value[frameIndex.value] ?? null : null))
 const nextFrame = computed(() => (frames.value.length ? frames.value[Math.min(frames.value.length - 1, frameIndex.value + 1)] ?? null : null))
@@ -175,6 +188,35 @@ const visibleEvents = computed(() => {
   const now = simState.value === 'done' ? Number.MAX_SAFE_INTEGER : currentTimeSec.value + 0.1
   return all.filter((item) => item.t <= now)
 })
+
+const smokeAreaNow = computed(() => currentFrame.value?.smokeAreaM2 ?? 0)
+const hrrPolyline = computed(() => {
+  if (!frames.value.length) return ''
+  const maxHrr = Math.max(500, simResult.value?.peakHrrKw ?? 1000)
+  return frames.value
+    .map((f, idx) => {
+      const x = (idx / Math.max(1, frames.value.length - 1)) * 240
+      const y = 58 - (f.hrrKw / maxHrr) * 50
+      return `${x.toFixed(1)},${y.toFixed(1)}`
+    })
+    .join(' ')
+})
+const hrrCursorX = computed(() => {
+  if (frames.value.length <= 1) return 0
+  return (playheadFloat.value / (frames.value.length - 1)) * 240
+})
+
+function saveCurrentAsBaseline() {
+  if (!simResult.value) return
+  baselineSnapshot.value = {
+    label: `${intensity.value} · ${simResult.value.totalPeople}人`,
+    durationSeconds: simResult.value.durationSeconds,
+    evacuationRate: simResult.value.evacuationRate,
+    trappedTotal: simResult.value.trappedTotal,
+    maxFedPct: simResult.value.maxFedPct ?? 0,
+    score: simResult.value.score,
+  }
+}
 
 const selectedAgentInfo = computed(() => {
   if (!selectedAgentId.value) return null
@@ -330,7 +372,7 @@ function startPlaybackLoop() {
     if (!lastRafTs) lastRafTs = now
     const dtSec = Math.min(0.1, (now - lastRafTs) / 1000)
     lastRafTs = now
-    playheadFloat.value += (dtSec / 0.5) * speed.value
+    playheadFloat.value = advancePlayback(frames.value, playheadFloat.value, dtSec * speed.value)
     const maxIdx = Math.max(0, frames.value.length - 1)
     if (playheadFloat.value >= maxIdx) {
       playheadFloat.value = maxIdx
@@ -387,7 +429,7 @@ async function startOrResumeSimulation() {
       max_seconds: 150,
     })
     simResult.value = res
-    recordSimulationResult(res, `${modelTitle.value}（三维演练）`)
+    recordSimulationResult(res, modelTitle.value, '3d')
     playheadFloat.value = 0
     toolMode.value = 'inspect'
     startPlaybackLoop()
@@ -701,7 +743,7 @@ onBeforeUnmount(() => {
             :current-frame="currentFrame"
             :next-frame="nextFrame"
             :interp-alpha="interpAlpha"
-            :flow-vectors="simResult?.flowVectors ?? []"
+            :flow-vectors="currentFlow"
             @select-window="selectWindow($event, workbenchMode === 'inspect')"
             @select-zone="selectZone($event, workbenchMode === 'inspect')"
             @select-door="selectDoor($event, workbenchMode === 'inspect')"
@@ -801,10 +843,19 @@ onBeforeUnmount(() => {
 
             <div class="fire-pill" :class="{ unset: !fireOrigin }">
               <Flame :size="14" />
-              <div>
+              <div class="fire-pill-copy">
                 <b>{{ activeFireRoomLabel }}</b>
                 <small v-if="fireOrigin">三维坐标 ({{ fireOrigin.x.toFixed(1) }}米, {{ fireOrigin.z.toFixed(1) }}米)</small>
               </div>
+              <button
+                v-if="fireOrigin"
+                type="button"
+                class="mini-btn"
+                title="镜头飞往起火点"
+                @click="canvas3DRef?.focusFireOrigin()"
+              >
+                聚焦
+              </button>
             </div>
 
             <div class="segmented" role="group" aria-label="火灾成长速率">
@@ -914,17 +965,20 @@ onBeforeUnmount(() => {
             </template>
           </section>
 
-          <!-- 演练事件/出口/房间滚动区 -->
+          <!-- 演练事件/火势对比/出口/房间滚动区 -->
           <section class="panel list-card">
-            <div class="tab-bar" role="tablist">
+            <div class="tab-bar tab-bar-4" role="tablist">
               <button type="button" role="tab" :class="{ active: drillTab === 'events' }" @click="drillTab = 'events'">
-                演练事件 ({{ visibleEvents.length }})
+                事件 ({{ visibleEvents.length }})
+              </button>
+              <button type="button" role="tab" :class="{ active: drillTab === 'analysis' }" @click="drillTab = 'analysis'">
+                火势对比
               </button>
               <button type="button" role="tab" :class="{ active: drillTab === 'exits' }" @click="drillTab = 'exits'">
-                出口分流 ({{ simResult?.exitBreakdown.length ?? 0 }})
+                出口 ({{ simResult?.exitBreakdown.length ?? 0 }})
               </button>
               <button type="button" role="tab" :class="{ active: drillTab === 'rooms' }" @click="drillTab = 'rooms'">
-                房间分布 ({{ roomBreakdown.length }})
+                房间 ({{ roomBreakdown.length }})
               </button>
             </div>
 
@@ -938,6 +992,59 @@ onBeforeUnmount(() => {
                   <b>{{ ev.title }}</b>
                   <small>{{ ev.detail }}</small>
                 </div>
+              </div>
+            </div>
+
+            <div v-else-if="drillTab === 'analysis'" class="scroll-list">
+              <div class="analysis-block">
+                <div class="ab-head">
+                  <span><Flame :size="13" style="color:#f97316" />火势成长 (热释放曲线)</span>
+                  <small>峰值 {{ simResult ? `${Math.round(simResult.peakHrrKw)} 千瓦` : '--' }}</small>
+                </div>
+                <div class="mini-kpi-row">
+                  <div><small>当前功率</small><b>{{ Math.round(hrrNowKw) }}千瓦</b></div>
+                  <div><small>明火覆盖</small><b>{{ fireAreaNow.toFixed(1) }}米²</b></div>
+                  <div><small>浓烟扩散</small><b>{{ smokeAreaNow.toFixed(1) }}米²</b></div>
+                </div>
+                <svg class="hrr-spark" viewBox="0 0 240 62" preserveAspectRatio="none" aria-label="三维火灾热释放曲线">
+                  <line x1="0" y1="58" x2="240" y2="58" stroke="#e2e8f0" stroke-width="1" />
+                  <polyline v-if="hrrPolyline" fill="none" stroke="#f97316" stroke-width="2" :points="hrrPolyline" />
+                  <line v-if="hrrPolyline" :x1="hrrCursorX" y1="4" :x2="hrrCursorX" y2="58" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3 2" />
+                  <text v-else x="120" y="34" text-anchor="middle" fill="#94a3b8" font-size="10">启动三维演练后绘制实时火势曲线</text>
+                </svg>
+              </div>
+
+              <div class="analysis-block">
+                <div class="ab-head">
+                  <span><GitCompareArrows :size="13" style="color:#2563eb" />方案对照基准</span>
+                  <button type="button" class="mini-btn" :disabled="!simResult" @click="saveCurrentAsBaseline">
+                    {{ baselineSnapshot ? '更新基准' : '保存基准' }}
+                  </button>
+                </div>
+                <div v-if="simResult && baselineSnapshot" class="ab-deltas">
+                  <div>
+                    <small>疏散耗时</small>
+                    <b>{{ simResult.durationSeconds.toFixed(1) }}秒</b>
+                    <em :class="{ good: simResult.durationSeconds <= baselineSnapshot.durationSeconds }">
+                      {{ (simResult.durationSeconds - baselineSnapshot.durationSeconds) >= 0 ? '+' : '' }}{{ (simResult.durationSeconds - baselineSnapshot.durationSeconds).toFixed(1) }}秒
+                    </em>
+                  </div>
+                  <div>
+                    <small>安全撤离率</small>
+                    <b>{{ simResult.evacuationRate }}%</b>
+                    <em :class="{ good: simResult.evacuationRate >= baselineSnapshot.evacuationRate }">
+                      {{ (simResult.evacuationRate - baselineSnapshot.evacuationRate) >= 0 ? '+' : '' }}{{ (simResult.evacuationRate - baselineSnapshot.evacuationRate).toFixed(1) }}%
+                    </em>
+                  </div>
+                  <div>
+                    <small>峰值烟毒</small>
+                    <b>{{ simResult.maxFedPct ?? 0 }}%</b>
+                    <em :class="{ good: (simResult.maxFedPct ?? 0) <= baselineSnapshot.maxFedPct }">
+                      {{ ((simResult.maxFedPct ?? 0) - baselineSnapshot.maxFedPct) >= 0 ? '+' : '' }}{{ (simResult.maxFedPct ?? 0) - baselineSnapshot.maxFedPct }}%
+                    </em>
+                  </div>
+                </div>
+                <p v-else class="ab-tip">演练结束后点击「保存基准」，再修改三维破窗/封门配置重新推演，即可对比效果差值。</p>
               </div>
             </div>
 
@@ -1134,6 +1241,7 @@ onBeforeUnmount(() => {
 .card-head small { font-size: 10px; color: #64748b; }
 
 .fire-pill { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 6px; border: 1px solid #fed7aa; background: #fff7ed; color: #9a3412; }
+.fire-pill-copy { flex: 1; min-width: 0; }
 .fire-pill.unset { border-color: #cbd5e1; background: #f8fafc; color: #64748b; }
 .fire-pill svg { color: #f97316; flex-shrink: 0; }
 .fire-pill b { display: block; font-size: 11px; }
@@ -1193,9 +1301,27 @@ onBeforeUnmount(() => {
 
 .list-card { flex: 1 1 0; height: 0; min-height: 105px; display: flex; flex-direction: column; overflow: hidden; }
 .tab-bar { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--color-border); background: #f8fafc; flex-shrink: 0; }
+.tab-bar.tab-bar-4 { grid-template-columns: repeat(4, 1fr); }
 .tab-bar button { min-height: 30px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748b; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .tab-bar button.active { color: #1d4ed8; border-bottom-color: #2563eb; background: #fff; }
 .scroll-list { flex: 1 1 0; height: 0; min-height: 0; overflow-y: auto; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
+
+.analysis-block { padding: 7px 8px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.ab-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 600; color: #0f172a; }
+.ab-head > span { display: inline-flex; align-items: center; gap: 5px; }
+.ab-head small { color: #64748b; font: 600 10px var(--font-mono); }
+.mini-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.mini-kpi-row > div { padding: 4px 6px; border-radius: 5px; background: #f8fafc; border: 1px solid #edf2f7; text-align: center; }
+.mini-kpi-row small { display: block; font-size: 10px; color: #64748b; }
+.mini-kpi-row b { display: block; font: 700 11px var(--font-mono); color: #0f172a; }
+.hrr-spark { width: 100%; height: 62px; display: block; background: #f8fafc; border-radius: 5px; border: 1px solid #edf2f7; }
+.ab-deltas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.ab-deltas > div { padding: 5px 6px; border-radius: 5px; background: #f8fafc; border: 1px solid #edf2f7; text-align: center; }
+.ab-deltas small { display: block; font-size: 10px; color: #64748b; }
+.ab-deltas b { display: block; font: 700 12px var(--font-mono); color: #0f172a; }
+.ab-deltas em { display: block; font-style: normal; font: 600 10px var(--font-mono); color: #dc2626; }
+.ab-deltas em.good { color: #059669; }
+.ab-tip { margin: 0; font-size: 10px; color: #64748b; line-height: 1.45; }
 
 .ev-item { display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; flex-shrink: 0; }
 .ev-item.fire, .ev-item.burn_through, .ev-item.combustible { border-color: #fed7aa; background: #fffaf5; }

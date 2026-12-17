@@ -9,6 +9,7 @@ import type {
   PlanWindowElement,
 } from '../types/building-model'
 import type { SimFrame, SimOccupantItem } from '../services/simulation-api'
+import { agentPose } from '../services/simulation-playback'
 import { getCombustiblePreset } from '../utils/combustible-tags'
 
 export type SimToolMode = 'fire' | 'add-person' | 'toggle-portal' | 'draw-combustible' | 'pan'
@@ -271,7 +272,7 @@ const draw = (): void => {
   }
 
   const frame = props.currentFrame
-  const activeFlowVectors = frame?.flowVectors?.length ? frame.flowVectors : props.flowVectors
+  const activeFlowVectors = frame?.flowVectors ?? props.flowVectors
   if ((props.crowdRenderMode === 'flow-density' || props.crowdRenderMode === 'hybrid') && activeFlowVectors.length) {
     const arrowColor = props.crowdRenderMode === 'flow-density' ? 'rgba(52, 211, 153, 0.85)' : 'rgba(52, 211, 153, 0.42)'
     activeFlowVectors.forEach(([wx, wz, vx, vz]) => {
@@ -579,24 +580,10 @@ const draw = (): void => {
       const alpha = Math.max(0, Math.min(1, props.interpAlpha))
       frame.agents.forEach(([aid, wx, wz, state, fedPct = 0, breakPct = 0]) => {
         if (state === 3) return // evacuated
-        const nextTuple = nextMap.get(aid)
-        let drawX = wx
-        let drawZ = wz
-        let dirX = 0
-        let dirZ = 0
-        if (nextTuple && nextTuple[3] !== 3 && alpha > 0) {
-          drawX = wx + (nextTuple[1] - wx) * alpha
-          drawZ = wz + (nextTuple[2] - wz) * alpha
-        }
-        if (nextTuple) {
-          const ddx = nextTuple[1] - wx
-          const ddz = nextTuple[2] - wz
-          const norm = Math.hypot(ddx, ddz)
-          if (norm > 0.04) {
-            dirX = ddx / norm
-            dirZ = ddz / norm
-          }
-        }
+        const { x: drawX, z: drawZ, dx, dz } = agentPose(wx, wz, nextMap.get(aid), alpha)
+        const norm = Math.hypot(dx, dz)
+        const dirX = norm > 0.04 ? dx / norm : 0
+        const dirZ = norm > 0.04 ? dz / norm : 0
 
         const [sx, sy] = toScreen({ x: drawX, z: drawZ })
         const isSelected = aid === props.selectedAgentId

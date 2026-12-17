@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { SimFrame, SimOccupantItem } from '../services/simulation-api'
+import { agentPose } from '../services/simulation-playback'
 import type {
   BuildingModel,
   PlanCombustibleZone,
@@ -11,7 +12,6 @@ import type {
   PlanWindowElement,
   SemanticBox,
   SemanticBuildingModelV2,
-  SemanticDoor,
   SemanticWindow,
 } from '../types/building-model'
 import { isSemanticModelV2 } from '../types/building-model'
@@ -28,8 +28,10 @@ interface BoxLike {
 }
 
 interface DoorVisualEntry {
+  pivot: THREE.Group
   mesh: THREE.Mesh
   mat: THREE.MeshStandardMaterial
+  burnBarBg: THREE.Mesh
   burnBar: THREE.Mesh
   burnMat: THREE.MeshBasicMaterial
   isExit: boolean
@@ -37,6 +39,10 @@ interface DoorVisualEntry {
   disabled: boolean
   x: number
   z: number
+  sliding: boolean
+  baseYaw: number
+  currentSwing: number
+  targetSwing: number
   baseHeight: number
 }
 
@@ -48,6 +54,8 @@ interface WindowVisualEntry {
   beaconMesh: THREE.Mesh | null
   eligible: boolean
   baseEscapable: boolean
+  x: number
+  z: number
 }
 
 const props = withDefaults(defineProps<{
@@ -155,6 +163,7 @@ let agentRingInst: THREE.InstancedMesh | null = null
 let flowInst: THREE.InstancedMesh | null = null
 let fireOriginGroup: THREE.Group | null = null
 let fireOriginRing: THREE.Mesh | null = null
+let fireHeatRing: THREE.Mesh | null = null
 let fireOriginSpire: THREE.Mesh | null = null
 let fireLight: THREE.PointLight | null = null
 let reticleGroup: THREE.Group | null = null
@@ -164,6 +173,10 @@ let agentTrailLine: THREE.Line | null = null
 let renderedAgentIds: string[] = []
 let activeAgentFollowPos: { x: number; z: number } | null = null
 let lastFollowAgentId: string | null = null
+let cachedFireCells: Array<[number, number, number]> = []
+let cachedSmokeCells: Array<[number, number, number]> = []
+let cachedCellSize = 0.34
+let cachedSmokeAltitude = 1.24
 
 const raycaster = new THREE.Raycaster()
 let downClient = { x: 0, y: 0 }
@@ -278,6 +291,11 @@ const focusPoint3D = (wx: number, wy: number, wz: number): void => {
   controls.enableDamping = prevDamp
 }
 
+const focusFireOrigin = (): void => {
+  if (!props.fireOrigin) return
+  focusPoint3D(props.fireOrigin.x, 0.8, props.fireOrigin.z)
+}
+
 const matchPlanWindow = (semWin: SemanticWindow, index: number, planWins: PlanWindowElement[]): PlanWindowElement | undefined => {
   if (planWins[index]) {
     const pw = planWins[index]!
@@ -297,7 +315,7 @@ const createDynamicLayer = (): void => {
   const root = new THREE.Group()
   root.position.set(-structureCenter.x, 0, -structureCenter.z)
 
-  // 1. Fire Origin Beacon + PointLight
+  // 1. Fire Origin Beacon + Radial Heat Footprint + PointLight
   fireOriginGroup = new THREE.Group()
   fireOriginGroup.visible = false
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
@@ -305,6 +323,14 @@ const createDynamicLayer = (): void => {
   fireOriginRing.rotation.x = -Math.PI / 2
   fireOriginRing.position.y = 0.04
   fireOriginGroup.add(fireOriginRing)
+
+  fireHeatRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.92, 1.0, 48),
+    new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.36 }),
+  )
+  fireHeatRing.rotation.x = -Math.PI / 2
+  fireHeatRing.position.y = 0.032
+  fireOriginGroup.add(fireHeatRing)
 
   const spireMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.92 })
   fireOriginSpire = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.72, 6), spireMat)
@@ -532,55 +558,81 @@ const rebuildStructureContent = (): void => {
   floorHitPlane = hitPlane
   root.add(hitPlane)
 
-  // 3. Doors (with burn progress bar above each door)
-  const planDoors = plan?.doors ?? []
-  sem.doors.forEach((door, idx) => {
-    const pDoor = planDoors[idx] ?? planDoors.find((d) => Math.hypot(d.x - door.position.x, d.z - door.position.z) < 0.6)
-    if (pDoor && (pDoor.disabled || pDoor.status === 'disabled')) return
-
-    const role = pDoor?.doorRole ?? ((door as SemanticDoor).isExit ? 'building_exit' : 'room_door')
-    const isExit = Boolean(pDoor ? pDoor.isExit : (door as SemanticDoor).isExit)
+  // 3. Doors (hinge-pivoted dynamic swing + burn progress bar above each door)
+  // Render from the same edited door IDs and coordinates sent to the simulator.
+  const planDoors = plan?.doors ?? sem.doors.map((item, i) => ({
+    id: 'D' + (i + 1), x: item.position.x, z: item.position.z,
+    width: item.dimensions.width, height: item.dimensions.height, rotationY: item.rotationY,
+    isExit: Boolean(item.isExit), doorRole: item.doorRole, doorMotion: item.doorMotion,
+    disabled: Boolean(item.disabled), status: 'auto',
+  }))
+  planDoors.forEach((pDoor) => {
+    const role = pDoor.doorRole ?? (pDoor.isExit ? 'building_exit' : 'room_door')
+    const isExit = pDoor.isExit
     const isElevator = role === 'elevator_door'
-    const doorH = props.cutawayWalls ? Math.min(door.dimensions.height, 1.45) : door.dimensions.height
+    const doorW = Math.max(0.4, pDoor.width)
+    const doorH = props.cutawayWalls ? Math.min(pDoor.height, 1.45) : pDoor.height
+    const doorD = 0.08
+
+    // Hinge pivot at left jamb edge so door swings cleanly without clipping walls
+    const ux = Math.cos(pDoor.rotationY)
+    const uz = -Math.sin(pDoor.rotationY)
+    const hx = pDoor.x - ux * (doorW / 2)
+    const hz = pDoor.z - uz * (doorW / 2)
+    const pivot = new THREE.Group()
+    pivot.position.set(hx, 0, hz)
+    pivot.rotation.y = pDoor.rotationY
+
     const leafMat = new THREE.MeshStandardMaterial({ color: 0xb07d52, roughness: 0.55 })
-    const leafGeom = boxGeometry({
-      position: { x: door.position.x, y: doorH / 2, z: door.position.z },
-      dimensions: { width: door.dimensions.width, height: doorH, depth: Math.max(0.06, door.dimensions.depth) },
-      rotationY: door.rotationY,
-    })
+    const leafGeom = new THREE.BoxGeometry(doorW, doorH, doorD)
     const leafMesh = new THREE.Mesh(leafGeom, leafMat)
+    leafMesh.position.set(doorW / 2, doorH / 2, 0)
     leafMesh.castShadow = true
-    if (pDoor) leafMesh.userData = { kind: 'door', id: pDoor.id }
+    leafMesh.userData = { kind: 'door', id: pDoor.id }
     interactiveMeshes.push(leafMesh)
-    root.add(leafMesh)
+    pivot.add(leafMesh)
+    root.add(pivot)
 
-    // Dynamic burn/block indicator bar right above the door
-    const burnMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.92 })
-    const burnBar = new THREE.Mesh(
-      boxGeometry({
-        position: { x: door.position.x, y: doorH + 0.09, z: door.position.z },
-        dimensions: { width: Math.max(0.4, door.dimensions.width * 0.85), height: 0.09, depth: 0.14 },
-        rotationY: door.rotationY,
-      }),
-      burnMat,
+    // Horizontal progress bar above door lintel (fixed orientation, left-anchored fill)
+    const barW = Math.max(0.45, doorW * 0.86)
+    const barHolder = new THREE.Group()
+    barHolder.position.set(pDoor.x, doorH + 0.09, pDoor.z)
+    barHolder.rotation.y = pDoor.rotationY
+
+    const burnBarBg = new THREE.Mesh(
+      new THREE.BoxGeometry(barW, 0.075, 0.12),
+      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.85 }),
     )
-    burnBar.visible = false
-    root.add(burnBar)
+    burnBarBg.visible = false
+    barHolder.add(burnBarBg)
 
-    if (pDoor) {
-      doorVisualMap.set(pDoor.id, {
-        mesh: leafMesh,
-        mat: leafMat,
-        burnBar,
-        burnMat,
-        isExit,
-        isElevator,
-        disabled: Boolean(pDoor.disabled),
-        x: door.position.x,
-        z: door.position.z,
-        baseHeight: doorH,
-      })
-    }
+    const fillGeom = new THREE.BoxGeometry(barW, 0.085, 0.135)
+    fillGeom.translate(barW / 2, 0, 0)
+    const burnMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.96 })
+    const burnBar = new THREE.Mesh(fillGeom, burnMat)
+    burnBar.position.set(-barW / 2, 0, 0)
+    burnBar.visible = false
+    barHolder.add(burnBar)
+    root.add(barHolder)
+
+    doorVisualMap.set(pDoor.id, {
+      pivot,
+      mesh: leafMesh,
+      mat: leafMat,
+      burnBarBg,
+      burnBar,
+      burnMat,
+      isExit,
+      isElevator,
+      disabled: Boolean(pDoor.disabled || pDoor.status === 'disabled'),
+      sliding: pDoor.doorMotion === 'sliding',
+      x: pDoor.x,
+      z: pDoor.z,
+      baseYaw: pDoor.rotationY,
+      currentSwing: 0,
+      targetSwing: 0,
+      baseHeight: doorH,
+    })
   })
 
   // 4. Windows (frames + glass + breakable escape beacon)
@@ -655,6 +707,8 @@ const rebuildStructureContent = (): void => {
         beaconMesh: beacon,
         eligible: elig.eligible,
         baseEscapable: Boolean(pWin.usableForEscape && elig.eligible),
+        x: win.position.x,
+        z: win.position.z,
       })
     }
   })
@@ -791,27 +845,40 @@ const syncElementHighlights = (): void => {
   const escapableSet = new Set(props.escapableWindowIds)
   const ignitedSet = new Set(frame?.ignitedZones ?? [])
 
+  const activeAgents = frame?.agents.filter(([, , , st]) => st !== 3 && st !== 4) ?? []
+
   doorVisualMap.forEach((entry, id) => {
     const isSelected = id === props.selectedDoorId
     const burnInfo = burningMap.get(id)
-    const isBlocked = blockedSet.has(id) || entry.isElevator
+    const isBlocked = blockedSet.has(id) || entry.isElevator || entry.disabled
     let color = 0xb07d52
     let emissive = 0x000000
+    let targetSwing = 0
 
     if (burnInfo?.burnedThrough) {
       color = 0x450a0a
       emissive = 0x991b1b
+      targetSwing = 0
     } else if (burnInfo) {
       color = 0xf97316
       emissive = 0x9a3412
+      targetSwing = 0
     } else if (isBlocked) {
       color = 0xdc2626
       emissive = 0x7f1d1d
-    } else if (entry.isExit) {
-      color = 0x10b981
-      emissive = 0x064e3b
-    } else if (entry.isElevator) {
-      color = 0xd97706
+      targetSwing = 0
+    } else {
+      if (entry.isExit) {
+        color = 0x10b981
+        emissive = 0x064e3b
+      } else if (entry.isElevator) {
+        color = 0xd97706
+      }
+      if (props.workbenchMode === 'drill' && frame) {
+        const someoneNear = activeAgents.some(([, ax, az]) => Math.hypot(ax - entry.x, az - entry.z) <= 1.75)
+        if (someoneNear) targetSwing = Math.PI / 2
+        else if (entry.isExit) targetSwing = 0.52
+      }
     }
 
     if (isSelected) {
@@ -819,32 +886,52 @@ const syncElementHighlights = (): void => {
       emissive = 0x713f12
     }
 
+    entry.targetSwing = targetSwing
+    // Seeking or high playback speeds can place a person in a doorway immediately.
+    if (isBlocked || targetSwing === Math.PI / 2) entry.currentSwing = targetSwing
     entry.mat.color.setHex(color)
     entry.mat.emissive.setHex(emissive)
 
     if (burnInfo) {
+      entry.burnBarBg.visible = true
       entry.burnBar.visible = true
-      entry.burnMat.color.setHex(burnInfo.burnedThrough ? 0xef4444 : 0xfde047)
+      entry.burnBar.scale.x = Math.max(0.08, Math.min(1, burnInfo.progress))
+      entry.burnMat.color.setHex(burnInfo.burnedThrough ? 0xef4444 : burnInfo.progress >= 0.6 ? 0xf97316 : 0xfde047)
     } else if (blockedSet.has(id) && !entry.isElevator) {
+      entry.burnBarBg.visible = true
       entry.burnBar.visible = true
+      entry.burnBar.scale.x = 1
       entry.burnMat.color.setHex(0xdc2626)
     } else {
+      entry.burnBarBg.visible = false
       entry.burnBar.visible = false
     }
   })
+
+  const breakingAgents = frame?.agents.filter(([, , , st]) => st === 5) ?? []
 
   windowVisualMap.forEach((entry, id) => {
     const isSelected = id === props.selectedWindowId
     const escapable = props.workbenchMode === 'drill'
       ? (escapableSet.has(id) && entry.eligible)
       : entry.baseEscapable
+    const isBreaking = Boolean(
+      props.workbenchMode === 'drill'
+      && escapable
+      && breakingAgents.some(([, ax, az]) => Math.hypot(ax - entry.x, az - entry.z) <= 1.45),
+    )
 
     let glassColor = 0x9fd8f2
     let frameColor = 0x3b5972
     let emissive = 0x000000
     let opacity = 0.5
 
-    if (props.highlightWindows) {
+    if (isBreaking) {
+      glassColor = 0xfef08a
+      frameColor = 0xf97316
+      emissive = 0xc2410c
+      opacity = 0.24
+    } else if (props.highlightWindows) {
       if (escapable) {
         glassColor = 0xfb923c
         frameColor = 0xea580c
@@ -871,8 +958,11 @@ const syncElementHighlights = (): void => {
     entry.glassMat.emissive.setHex(emissive)
     entry.glassMat.opacity = opacity
     entry.frameMat.color.setHex(frameColor)
-    entry.frameMat.emissive.setHex(isSelected ? 0x713f12 : 0x000000)
-    if (entry.beaconMesh) entry.beaconMesh.visible = escapable
+    entry.frameMat.emissive.setHex(isSelected ? 0x713f12 : isBreaking ? 0x9a3412 : 0x000000)
+    if (entry.beaconMesh) {
+      entry.beaconMesh.visible = escapable
+      entry.beaconMesh.scale.setScalar(isBreaking ? 1.28 : 1.0)
+    }
   })
 
   zoneMeshMap.forEach((meshes, id) => {
@@ -901,27 +991,35 @@ const syncSimulationVisuals = (): void => {
   const frame = props.currentFrame
   const isDrill = props.workbenchMode === 'drill'
 
-  // 1. Fire Origin Beacon
+  // 1. Fire Origin Beacon + Radial Heat Ring
   if (fireOriginGroup && fireLight) {
     if (isDrill && props.fireOrigin) {
       fireOriginGroup.visible = true
       fireOriginGroup.position.set(props.fireOrigin.x, 0, props.fireOrigin.z)
       const hrrBoost = frame ? Math.min(7.5, 2.5 + frame.hrrKw / 650) : 3.0
       fireLight.intensity = hrrBoost
+      if (fireHeatRing) {
+        const rad = frame ? Math.max(0.55, frame.fireRadiusM) : 0.65
+        fireHeatRing.scale.set(rad, rad, 1)
+        fireHeatRing.visible = Boolean(frame)
+      }
     } else {
       fireOriginGroup.visible = false
       fireLight.intensity = 0
     }
   }
 
-  // 2. Fire Cells InstancedMesh
+  // 2. Fire Cells InstancedMesh (cache base coordinates for 60fps animate flicker)
+  cachedCellSize = cellSize
   if (fireOuterInst && fireCoreInst) {
     if (!isDrill || !frame?.fireCells.length) {
+      cachedFireCells = []
       fireOuterInst.count = 0
       fireCoreInst.count = 0
     } else {
       const cells = frame.fireCells
       const n = Math.min(cells.length, MAX_FIRE_CELLS)
+      cachedFireCells = cells.slice(0, n)
       fireOuterInst.count = n
       fireCoreInst.count = n
       for (let i = 0; i < n; i++) {
@@ -950,20 +1048,22 @@ const syncSimulationVisuals = (): void => {
     }
   }
 
-  // 3. Smoke Layer InstancedMesh
+  // 3. Smoke Layer InstancedMesh (cache for gentle ceiling billow)
+  cachedSmokeAltitude = props.cutawayWalls ? 1.24 : 2.15
   if (smokeInst) {
     if (!isDrill || !props.showSmoke || !frame?.smokeCells.length) {
+      cachedSmokeCells = []
       smokeInst.count = 0
     } else {
       const cells = frame.smokeCells
       const n = Math.min(cells.length, MAX_SMOKE_CELLS)
-      const smokeAltitude = props.cutawayWalls ? 1.24 : 2.15
+      cachedSmokeCells = cells.slice(0, n)
       smokeInst.count = n
       for (let i = 0; i < n; i++) {
         const [sx, sz, dens] = cells[i]!
         const sc = cellSize * (1.25 + dens * 1.15)
         const thick = 0.24 + dens * 0.46
-        tmpDummy.position.set(sx, smokeAltitude + dens * 0.14, sz)
+        tmpDummy.position.set(sx, cachedSmokeAltitude + dens * 0.14, sz)
         tmpDummy.rotation.set(0, (i * 0.73) % (Math.PI * 2), 0)
         tmpDummy.scale.set(sc, thick, sc)
         tmpDummy.updateMatrix()
@@ -992,21 +1092,8 @@ const syncSimulationVisuals = (): void => {
 
       for (const [aid, wx, wz, state, fedPct = 0] of frame.agents) {
         if (state === 3 || count >= MAX_AGENTS) continue
-        const nxt = nextMap.get(aid)
-        let ax = wx
-        let az = wz
-        let yaw = 0
-        if (nxt && nxt[3] !== 3) {
-          const dx = nxt[1] - wx
-          const dz = nxt[2] - wz
-          if (alpha > 0) {
-            ax = wx + dx * alpha
-            az = wz + dz * alpha
-          }
-          if (Math.hypot(dx, dz) > 0.02) {
-            yaw = Math.atan2(dx, dz)
-          }
-        }
+        const { x: ax, z: az, dx, dz } = agentPose(wx, wz, nextMap.get(aid), alpha)
+        const yaw = Math.hypot(dx, dz) > 0.02 ? Math.atan2(dx, dz) : 0
 
         const isSelected = aid === props.selectedAgentId
         if (isSelected) {
@@ -1209,6 +1296,58 @@ const initScene = (): void => {
         fireLight.intensity = baseIntensity * (0.9 + Math.sin(t * 17) * 0.12)
       }
     }
+
+    // 60fps alive flame flicker & ceiling smoke billow
+    if (cachedFireCells.length && fireOuterInst && fireCoreInst) {
+      const n = cachedFireCells.length
+      for (let i = 0; i < n; i++) {
+        const [fx, fz, inten] = cachedFireCells[i]!
+        const s = Math.max(0.28, inten)
+        const flicker = 0.86 + 0.24 * Math.sin(t * 9.2 + i * 1.73)
+        const flameH = (0.42 + s * 1.38) * flicker
+        const flameW = cachedCellSize * (0.85 + s * 0.65)
+        tmpDummy.position.set(fx, 0.03, fz)
+        tmpDummy.rotation.set(0, ((i * 1.17) + t * 1.4) % (Math.PI * 2), 0)
+        tmpDummy.scale.set(flameW, flameH, flameW)
+        tmpDummy.updateMatrix()
+        fireOuterInst.setMatrixAt(i, tmpDummy.matrix)
+
+        tmpDummy.scale.set(flameW * 0.72, flameH * 0.85, flameW * 0.72)
+        tmpDummy.updateMatrix()
+        fireCoreInst.setMatrixAt(i, tmpDummy.matrix)
+      }
+      fireOuterInst.instanceMatrix.needsUpdate = true
+      fireCoreInst.instanceMatrix.needsUpdate = true
+    }
+
+    if (cachedSmokeCells.length && smokeInst && props.showSmoke) {
+      const n = cachedSmokeCells.length
+      for (let i = 0; i < n; i++) {
+        const [sx, sz, dens] = cachedSmokeCells[i]!
+        const wave = 0.05 * Math.sin(t * 2.1 + i * 0.89)
+        const sc = cachedCellSize * (1.25 + dens * 1.15) * (1 + wave * 0.4)
+        const thick = 0.24 + dens * 0.46
+        tmpDummy.position.set(sx, cachedSmokeAltitude + dens * 0.14 + wave, sz)
+        tmpDummy.rotation.set(0, ((i * 0.73) + t * 0.25) % (Math.PI * 2), 0)
+        tmpDummy.scale.set(sc, thick, sc)
+        tmpDummy.updateMatrix()
+        smokeInst.setMatrixAt(i, tmpDummy.matrix)
+      }
+      smokeInst.instanceMatrix.needsUpdate = true
+    }
+
+    // Smooth door hinge swing animation
+    doorVisualMap.forEach((entry) => {
+      if (Math.abs(entry.targetSwing - entry.currentSwing) > 0.004) {
+        entry.currentSwing += (entry.targetSwing - entry.currentSwing) * 0.18
+      }
+      if (entry.sliding) {
+        entry.mesh.scale.x = Math.max(0.02, 1 - entry.currentSwing / (Math.PI / 2))
+        entry.mesh.position.x = (entry.mesh.geometry as THREE.BoxGeometry).parameters.width * entry.mesh.scale.x / 2
+      } else {
+        entry.pivot.rotation.y = entry.baseYaw + entry.currentSwing
+      }
+    })
 
     // Optional smooth camera follow on selected agent
     if (props.followSelectedAgent && activeAgentFollowPos && camera && controls) {
@@ -1421,7 +1560,7 @@ onBeforeUnmount(() => {
   renderer?.domElement.remove()
 })
 
-defineExpose({ resetView, setTopView, focusPoint3D })
+defineExpose({ resetView, setTopView, focusPoint3D, focusFireOrigin })
 </script>
 
 <template>

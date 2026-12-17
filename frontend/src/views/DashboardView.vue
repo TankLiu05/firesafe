@@ -26,7 +26,7 @@ import SectionTitle from '../components/SectionTitle.vue'
 import { API_BASE_URL } from '../services/api-base'
 import { listBuildings, type BuildingRecord } from '../services/building-api'
 import { cloudBuildingId, importedBuildingModel, importedFileName } from '../stores/cad-import'
-import { latestSimulationResult, latestSimulationTimestamp } from '../stores/simulation-result'
+import { latestSimulationMode, latestSimulationResult, latestSimulationTimestamp } from '../stores/simulation-result'
 import { isSemanticModelV2 } from '../types/building-model'
 
 interface HealthSnapshot {
@@ -142,14 +142,22 @@ const pipelineSteps = computed(() => [
   },
   {
     code: '04',
-    title: '2D 疏散推演',
-    to: '/simulation',
+    title: '三维演练',
+    to: '/simulation-3d',
     icon: RadioTower,
-    state: sim.value ? 'done' : hasPlan.value ? 'active' : 'pending',
-    detail: sim.value ? `${sim.value.evacuationRate}% 撤离` : '待运行推演',
+    state: sim.value && latestSimulationMode.value === '3d' ? 'done' : hasPlan.value ? 'active' : 'pending',
+    detail: sim.value && latestSimulationMode.value === '3d' ? `${sim.value.evacuationRate}% 撤离` : '立体火烟演练',
   },
   {
     code: '05',
+    title: '二维推演',
+    to: '/simulation',
+    icon: RadioTower,
+    state: sim.value ? 'done' : hasPlan.value ? 'active' : 'pending',
+    detail: sim.value ? `${sim.value.evacuationRate}% 撤离` : '平面势场推演',
+  },
+  {
+    code: '06',
     title: '评估报告',
     to: '/report',
     icon: FileChartColumn,
@@ -200,8 +208,8 @@ const simDurationText = computed(() => {
         <RouterLink to="/blueprint" class="btn-outline">
           <UploadCloud :size="15" />上传/更换图纸
         </RouterLink>
-        <RouterLink :to="hasPlan ? '/simulation' : '/blueprint'" class="primary-button">
-          {{ hasPlan ? '启动 2D 疏散推演' : '开始解析图纸' }} <ArrowRight :size="16" />
+        <RouterLink :to="hasPlan ? '/simulation-3d' : '/blueprint'" class="primary-button">
+          {{ hasPlan ? '启动三维疏散演练' : '开始解析图纸' }} <ArrowRight :size="16" />
         </RouterLink>
       </div>
     </header>
@@ -375,7 +383,7 @@ const simDurationText = computed(() => {
         </section>
 
         <section class="panel card-block sim-summary-card">
-          <SectionTitle title="最近 2D 疏散演练结论" :subtitle="sim ? `${latestSimulationTimestamp} · ${sim.intensity}火势` : '尚未运行推演'">
+          <SectionTitle :title="sim ? `最近${latestSimulationMode === '3d' ? '三维' : '二维'}疏散演练结论` : '最近疏散演练结论'" :subtitle="sim ? `${latestSimulationTimestamp} · ${sim.intensity}火势` : '尚未运行推演'">
             <Flame v-if="sim" :size="16" style="color:#ef4444" />
           </SectionTitle>
 
@@ -411,11 +419,11 @@ const simDurationText = computed(() => {
           <div v-else class="sim-pending-box">
             <Clock3 :size="20" />
             <div>
-              <b>等待首次 2D 火灾疏散模拟</b>
-              <p>{{ hasPlan ? '二维平面图已就绪，点击下方按钮可设置起火点并生成真实撤离耗时与出口分流结果。' : '导入并核对图纸后即可运行 2D 模拟。' }}</p>
+              <b>等待首次三维/二维火灾疏散模拟</b>
+              <p>{{ hasPlan ? '平面图已就绪，点击下方按钮可进入三维建筑设置起火点并生成真实撤离耗时与出口分流结果。' : '导入并核对图纸后即可运行疏散模拟。' }}</p>
             </div>
-            <RouterLink :to="hasPlan ? '/simulation' : '/blueprint'" class="btn-outline full-btn">
-              {{ hasPlan ? '前往设置起火点与人员' : '先上传图纸' }} <ArrowRight :size="14" />
+            <RouterLink :to="hasPlan ? '/simulation-3d' : '/blueprint'" class="btn-outline full-btn">
+              {{ hasPlan ? '前往三维模拟演练' : '先上传图纸' }} <ArrowRight :size="14" />
             </RouterLink>
           </div>
         </section>
@@ -460,8 +468,8 @@ const simDurationText = computed(() => {
 .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
 .header-actions .primary-button { min-height: 38px; }
 
-/* 5 步流程条 */
-.pipeline-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+/* 6 步流程条 */
+.pipeline-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .step-card { padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; transition: border-color .15s, transform .15s; border-left: 3px solid #cbd5e1; }
 .step-card:hover { border-color: #93c5fd; transform: translateY(-1px); }
 .step-card.done { border-left-color: #10b981; }

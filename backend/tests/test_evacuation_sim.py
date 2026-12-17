@@ -1,5 +1,6 @@
 from pathlib import Path
 import unittest
+import math
 
 from services.evacuation_sim import (
     PlanSimulationEnvironment,
@@ -90,6 +91,81 @@ def _make_single_room_with_door_and_window() -> dict:
 
 
 class EvacuationSimTest(unittest.TestCase):
+    def test_predicted_exit_loss_prevents_departure_before_actual_closure(self):
+        plan = _make_single_room_with_door_and_window()
+        args = dict(fire_x=2., fire_z=1.3, intensity="猛烈",
+                    occupants_override=[{"x": 6., "z": 2.}], max_seconds=12.)
+        result = run_evacuation_simulation(plan, **args)
+        self.assertNotIn("D1", result["frames"][0]["blockedDoors"])
+        self.assertIn("D1", result["frames"][-1]["blockedDoors"])
+        self.assertTrue(all(f["agents"][0][1:3] == [6., 2.] for f in result["frames"]))
+        alternate = run_evacuation_simulation(plan, escapable_window_ids=["W1"], **args)
+        self.assertEqual(alternate["evacuatedTotal"], 1)
+        self.assertTrue(any(e["id"] == "W1" and e["count"] == 1 for e in alternate["exitBreakdown"]))
+
+    def test_thin_wall_blocks_disk_and_recorded_trajectory(self):
+        plan = _make_single_room_with_door_and_window()
+        plan["wallPolygons"].append([{"x": x, "z": z} for x, z in
+                                     [(3.94, 0), (4.06, 0), (4.06, 6), (3.94, 6)]])
+        env = PlanSimulationEnvironment(plan)
+        self.assertFalse(env.can_move_segment(4.6, 2, 3.4, 2))
+        self.assertFalse(env.can_move_segment(4.2, 2, 4.2, 3))
+        self.assertTrue(env.can_move_segment(4.6, 2, 4.6, 3))
+        result = run_evacuation_simulation(plan, fire_x=6, fire_z=3, max_seconds=6,
+                                           occupants_override=[{"x": 4.6, "z": 2}])
+        self.assertEqual(result["evacuatedTotal"], 0)
+        self.assertTrue(all(f["agents"][0][1] >= 4.31 for f in result["frames"]))
+
+    @unittest.skipUnless(SAMPLE_DXF.exists(), "No sample DXF")
+    def test_cad_door_gaps_and_dynamic_seal(self):
+        plan = floorviz_converter.convert(SAMPLE_DXF.read_bytes(), SAMPLE_DXF.name)["plan"]
+        ids = {"D3", "D10", "D18", "D19", "D20", "D21"}
+        opened = PlanSimulationEnvironment(plan)
+        sealed = PlanSimulationEnvironment(plan, blocked_door_ids=ids)
+        for key in ids:
+            door = sealed.doors[key]
+            self.assertFalse(any(sealed.passable_mask[z, x] for x, z in door.cells), key)
+        for key in ("D3", "D10"):
+            d = opened.doors[key]
+            path = (d.x, d.z - 0.45, d.x, d.z + 0.45)
+            self.assertTrue(opened.can_move_segment(*path))
+            self.assertFalse(sealed.can_move_segment(*path))
+            d.burning = True
+            self.assertTrue(opened.sync_closed_doors())
+            self.assertFalse(opened.can_move_segment(*path))
+            d.burned_through = True
+            self.assertFalse(opened.sync_closed_doors())
+            self.assertFalse(opened.can_move_segment(*path))
+            result = run_evacuation_simulation(
+                plan, fire_x=d.x + 1, fire_z=d.z + 1, blocked_door_ids=[key],
+                occupants_override=[{"x": d.x, "z": d.z - 0.65}], max_seconds=6)
+            for frame in result["frames"]:
+                self.assertIn(key, frame["blockedDoors"])
+                _, x, z, *_ = frame["agents"][0]
+                self.assertFalse(abs(x - d.x) < d.width / 2 and abs(z - d.z) < 0.3)
+
+    def test_stair_cannot_bypass_closed_exit(self):
+        plan = _make_single_room_with_door_and_window()
+        plan["stairs"] = [{"x": 2, "z": 2, "width": 1, "depth": 1}]
+        result = run_evacuation_simulation(
+            plan, fire_x=6, fire_z=4, blocked_door_ids=["D1"],
+            occupants_override=[{"x": 2, "z": 2}], max_seconds=5)
+        self.assertEqual(result["evacuatedTotal"], 0)
+
+    def test_replay_preserves_each_safe_step_around_corner(self):
+        plan = _make_single_room_with_door_and_window()
+        plan["wallPolygons"].append([{"x": x, "z": z} for x, z in
+                                     [(3.94, 0), (4.06, 0), (4.06, 2), (3.94, 2)]])
+        env = PlanSimulationEnvironment(plan)
+        result = run_evacuation_simulation(plan, fire_x=7, fire_z=5, max_seconds=15,
+                                           occupants_override=[{"x": 5, "z": 1}])
+        self.assertEqual(result["evacuatedTotal"], 1)
+        for a, b in zip(result["frames"], result["frames"][1:]):
+            self.assertEqual(b["t"] - a["t"], 0.25)
+            start, end = a["agents"][0][1:3], b["agents"][0][1:3]
+            self.assertLessEqual(math.dist(start, end), 0.346)
+            self.assertTrue(env.can_move_segment(*start, *end), (start, end))
+
     def test_combined_mode1_and_mode3_avoids_walls_and_elevators(self) -> None:
         plan = _make_single_room_with_door_and_window()
         env = PlanSimulationEnvironment(plan)
