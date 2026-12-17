@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  Bell, Building2, ChevronRight, FileChartColumn, Flame, LayoutDashboard,
+  Bell, Building2, ChevronRight, Cuboid, FileChartColumn, Flame, LayoutDashboard,
   Map, Menu, RadioTower, ScanLine, ShieldCheck, Sparkles, UserRound, X,
 } from 'lucide-vue-next'
 
@@ -15,7 +15,8 @@ const nav = [
   { path: '/blueprint', label: 'AI 图纸解析', icon: Map },
   { path: '/plan', label: '二维平面图', icon: ScanLine },
   { path: '/building', label: '三维建筑生成', icon: Building2 },
-  { path: '/simulation', label: '智能疏散推演', icon: RadioTower },
+  { path: '/simulation-3d', label: '三维模拟演练', icon: Cuboid },
+  { path: '/simulation', label: '二维疏散推演', icon: RadioTower },
   { path: '/report', label: '演练评估报告', icon: FileChartColumn },
 ]
 </script>

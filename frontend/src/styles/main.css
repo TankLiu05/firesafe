@@ -145,7 +145,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .page-wrap:has(> .blueprint-view),
 .page-wrap:has(> .plan-view),
 .page-wrap:has(> .building-view),
-.page-wrap:has(> .simulation-view) { max-width: none; }
+.page-wrap:has(> .simulation-view),
+.page-wrap:has(> .sim3d-view) { max-width: none; }
 .page-content { padding: clamp(14px, 1.3vw, 24px) clamp(16px, 1.8vw, 32px) clamp(20px, 2vw, 32px); }
 .main-area > footer { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap:12px; padding: 8px clamp(14px, 1.8vw, 28px); color: #718096; border-top: 1px solid var(--color-border); background: #fff; font-size: 11px; }
 
@@ -475,15 +476,17 @@ body:has(.building-view) .main-area>footer { border-top-color: rgba(2,132,199,.1
 
 @media (min-width: 1025px) {
   .main-area:has(.plan-view),
-  .main-area:has(.simulation-view) { height:100dvh; max-height:100dvh; overflow:hidden; }
+  .main-area:has(.simulation-view),
+  .main-area:has(.sim3d-view) { height:100dvh; max-height:100dvh; overflow:hidden; }
   .page-wrap:has(> .blueprint-view),
   .page-wrap:has(> .plan-view),
   .page-wrap:has(> .building-view),
-  .page-wrap:has(> .simulation-view) { flex:1 1 0; height:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
-  .blueprint-view,.plan-view,.building-view,.simulation-view { flex:1 1 0; min-height:0; height:100%; overflow:hidden; padding:8px clamp(14px, 1.5vw, 24px) 10px; }
-  .blueprint-view .page-heading,.plan-view .page-heading,.building-view .page-heading,.simulation-view .page-heading { margin:0 0 8px; flex-shrink:0; }
-  .blueprint-view .page-heading h2,.plan-view .page-heading h2,.building-view .page-heading h2,.simulation-view .page-heading h2 { margin:2px 0 2px; font-size:clamp(18px, 1.35vw, 22px); }
-  .blueprint-view .section-title,.plan-view .section-title,.building-view .section-title,.simulation-view .section-title { min-height:44px; padding:8px 14px; }
+  .page-wrap:has(> .simulation-view),
+  .page-wrap:has(> .sim3d-view) { flex:1 1 0; height:0; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+  .blueprint-view,.plan-view,.building-view,.simulation-view,.sim3d-view { flex:1 1 0; min-height:0; height:100%; overflow:hidden; padding:8px clamp(14px, 1.5vw, 24px) 10px; }
+  .blueprint-view .page-heading,.plan-view .page-heading,.building-view .page-heading,.simulation-view .page-heading,.sim3d-view .page-heading { margin:0 0 8px; flex-shrink:0; }
+  .blueprint-view .page-heading h2,.plan-view .page-heading h2,.building-view .page-heading h2,.simulation-view .page-heading h2,.sim3d-view .page-heading h2 { margin:2px 0 2px; font-size:clamp(18px, 1.35vw, 22px); }
+  .blueprint-view .section-title,.plan-view .section-title,.building-view .section-title,.simulation-view .section-title,.sim3d-view .section-title { min-height:44px; padding:8px 14px; }
   .upload-panel,.building-sidebar { height:100%; min-height:0; overflow-y:auto; }
   .cad-large { height:0; }
 }
