@@ -1,0 +1,3026 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FireSafe API",
+    "description": "FireSafe 建筑图纸与三维模型文件管理接口",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "检查后端基础服务状态",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings": {
+      "get": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "列出建筑模型",
+        "operationId": "list_buildings_api_buildings_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BuildingRead"
+                  },
+                  "title": "Response List Buildings Api Buildings Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "创建建筑并上传 DXF 图纸",
+        "operationId": "create_building_api_buildings_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_building_api_buildings_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings/{building_id}": {
+      "get": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "获取建筑模型详情",
+        "operationId": "get_building_api_buildings__building_id__get",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "更新建筑信息",
+        "operationId": "update_building_api_buildings__building_id__put",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildingUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "删除建筑及其文件",
+        "operationId": "delete_building_api_buildings__building_id__delete",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings/{building_id}/model": {
+      "post": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "上传生成的 JS 三维模型",
+        "operationId": "upload_building_model_api_buildings__building_id__model_post",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_building_model_api_buildings__building_id__model_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "下载生成的 JS 三维模型",
+        "operationId": "download_building_model_api_buildings__building_id__model_get",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings/{building_id}/dxf": {
+      "get": {
+        "tags": [
+          "建筑模型"
+        ],
+        "summary": "下载原始 DXF 图纸",
+        "operationId": "download_building_dxf_api_buildings__building_id__dxf_get",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings/{building_id}/plan": {
+      "put": {
+        "tags": [
+          "building-plans"
+        ],
+        "summary": "Upsert Building Plan",
+        "operationId": "upsert_building_plan_api_buildings__building_id__plan_put",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSyncRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingPlanRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "building-plans"
+        ],
+        "summary": "Get Building Plan",
+        "operationId": "get_building_plan_api_buildings__building_id__plan_get",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          },
+          {
+            "name": "floor_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Floor Index"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingPlanRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings/{building_id}/plan/doors/{door_code}": {
+      "patch": {
+        "tags": [
+          "building-plans"
+        ],
+        "summary": "Patch Plan Door",
+        "operationId": "patch_plan_door_api_buildings__building_id__plan_doors__door_code__patch",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          },
+          {
+            "name": "door_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Door Code"
+            }
+          },
+          {
+            "name": "floor_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Floor Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanDoorPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDoorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings/{building_id}/plan/walls/{wall_code}": {
+      "patch": {
+        "tags": [
+          "building-plans"
+        ],
+        "summary": "Patch Plan Wall",
+        "operationId": "patch_plan_wall_api_buildings__building_id__plan_walls__wall_code__patch",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          },
+          {
+            "name": "wall_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Wall Code"
+            }
+          },
+          {
+            "name": "floor_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Floor Index"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanWallPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanWallRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildings/{building_id}/exits": {
+      "get": {
+        "tags": [
+          "building-plans"
+        ],
+        "summary": "Get Building Exits",
+        "operationId": "get_building_exits_api_buildings__building_id__exits_get",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Building Id"
+            }
+          },
+          {
+            "name": "floor_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Floor Index"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingExitsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conversion/dxf": {
+      "post": {
+        "tags": [
+          "三维模型转换"
+        ],
+        "summary": "将 DXF 转换为语义化三维建筑数据",
+        "description": "解析墙体、门窗与封闭房间，返回可供 Three.js 直接构建模型的 JSON 数据。可通过 scale 显式指定 1 绘图单位对应的米数；省略时优先读取 $INSUNITS，最后按图幅跨度推断。",
+        "operationId": "convert_dxf_api_conversion_dxf_post",
+        "parameters": [
+          {
+            "name": "scale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1000,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "1 绘图单位 = X 米，留空则自动推断",
+              "title": "Scale"
+            },
+            "description": "1 绘图单位 = X 米，留空则自动推断"
+          },
+          {
+            "name": "auto_scale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "是否允许按图幅跨度自动推断比例",
+              "default": true,
+              "title": "Auto Scale"
+            },
+            "description": "是否允许按图幅跨度自动推断比例"
+          },
+          {
+            "name": "wall_height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 8.0,
+                  "minimum": 2.0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "覆盖墙高（米）；留空优先读取图纸墙高，缺省时为 3 米",
+              "title": "Wall Height"
+            },
+            "description": "覆盖墙高（米）；留空优先读取图纸墙高，缺省时为 3 米"
+          },
+          {
+            "name": "wall_thickness",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 0.8,
+              "minimum": 0.05,
+              "description": "单线墙默认厚度（米）",
+              "default": 0.2,
+              "title": "Wall Thickness"
+            },
+            "description": "单线墙默认厚度（米）"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_convert_dxf_api_conversion_dxf_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Convert Dxf Api Conversion Dxf Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/occupants": {
+      "post": {
+        "tags": [
+          "evacuation-simulation"
+        ],
+        "summary": "Create Occupant Layout",
+        "operationId": "create_occupant_layout_api_simulation_occupants_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OccupantGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Create Occupant Layout Api Simulation Occupants Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulation/run": {
+      "post": {
+        "tags": [
+          "evacuation-simulation"
+        ],
+        "summary": "Run Simulation",
+        "operationId": "run_simulation_api_simulation_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Run Simulation Api Simulation Run Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_convert_dxf_api_conversion_dxf_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "AutoCAD DXF 图纸"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_convert_dxf_api_conversion_dxf_post"
+      },
+      "Body_create_building_api_buildings_post": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "建筑名称"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "备注"
+          },
+          "dxf_file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Dxf File",
+            "description": "AutoCAD DXF 图纸"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "dxf_file"
+        ],
+        "title": "Body_create_building_api_buildings_post"
+      },
+      "Body_upload_building_model_api_buildings__building_id__model_post": {
+        "properties": {
+          "model_file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Model File",
+            "description": "前端生成的三维模型 JS 文件"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_file"
+        ],
+        "title": "Body_upload_building_model_api_buildings__building_id__model_post"
+      },
+      "BuildingExitsResponse": {
+        "properties": {
+          "building_id": {
+            "type": "integer",
+            "title": "Building Id"
+          },
+          "floor_index": {
+            "type": "integer",
+            "title": "Floor Index"
+          },
+          "floor_name": {
+            "type": "string",
+            "title": "Floor Name"
+          },
+          "scale_to_meters": {
+            "type": "number",
+            "title": "Scale To Meters"
+          },
+          "bounds": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Bounds"
+          },
+          "exit_count": {
+            "type": "integer",
+            "title": "Exit Count"
+          },
+          "reviewed_door_count": {
+            "type": "integer",
+            "title": "Reviewed Door Count"
+          },
+          "reviewed_wall_count": {
+            "type": "integer",
+            "title": "Reviewed Wall Count",
+            "default": 0
+          },
+          "total_door_count": {
+            "type": "integer",
+            "title": "Total Door Count"
+          },
+          "escapable_window_count": {
+            "type": "integer",
+            "title": "Escapable Window Count",
+            "default": 0
+          },
+          "combustible_count": {
+            "type": "integer",
+            "title": "Combustible Count",
+            "default": 0
+          },
+          "wall_count": {
+            "type": "integer",
+            "title": "Wall Count",
+            "default": 0
+          },
+          "exits": {
+            "items": {
+              "$ref": "#/components/schemas/ExitTargetRead"
+            },
+            "type": "array",
+            "title": "Exits"
+          },
+          "evacuation_stairs": {
+            "items": {
+              "$ref": "#/components/schemas/EvacuationStairRead"
+            },
+            "type": "array",
+            "title": "Evacuation Stairs"
+          },
+          "forbidden_elevators": {
+            "items": {
+              "$ref": "#/components/schemas/ForbiddenElevatorRead"
+            },
+            "type": "array",
+            "title": "Forbidden Elevators"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/RoomOriginRead"
+            },
+            "type": "array",
+            "title": "Rooms"
+          },
+          "escapable_windows": {
+            "items": {
+              "$ref": "#/components/schemas/EscapableWindowRead"
+            },
+            "type": "array",
+            "title": "Escapable Windows"
+          },
+          "combustibles": {
+            "items": {
+              "$ref": "#/components/schemas/CombustibleZoneRead"
+            },
+            "type": "array",
+            "title": "Combustibles"
+          },
+          "walls": {
+            "items": {
+              "$ref": "#/components/schemas/WallGeometryRead"
+            },
+            "type": "array",
+            "title": "Walls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "building_id",
+          "floor_index",
+          "floor_name",
+          "scale_to_meters",
+          "bounds",
+          "exit_count",
+          "reviewed_door_count",
+          "total_door_count",
+          "exits",
+          "evacuation_stairs",
+          "forbidden_elevators",
+          "rooms"
+        ],
+        "title": "BuildingExitsResponse"
+      },
+      "BuildingPlanRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "building_id": {
+            "type": "integer",
+            "title": "Building Id"
+          },
+          "floor_index": {
+            "type": "integer",
+            "title": "Floor Index"
+          },
+          "floor_name": {
+            "type": "string",
+            "title": "Floor Name"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "scale_to_meters": {
+            "type": "number",
+            "title": "Scale To Meters"
+          },
+          "bounds_json": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Bounds Json"
+          },
+          "wall_count": {
+            "type": "integer",
+            "title": "Wall Count"
+          },
+          "room_count": {
+            "type": "integer",
+            "title": "Room Count"
+          },
+          "door_count": {
+            "type": "integer",
+            "title": "Door Count"
+          },
+          "exit_count": {
+            "type": "integer",
+            "title": "Exit Count"
+          },
+          "stair_count": {
+            "type": "integer",
+            "title": "Stair Count"
+          },
+          "elevator_count": {
+            "type": "integer",
+            "title": "Elevator Count"
+          },
+          "window_count": {
+            "type": "integer",
+            "title": "Window Count",
+            "default": 0
+          },
+          "escapable_window_count": {
+            "type": "integer",
+            "title": "Escapable Window Count",
+            "default": 0
+          },
+          "combustible_count": {
+            "type": "integer",
+            "title": "Combustible Count",
+            "default": 0
+          },
+          "reviewed_door_count": {
+            "type": "integer",
+            "title": "Reviewed Door Count"
+          },
+          "reviewed_wall_count": {
+            "type": "integer",
+            "title": "Reviewed Wall Count",
+            "default": 0
+          },
+          "plan": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Plan"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRoomRead"
+            },
+            "type": "array",
+            "title": "Rooms"
+          },
+          "doors": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDoorRead"
+            },
+            "type": "array",
+            "title": "Doors"
+          },
+          "vertical_facilities": {
+            "items": {
+              "$ref": "#/components/schemas/PlanVerticalRead"
+            },
+            "type": "array",
+            "title": "Vertical Facilities"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/PlanWindowRead"
+            },
+            "type": "array",
+            "title": "Windows"
+          },
+          "combustibles": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCombustibleRead"
+            },
+            "type": "array",
+            "title": "Combustibles"
+          },
+          "walls": {
+            "items": {
+              "$ref": "#/components/schemas/PlanWallRead"
+            },
+            "type": "array",
+            "title": "Walls"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "building_id",
+          "floor_index",
+          "floor_name",
+          "schema_version",
+          "scale_to_meters",
+          "bounds_json",
+          "wall_count",
+          "room_count",
+          "door_count",
+          "exit_count",
+          "stair_count",
+          "elevator_count",
+          "reviewed_door_count",
+          "plan",
+          "rooms",
+          "doors",
+          "vertical_facilities",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BuildingPlanRead"
+      },
+      "BuildingRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "dxf_filename": {
+            "type": "string",
+            "title": "Dxf Filename"
+          },
+          "dxf_object_key": {
+            "type": "string",
+            "title": "Dxf Object Key"
+          },
+          "js_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Js Filename"
+          },
+          "js_object_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Js Object Key"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "dxf_filename",
+          "dxf_object_key",
+          "js_filename",
+          "js_object_key",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BuildingRead"
+      },
+      "BuildingUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "BuildingUpdate"
+      },
+      "CombustibleZoneRead": {
+        "properties": {
+          "zone_code": {
+            "type": "string",
+            "title": "Zone Code"
+          },
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "title": "Depth"
+          },
+          "is_obstacle": {
+            "type": "boolean",
+            "title": "Is Obstacle"
+          },
+          "fire_boost": {
+            "type": "number",
+            "title": "Fire Boost"
+          },
+          "smoke_boost": {
+            "type": "number",
+            "title": "Smoke Boost"
+          },
+          "room_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Code"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone_code",
+          "tag",
+          "label",
+          "x",
+          "z",
+          "width",
+          "depth",
+          "is_obstacle",
+          "fire_boost",
+          "smoke_boost",
+          "source"
+        ],
+        "title": "CombustibleZoneRead"
+      },
+      "EscapableWindowRead": {
+        "properties": {
+          "window_code": {
+            "type": "string",
+            "title": "Window Code"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "sill_height": {
+            "type": "number",
+            "title": "Sill Height"
+          },
+          "rotation_y": {
+            "type": "number",
+            "title": "Rotation Y"
+          },
+          "is_exterior": {
+            "type": "boolean",
+            "title": "Is Exterior"
+          },
+          "escape_eligible": {
+            "type": "boolean",
+            "title": "Escape Eligible"
+          },
+          "usable_for_escape": {
+            "type": "boolean",
+            "title": "Usable For Escape"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window_code",
+          "x",
+          "z",
+          "width",
+          "height",
+          "sill_height",
+          "rotation_y",
+          "is_exterior",
+          "escape_eligible",
+          "usable_for_escape",
+          "status"
+        ],
+        "title": "EscapableWindowRead"
+      },
+      "EvacuationStairRead": {
+        "properties": {
+          "facility_code": {
+            "type": "string",
+            "title": "Facility Code"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "title": "Depth"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "rotation_y": {
+            "type": "number",
+            "title": "Rotation Y"
+          },
+          "usable_for_fire_escape": {
+            "type": "boolean",
+            "title": "Usable For Fire Escape",
+            "default": true
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_code",
+          "x",
+          "z",
+          "width",
+          "depth",
+          "height",
+          "rotation_y"
+        ],
+        "title": "EvacuationStairRead"
+      },
+      "ExitTargetRead": {
+        "properties": {
+          "door_code": {
+            "type": "string",
+            "title": "Door Code"
+          },
+          "door_role": {
+            "type": "string",
+            "enum": [
+              "stair_exit",
+              "room_door",
+              "building_exit",
+              "elevator_door",
+              "passage"
+            ],
+            "title": "Door Role"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "rotation_y": {
+            "type": "number",
+            "title": "Rotation Y"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "confirmed",
+              "modified",
+              "disabled"
+            ],
+            "title": "Status"
+          },
+          "stair_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stair Code"
+          },
+          "primary_room_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Room Code"
+          },
+          "connected_room_codes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Connected Room Codes"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "door_code",
+          "door_role",
+          "x",
+          "z",
+          "width",
+          "height",
+          "rotation_y",
+          "status"
+        ],
+        "title": "ExitTargetRead"
+      },
+      "ForbiddenElevatorRead": {
+        "properties": {
+          "facility_code": {
+            "type": "string",
+            "title": "Facility Code"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "title": "Depth"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "rotation_y": {
+            "type": "number",
+            "title": "Rotation Y"
+          },
+          "usable_for_fire_escape": {
+            "type": "boolean",
+            "title": "Usable For Fire Escape",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_code",
+          "x",
+          "z",
+          "width",
+          "depth",
+          "height",
+          "rotation_y"
+        ],
+        "title": "ForbiddenElevatorRead"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthComponent": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthComponent"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "database": {
+            "$ref": "#/components/schemas/HealthComponent"
+          },
+          "object_storage": {
+            "$ref": "#/components/schemas/HealthComponent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "database",
+          "object_storage"
+        ],
+        "title": "HealthResponse"
+      },
+      "OccupantGenerateRequest": {
+        "properties": {
+          "building_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building Id"
+          },
+          "floor_index": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Floor Index",
+            "default": 1
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "furniture": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Furniture"
+          },
+          "combustibles": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combustibles"
+          },
+          "total_people": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Total People",
+            "default": 24
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 42
+          },
+          "slow_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Slow Ratio",
+            "default": 0.18
+          },
+          "fire_x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire X"
+          },
+          "fire_z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fire Z"
+          },
+          "manual_occupants": {
+            "items": {
+              "$ref": "#/components/schemas/OccupantPointInput"
+            },
+            "type": "array",
+            "title": "Manual Occupants"
+          }
+        },
+        "type": "object",
+        "title": "OccupantGenerateRequest"
+      },
+      "OccupantPointInput": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "adult",
+              "slow"
+            ],
+            "title": "Profile",
+            "default": "adult"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "title": "Source",
+            "default": "manual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "z"
+        ],
+        "title": "OccupantPointInput"
+      },
+      "PlanCombustibleRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "zone_code": {
+            "type": "string",
+            "title": "Zone Code"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sofa_bed",
+                  "wood_cabinet",
+                  "elec_rack",
+                  "storage_pile",
+                  "kitchen_hazard",
+                  "non_combustible"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Tag"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "title": "Depth"
+          },
+          "is_obstacle": {
+            "type": "boolean",
+            "title": "Is Obstacle"
+          },
+          "fire_boost": {
+            "type": "number",
+            "title": "Fire Boost"
+          },
+          "smoke_boost": {
+            "type": "number",
+            "title": "Smoke Boost"
+          },
+          "room_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Code"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "zone_code",
+          "tag",
+          "label",
+          "x",
+          "z",
+          "width",
+          "depth",
+          "is_obstacle",
+          "fire_boost",
+          "smoke_boost",
+          "source"
+        ],
+        "title": "PlanCombustibleRead"
+      },
+      "PlanDoorPatch": {
+        "properties": {
+          "doorRole": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stair_exit",
+                  "room_door",
+                  "building_exit",
+                  "elevator_door",
+                  "passage"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doorrole"
+          },
+          "isExit": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isexit"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "confirmed",
+                  "modified",
+                  "disabled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "disabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled"
+          },
+          "doorMaterial": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wood",
+                  "fire_door"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doormaterial"
+          },
+          "fireRatingSeconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 300.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fireratingseconds"
+          },
+          "reviewNote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewnote"
+          }
+        },
+        "type": "object",
+        "title": "PlanDoorPatch"
+      },
+      "PlanDoorRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "door_code": {
+            "type": "string",
+            "title": "Door Code"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "rotation_y": {
+            "type": "number",
+            "title": "Rotation Y"
+          },
+          "door_role": {
+            "type": "string",
+            "enum": [
+              "stair_exit",
+              "room_door",
+              "building_exit",
+              "elevator_door",
+              "passage"
+            ],
+            "title": "Door Role"
+          },
+          "auto_role": {
+            "type": "string",
+            "enum": [
+              "stair_exit",
+              "room_door",
+              "building_exit",
+              "elevator_door",
+              "passage"
+            ],
+            "title": "Auto Role"
+          },
+          "is_exit": {
+            "type": "boolean",
+            "title": "Is Exit"
+          },
+          "usable_for_evacuation": {
+            "type": "boolean",
+            "title": "Usable For Evacuation"
+          },
+          "door_motion": {
+            "type": "string",
+            "title": "Door Motion"
+          },
+          "door_material": {
+            "type": "string",
+            "enum": [
+              "wood",
+              "fire_door"
+            ],
+            "title": "Door Material",
+            "default": "wood"
+          },
+          "fire_rating_seconds": {
+            "type": "number",
+            "title": "Fire Rating Seconds",
+            "default": 14.0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "confirmed",
+              "modified",
+              "disabled"
+            ],
+            "title": "Status"
+          },
+          "primary_room_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Room Code"
+          },
+          "connected_room_codes_json": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Connected Room Codes Json"
+          },
+          "stair_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stair Code"
+          },
+          "elevator_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevator Code"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "source_handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Handle"
+          },
+          "wall_handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Handle"
+          },
+          "wall_match": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Match"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "door_code",
+          "x",
+          "z",
+          "width",
+          "height",
+          "rotation_y",
+          "door_role",
+          "auto_role",
+          "is_exit",
+          "usable_for_evacuation",
+          "door_motion",
+          "status",
+          "primary_room_code",
+          "connected_room_codes_json",
+          "stair_code",
+          "elevator_code",
+          "review_note",
+          "source_handle",
+          "wall_handle",
+          "wall_match"
+        ],
+        "title": "PlanDoorRead"
+      },
+      "PlanRoomRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "room_code": {
+            "type": "integer",
+            "title": "Room Code"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "area": {
+            "type": "number",
+            "title": "Area"
+          },
+          "centroid_x": {
+            "type": "number",
+            "title": "Centroid X"
+          },
+          "centroid_z": {
+            "type": "number",
+            "title": "Centroid Z"
+          },
+          "polygon_json": {
+            "items": {},
+            "type": "array",
+            "title": "Polygon Json"
+          },
+          "door_ids_json": {
+            "items": {},
+            "type": "array",
+            "title": "Door Ids Json"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "room_code",
+          "label",
+          "area",
+          "centroid_x",
+          "centroid_z",
+          "polygon_json",
+          "door_ids_json"
+        ],
+        "title": "PlanRoomRead"
+      },
+      "PlanSyncRequest": {
+        "properties": {
+          "floor_index": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Floor Index",
+            "default": 1
+          },
+          "floor_name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Floor Name",
+            "default": "首层"
+          },
+          "scale_to_meters": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Scale To Meters",
+            "default": 1.0
+          },
+          "plan": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Plan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "title": "PlanSyncRequest"
+      },
+      "PlanVerticalRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "facility_code": {
+            "type": "string",
+            "title": "Facility Code"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stair",
+              "elevator"
+            ],
+            "title": "Kind"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "title": "Depth"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "rotation_y": {
+            "type": "number",
+            "title": "Rotation Y"
+          },
+          "usable_for_fire_escape": {
+            "type": "boolean",
+            "title": "Usable For Fire Escape"
+          },
+          "attributes_json": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes Json"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "facility_code",
+          "kind",
+          "x",
+          "z",
+          "width",
+          "depth",
+          "height",
+          "rotation_y",
+          "usable_for_fire_escape",
+          "attributes_json"
+        ],
+        "title": "PlanVerticalRead"
+      },
+      "PlanWallPatch": {
+        "properties": {
+          "isOuter": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isouter"
+          },
+          "thickness": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.2,
+                "minimum": 0.05
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 12.0,
+                "minimum": 1.5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "wallMaterial": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "masonry",
+                  "fire_wall",
+                  "partition"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wallmaterial"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "confirmed",
+                  "modified",
+                  "disabled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "disabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled"
+          },
+          "reviewNote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewnote"
+          }
+        },
+        "type": "object",
+        "title": "PlanWallPatch"
+      },
+      "PlanWallRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "wall_code": {
+            "type": "string",
+            "title": "Wall Code"
+          },
+          "start_x": {
+            "type": "number",
+            "title": "Start X"
+          },
+          "start_z": {
+            "type": "number",
+            "title": "Start Z"
+          },
+          "end_x": {
+            "type": "number",
+            "title": "End X"
+          },
+          "end_z": {
+            "type": "number",
+            "title": "End Z"
+          },
+          "thickness": {
+            "type": "number",
+            "title": "Thickness"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "is_outer": {
+            "type": "boolean",
+            "title": "Is Outer"
+          },
+          "wall_material": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "masonry",
+                  "fire_wall",
+                  "partition"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Wall Material"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "confirmed",
+                  "modified",
+                  "disabled"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Status"
+          },
+          "polygon_json": {
+            "items": {},
+            "type": "array",
+            "title": "Polygon Json"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "wall_code",
+          "start_x",
+          "start_z",
+          "end_x",
+          "end_z",
+          "thickness",
+          "height",
+          "is_outer",
+          "wall_material",
+          "confidence",
+          "method",
+          "source",
+          "status",
+          "polygon_json"
+        ],
+        "title": "PlanWallRead"
+      },
+      "PlanWindowRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "window_code": {
+            "type": "string",
+            "title": "Window Code"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "sill_height": {
+            "type": "number",
+            "title": "Sill Height"
+          },
+          "rotation_y": {
+            "type": "number",
+            "title": "Rotation Y"
+          },
+          "is_exterior": {
+            "type": "boolean",
+            "title": "Is Exterior"
+          },
+          "escape_eligible": {
+            "type": "boolean",
+            "title": "Escape Eligible"
+          },
+          "ineligible_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ineligible Reason"
+          },
+          "usable_for_escape": {
+            "type": "boolean",
+            "title": "Usable For Escape"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "window_code",
+          "x",
+          "z",
+          "width",
+          "height",
+          "sill_height",
+          "rotation_y",
+          "is_exterior",
+          "escape_eligible",
+          "usable_for_escape",
+          "status"
+        ],
+        "title": "PlanWindowRead"
+      },
+      "RoomOriginRead": {
+        "properties": {
+          "room_code": {
+            "type": "integer",
+            "title": "Room Code"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "area": {
+            "type": "number",
+            "title": "Area"
+          },
+          "centroid_x": {
+            "type": "number",
+            "title": "Centroid X"
+          },
+          "centroid_z": {
+            "type": "number",
+            "title": "Centroid Z"
+          },
+          "door_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Door Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "room_code",
+          "label",
+          "area",
+          "centroid_x",
+          "centroid_z"
+        ],
+        "title": "RoomOriginRead"
+      },
+      "SimulationRunRequest": {
+        "properties": {
+          "building_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building Id"
+          },
+          "floor_index": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Floor Index",
+            "default": 1
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "furniture": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Furniture"
+          },
+          "combustibles": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combustibles"
+          },
+          "fire_x": {
+            "type": "number",
+            "title": "Fire X"
+          },
+          "fire_z": {
+            "type": "number",
+            "title": "Fire Z"
+          },
+          "intensity": {
+            "type": "string",
+            "enum": [
+              "较小",
+              "中等",
+              "猛烈"
+            ],
+            "title": "Intensity",
+            "default": "中等"
+          },
+          "total_people": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Total People",
+            "default": 24
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 42
+          },
+          "slow_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Slow Ratio",
+            "default": 0.18
+          },
+          "occupants_override": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/OccupantPointInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupants Override"
+          },
+          "manual_occupants": {
+            "items": {
+              "$ref": "#/components/schemas/OccupantPointInput"
+            },
+            "type": "array",
+            "title": "Manual Occupants"
+          },
+          "blocked_door_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocked Door Ids"
+          },
+          "escapable_window_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escapable Window Ids"
+          },
+          "max_seconds": {
+            "type": "number",
+            "maximum": 360.0,
+            "minimum": 15.0,
+            "title": "Max Seconds",
+            "default": 150.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "fire_x",
+          "fire_z"
+        ],
+        "title": "SimulationRunRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WallGeometryRead": {
+        "properties": {
+          "wall_code": {
+            "type": "string",
+            "title": "Wall Code"
+          },
+          "start_x": {
+            "type": "number",
+            "title": "Start X"
+          },
+          "start_z": {
+            "type": "number",
+            "title": "Start Z"
+          },
+          "end_x": {
+            "type": "number",
+            "title": "End X"
+          },
+          "end_z": {
+            "type": "number",
+            "title": "End Z"
+          },
+          "thickness": {
+            "type": "number",
+            "title": "Thickness"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          },
+          "is_outer": {
+            "type": "boolean",
+            "title": "Is Outer"
+          },
+          "wall_material": {
+            "type": "string",
+            "title": "Wall Material"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wall_code",
+          "start_x",
+          "start_z",
+          "end_x",
+          "end_z",
+          "thickness",
+          "height",
+          "is_outer",
+          "wall_material",
+          "source",
+          "status"
+        ],
+        "title": "WallGeometryRead"
+      }
+    }
+  }
+}
